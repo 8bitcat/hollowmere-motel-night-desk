@@ -25,6 +25,7 @@
 - 2026-12-14: Ingen självuppdatering av 1.1 till 1.0-appen: de nya köpen och Game Center kräver det nya bygget. version.json ändras inte förrän 1.1 är ute.
 - 2026-12-14 16:50: Kontrolltornet «Pusha alla»: 1.1 bygge 3 läggs i byggkön nu (bygg:44, js ändrat efter bygge 2: djuplänken och ljudsynten), så att det är VALID när 1.0 godkänns. App Store Connect-API:t svarar 429 (gränsen nådd, nyckeln delas av alla sessioner); läget för 1.0 kollas igen efter bygget.
 - 2026-12-14 17:16: 1.1 bygge 3 VALID, IN_BETA_TESTING, Carl INSTALLED. 1.0 är fortfarande WAITING_FOR_REVIEW, så 1.1 väntar på Apple. En vakt kollar var 30:e minut och skickar in 1.1 (bygge 3) när 1.0 är klar.
+- 2026-12-14 21:23: Appvakten (tornet 21:20): inskickskoll för 1.1 (3) gav 0 fel och 1 varning (iPad 13"-bilder finns redan sedan 1.0). 1.0 har gått från WAITING_FOR_REVIEW till IN_REVIEW. 1.1 kan inte skapas förrän 1.0 är klar, och 1.0 dras inte tillbaka. Därför skickas 1.1 in direkt när 1.0 är godkänd. AI-ljudet (gpu:34) väntas inte in: det går ut som självuppdatering 1.1.1 när 1.1 är ute.
 
 ### Provspel (Playwright, `node tools/sjo-prov.mjs sv|en`)
 
