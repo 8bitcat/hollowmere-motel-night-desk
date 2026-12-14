@@ -5,7 +5,7 @@
 // - Frågan ställs efter första klarade natten: först spelets egen ruta (screens.js «notis»), sedan Apples.
 // - Pushkoden går till servern via vanner.reg({ token }) – servern skickar «din vän klarade natt 9».
 import { L, LANG } from './i18n.js';
-import { S, streakNow, today } from './state.js';
+import { S, streakNow, today, lakeOpen } from './state.js';
 import { vanner } from './vanner.js';
 import { nick } from './state.js';
 
@@ -45,7 +45,7 @@ export function plan(now = Date.now()) {
   if (sn >= 2) out.push({ id: IDS.streak, prio: 0, t: at(solved ? 1 : 0, 20, 15), body: L(['Your {0}-day streak ends tonight. Today\'s guest is enough.', 'Din svit på {0} dagar går ut i kväll. Dagens gäst räcker.'], sn) });
   out.push({ id: IDS.knock, prio: 1, t: at(1, h, 5), body: L(KNOCKS[(dayNo + 1) % KNOCKS.length]) });
   out.push({ id: IDS.back3, prio: 2, t: at(3, h, 5), body: L(KNOCKS[(dayNo + 3) % KNOCKS.length]) });
-  out.push({ id: IDS.back7, prio: 2, t: at(7, h, 5), body: L(['Hollowmere has kept your lamp charged. The guests keep coming.', 'Hollowmere har hållit din lampa laddad. Gästerna fortsätter komma.']) });
+  out.push({ id: IDS.back7, prio: 2, t: at(7, h, 5), body: lakeOpen() && !S.done[29] ? L(['The Lake Wing is open! New guests are waiting on the ice.', 'Sjöflygeln har öppnat! Nya gäster väntar på isen.']) : L(['Hollowmere has kept your lamp charged. The guests keep coming.', 'Hollowmere har hållit din lampa laddad. Gästerna fortsätter komma.']) });
   for (const n of out) { n.t = allowed(n.t); n.title = 'Hollowmere Motel'; }
   const perDay = new Map(), keep = [];
   for (const n of out.sort((a, b) => a.prio - b.prio)) { const d = new Date(n.t).toDateString(), k = perDay.get(d) || 0; if (k < 1) { perDay.set(d, k + 1); keep.push(n); } }

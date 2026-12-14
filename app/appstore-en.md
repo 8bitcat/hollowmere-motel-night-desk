@@ -44,6 +44,18 @@ Free: the first seven nights and the daily guest, forever. Optional one-time pur
 Made by 8bitcat.
 ```
 
+**What's New**
+```
+NEW: THE LAKE WING
+- 8 new nights in a frozen wing of the motel, with 6 new rules: green rings, missing stamps, milk-white eyes, echoes, mirror writing and frosted fingers
+- The Lake Register: unmask 25 creatures and see them all
+- Lost & Found: 12 things to find at dawn, with a reward for the full set
+- Desk decor: new bells and wallpapers for your wages
+- Today's tasks: three new tasks every day
+- Game Center achievements and leaderboards
+- Lake Wing Opening: double wages in the Lake Wing and an extra daily gift
+```
+
 **Keywords**
 ```
 horror,night shift,motel,rules,pixel,puzzle,spooky,creepy,inspector,papers,guests,mystery,daily

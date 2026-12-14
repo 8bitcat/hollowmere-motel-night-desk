@@ -17,7 +17,7 @@ const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR,
 const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6846996020';   // Hollowmere
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, 1242×2208 (node tools/storebilder.mjs iap)
-const REVIEW = 'Open the shop with the Shop button in the row of square buttons on the start screen (night 1 opens first on a new install, about 3 minutes; finishing or leaving it shows the start screen). The Full Guestbook: unlocks nights 8–20 and the five endings; without it the guestbook shows a padlock from night 8. The Porter\'s Toolbox: a UV lamp button (3 uses per night) in the tool column right of the papers during a night, a second camera on the wall and one breather per night (a door button that sends the current guest away without a decision). The Secret Night: bonus night 21, opened from the guestbook (button The Secret Night) after any ending has been reached. All three are one-time purchases. Equipment for your wages in the shop is bought with in-game wages only. Restore purchases is in the shop and in the settings.';
+const REVIEW = 'Open the shop with the Shop button in the row of square buttons on the start screen (night 1 opens first on a new install, about 3 minutes; finishing or leaving it shows the start screen). The Full Guestbook: unlocks nights 8–20 and the five endings; without it the guestbook shows a padlock from night 8. The Porter\'s Toolbox: a UV lamp button (3 uses per night) in the tool column right of the papers during a night, a second camera on the wall and one breather per night (a door button that sends the current guest away without a decision). The Secret Night: bonus night 21, opened from the guestbook (button The Secret Night) after any ending has been reached. The Lake Wing (new in 1.1): the Lake Wing button on the start screen opens after night 7; Lake Wing night 1 is free and nights 2–8 need this purchase (without it they show a padlock in the guestbook under THE LAKE WING). Keepsake Cabinet (new in 1.1): adds the Gold bell and Red velvet wallpaper in Desk decor (shop button Decor, or the guestbook button Desk decor) and raises the chance to find a Lost & Found item at dawn. All five are one-time purchases. Equipment for your wages in the shop is bought with in-game wages only. Restore purchases is in the shop and in the settings.';
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 function jwt() {
@@ -49,6 +49,11 @@ const PRODUKTER = [
     'en-US': ["The Porter's Toolbox", 'UV lamp, a second camera and a breather'], sv: ['Portierns verktygslåda', 'UV-lampa, en extra kamera och ett andrum'] } },
   { sku: PFX + 'secret', typ: 'NON_CONSUMABLE', usd: 1.99, loc: {
     'en-US': ['The Secret Night', "A bonus night: the owner's story, 1961"], sv: ['Hemliga natten', 'En bonusnatt: ägarens berättelse, 1961'] } },
+  // 1.1 (Sjöflygeln, 2026-12-14): samma prisnivåer som butiken redan har (29 kr / 19 kr). Gamla köpens priser ändras aldrig.
+  { sku: PFX + 'lakewing', typ: 'NON_CONSUMABLE', usd: 2.99, loc: {
+    'en-US': ['The Lake Wing', 'Lake Wing nights 2–8 and six new rules'], sv: ['Sjöflygeln', 'Sjöflygelns nätter 2–8 och sex nya regler'] } },
+  { sku: PFX + 'keepsake', typ: 'NON_CONSUMABLE', usd: 1.99, loc: {
+    'en-US': ['Keepsake Cabinet', 'Gold bell, red velvet, more lost things'], sv: ['Minnesskåpet', 'Guldklocka, röd sammet, fler fynd'] } },
 ];
 for (const P of PRODUKTER) {
   P.namn = P.loc['en-US'][0];   // referensnamnet i App Store Connect

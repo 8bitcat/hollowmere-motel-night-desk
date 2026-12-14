@@ -44,6 +44,18 @@ Gratis: de sju första nätterna och dagens gäst, för alltid. Frivilliga engå
 Gjort av 8bitcat.
 ```
 
+**What's New**
+```
+NYTT: SJÖFLYGELN
+- 8 nya nätter i en frusen flygel av motellet, med 6 nya regler: gröna ringar, saknade stämplar, mjölkvita ögon, ekon, spegelskrift och frostiga fingrar
+- Sjöregistret: avslöja 25 varelser och se dem alla
+- Hittegods: 12 saker att hitta i gryningen, med en belöning för hela samlingen
+- Dekor vid disken: nya klockor och tapeter för lönen
+- Dagens uppdrag: tre nya uppdrag varje dag
+- Prestationer och topplistor i Game Center
+- Sjöflygeln öppnar: dubbel lön i Sjöflygeln och en extra gåva varje dag
+```
+
 **Keywords**
 ```
 skräck,nattskift,motell,regler,pixel,pussel,läskig,kuslig,granska,papper,gäster,mysterium,dagens

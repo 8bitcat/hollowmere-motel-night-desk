@@ -42,7 +42,24 @@ const TEXT = {
     en: () => 'The bell rings at the desk. A new guest is waiting in the fog.',
     sv: () => 'Det ringer i klockan vid disken. En ny gäst väntar i dimman.',
   },
+  // utbyggnaden 1.1 (grundreglerna E6): en gång till spelare som slutat, när 1.1 ligger i App Store
+  nyvarld: {
+    en: () => 'The Lake Wing is open! Eight new nights on the ice are waiting at Hollowmere.',
+    sv: () => 'Sjöflygeln har öppnat! Åtta nya nätter på isen väntar på Hollowmere.',
+  },
 };
+// «Ny värld öppen»-pushen går ut först när App Store visar version NY_VARLD eller senare (kollas högst var 6:e timme)
+const NY_VARLD = '1.1', APP_ID = '6846996020';
+let butik = { t: 0, ute: false };
+const verNr = (v) => String(v || '0').split('.').map((x) => +x || 0);
+const minst = (v, m) => { const a = verNr(v), b = verNr(m); for (let i = 0; i < 3; i++) { if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0); } return true; };
+async function nyVarldUte(nu, env) {
+  if (env?.NY_VARLD_NU === '1') return true;   // bara för proven (wrangler dev)
+  if (butik.ute || nu - butik.t < 6 * H) return butik.ute;
+  butik.t = nu;
+  try { const j = await (await fetch(`https://itunes.apple.com/lookup?id=${APP_ID}&country=us`)).json(); butik.ute = minst(j?.results?.[0]?.version, NY_VARLD); } catch { /* försök igen senare */ }
+  return butik.ute;
+}
 const text = (typ, sprak, ...a) => (TEXT[typ][sprak] || TEXT[typ].en)(...a);
 
 // ---------- tvätt av indata ----------
@@ -128,6 +145,14 @@ async function tillbaka(env, nu, hub = hubOf(env)) {
   const res = await Promise.all(lista.map((p) => skickaPush(env, p.token, text('tillbaka', p.sprak), 'tillbaka')));
   await hub.tbKlart(lista.filter((p, i) => res[i].status === 200).map((p) => ({ kod: p.kod, steg: p.steg })), nu);
   const bort = lista.filter((p, i) => borta(res[i])).map((p) => p.token);
+  // Sjöflygeln har öppnat: en push till dem som inte spelat på 3 dagar (högst en gång per spelare, inom gratisnivåns anrop)
+  const plats = PER_VARV - lista.length - 1;
+  if (plats > 0 && await nyVarldUte(nu, env)) {
+    const ny = (await hub.planNy(nu)).filter((p) => !lista.some((q) => q.kod === p.kod)).slice(0, plats);
+    const r2 = await Promise.all(ny.map((p) => skickaPush(env, p.token, text('nyvarld', p.sprak), 'nyvarld')));
+    await hub.nvKlart(ny.filter((p, i) => r2[i].status === 200 || borta(r2[i])).map((p) => p.kod));
+    bort.push(...ny.filter((p, i) => borta(r2[i])).map((p) => p.token));
+  }
   if (bort.length) await hub.glomToken(bort);
 }
 
@@ -188,6 +213,13 @@ export default {
         const vid = +d.nu || nu, lista = koder.length ? await hub.plan(vid, koder) : [];
         await hub.tbKlart(lista.map((p) => ({ kod: p.kod, steg: p.steg })), vid);
         return svar({ ok: true, plan: lista.map((p) => ({ kod: p.kod, steg: p.steg, text: text('tillbaka', p.sprak) })) });
+      }
+      // torrkörning av «Sjöflygeln har öppnat» för testkoderna (skickar inget, men bokför)
+      if (sok === '/test/nyvarld') {
+        const koder = (Array.isArray(d.koder) ? d.koder : []).map(String).filter((k) => KOD_RE.test(k));
+        const vid = +d.nu || nu, lista = koder.length ? await hub.planNy(vid, koder) : [];
+        await hub.nvKlart(lista.map((p) => p.kod));
+        return svar({ ok: true, plan: lista.map((p) => ({ kod: p.kod, text: text('nyvarld', p.sprak) })) });
       }
       return svar({ ok: false, fel: 'okänd adress' }, 404);
     }
@@ -250,6 +282,8 @@ export class Hub extends DurableObject {
       CREATE INDEX IF NOT EXISTS spelare_sedd ON spelare (sedd);
       CREATE INDEX IF NOT EXISTS spelare_token ON spelare (token);
       CREATE TABLE IF NOT EXISTS vanner (a TEXT NOT NULL, b TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (a, b));`);
+    // nv = 1 när «Sjöflygeln har öppnat» skickats (1.1)
+    try { this.sql.exec('ALTER TABLE spelare ADD COLUMN nv INTEGER NOT NULL DEFAULT 0'); } catch { /* finns redan */ }
   }
   // kom tillbaka-push var 20:e minut via Durable Objects alarm (i stället för cron)
   async vakt() { if ((await this.ctx.storage.getAlarm()) == null) await this.ctx.storage.setAlarm(Date.now() + MIN); return true; }
@@ -361,5 +395,13 @@ export class Hub extends DurableObject {
       .filter((r) => { const h = lokal(nu, r.tz).h; return h >= 17 && h < 20; })
       .slice(0, PER_VARV);
   }
+  // «Sjöflygeln har öppnat»: spelare som inte varit inne på 3 dagar (men inom 60), en gång, 17–20 i egen tid
+  planNy(nu, bara) {
+    return this.rader('SELECT kod, token, sprak, tz FROM spelare WHERE token IS NOT NULL AND nv = 0 AND sedd < ? AND sedd > ? ORDER BY sedd DESC LIMIT 2000', nu - TB1, nu - 60 * DAG)
+      .filter((r) => !bara || bara.includes(r.kod))
+      .filter((r) => { const h = lokal(nu, r.tz).h; return h >= 17 && h < 20; })
+      .slice(0, PER_VARV);
+  }
+  nvKlart(koder) { for (const k of koder) this.sql.exec('UPDATE spelare SET nv = 1 WHERE kod = ?', k); }
   tbKlart(lista, nu) { for (const p of lista) this.sql.exec('UPDATE spelare SET tb = ?, tb_t = ? WHERE kod = ?', p.steg, nu, p.kod); }
 }

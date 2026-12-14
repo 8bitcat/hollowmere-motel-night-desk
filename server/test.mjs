@@ -120,6 +120,13 @@ try {
   const pN = await plan(kl1730(3));
   check(pN.length === 1 && pN[0].kod === F.kod && pN[0].steg === 1, 'ett besök nollställer räknaren (3-dagarspushen kan gå igen)');
 
+  // ---- «Sjöflygeln har öppnat» (1.1): en gång till den som inte spelat på 3 dagar ----
+  const nyv = async (vid) => (await post('/test/nyvarld', { nyckel, nu: vid, koder })).plan || [];
+  check((await nyv(nu + H)).length === 0, 'Sjöflygeln: nyss sedd får ingen push');
+  const r3 = await post('/test/nyvarld', { nyckel, nu: kl1730(4), koder }), n3 = r3.plan || [];
+  check(n3.length === 1 && n3[0].kod === F.kod && n3[0].text.includes('Sjöflygeln'), `Sjöflygeln: efter 3 dagar en push till F («${n3[0]?.text}»)`);
+  check((await nyv(kl1730(5))).length === 0, 'Sjöflygeln: bara en gång');
+
   // ---- APNs på riktigt (påhittad pushkod) ----
   const a = (await post('/test/skicka', { nyckel, token: tok() })).apple || {};
   check(a.status === 400 && a.reason === 'BadDeviceToken', `Apple godtar nyckeln och JWT:n (svar ${a.status} ${a.reason})`);
