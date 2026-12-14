@@ -1,0 +1,98 @@
+{
+ "store": {
+  "name": "Hollowmere Motel: Night Desk",
+  "subtitle": "Horror notturno e accogliente",
+  "promo": "La nebbia sale dal lago e il campanello suona al banco. Controlla documento, prenotazione e regole, poi dai la chiave – o dì «Completo». Non tutti gli ospiti sono umani.",
+  "description": "Hollowmere Motel: Night Desk è un gioco horror in pixel art a sessioni brevi, fatto di turni di notte regolati da regole. È il 1986, il motel sorge accanto a un lago nebbioso e tu sei il nuovo portiere di notte.\n\nCONTROLLA OGNI OSPITE\nUn ospite suona il campanello. Guarda il volto, la mano sul banco e il cappotto. Confronta il documento con il registro delle prenotazioni di stasera. Conta le dita. La foto corrisponde? La carta è ancora valida?\n\nSEGUI LE REGOLE\nOgni notte porta una nuova regola sul cartoncino del motel: tutti proiettano un'ombra, gli occhi veri sbattono le palpebre, niente gocciola acqua di lago, nessuno ottiene la camera 6. Chi infrange una regola non è umano.\n\nCHIAVE O COMPLETO\nDai la chiave a un ospite vero e guadagna la tua paga. Rimanda indietro un ospite non umano e guardalo sciogliersi nella nebbia. Fai entrare quello sbagliato, e qualcosa inizia a bussare nel corridoio – ricorda le porte e rispondi ai colpi.\n\nATTENTO ALLA LAMPADA\nLa tua lampada illumina il muro dietro l'ospite, ma la sua batteria è tutta la luce che hai. Quando si scarica, la notte è persa.\n\nLA CAMERA 6 CHIAMA\nIl telefono al banco squilla da una camera che nessuno affitta. Rispondi e ricostruisci cosa è successo al portiere di notte prima di te.\n\nUN NUOVO OSPITE OGNI GIORNO\nL'ospite del giorno è lo stesso per tutti. Mantieni la tua serie, condividi l'ospite senza spoiler – «L'hai fatto entrare?» – e scopri come se la cavano i tuoi amici con un semplice codice amico. Nessun account necessario.\n\nL'ALA DEL LAGO\nDopo la notte 7 si apre l'Ala del Lago ghiacciata: otto notti più difficili, sei nuove regole, un registro di 25 creature da smascherare e oggetti smarriti da trovare all'alba.\n\nGratis: le prime sette notti, la prima notte dell'Ala del Lago e l'ospite del giorno, per sempre. Acquisti facoltativi una tantum sbloccano il resto del libro ospiti (notti 8–20 e cinque finali), la cassetta del portiere, una notte segreta, l'Ala del Lago e un armadietto dei ricordi. Niente pubblicità, niente abbonamenti. In 15 lingue.\n\nCreato da 8bitcat.",
+  "whatsNew": "ORA IN 15 LINGUE\nHollowmere ora parla inglese, svedese, tedesco, francese, spagnolo, italiano, portoghese, olandese, norvegese, danese, finlandese, polacco, turco, indonesiano e ceco. Scegli la tua in Impostazioni → Lingua.\n- Il font pixel ha imparato tutti gli accenti, dalla ß alla ř\n- L'Ala del Lago è aperta: otto nuove notti vicino al lago ghiacciato\n- Piccole correzioni",
+  "keywords": "horror,notte,motel,regole,pixel,puzzle,inquietante,spaventoso,documenti,ospiti,mistero"
+ },
+ "iap": {
+  "guestbook": [
+   "Il Libro Ospiti Completo",
+   "Notti 8–20 e tutti e 5 i finali"
+  ],
+  "toolbox": [
+   "La Cassetta del Portiere",
+   "Lampada UV, seconda telecamera, respiro"
+  ],
+  "secret": [
+   "La Notte Segreta",
+   "Notte bonus: la storia della proprietaria"
+  ],
+  "lakewing": [
+   "L'Ala del Lago",
+   "Notti 2–8 dell'Ala e sei nuove regole"
+  ],
+  "keepsake": [
+   "Armadietto dei Ricordi",
+   "Campanello d'oro, velluto rosso, altro"
+  ]
+ },
+ "gc": {
+  "first_night": [
+   "Primo Turno",
+   "Supera la tua prima notte al banco."
+  ],
+  "night_7": [
+   "Una Settimana di Notti",
+   "Supera la notte 7."
+  ],
+  "night_20": [
+   "Fine del Contratto",
+   "Supera la notte 20, l'ultima del tuo contratto."
+  ],
+  "all_endings": [
+   "Ogni Finale",
+   "Trova tutti e cinque i finali."
+  ],
+  "secret_night": [
+   "Ottobre 1961",
+   "Supera la Notte Segreta."
+  ],
+  "lake_open": [
+   "Ghiaccio Sottile",
+   "Supera la tua prima notte nell'Ala del Lago."
+  ],
+  "lake_done": [
+   "Il Ghiaccio Si Rompe",
+   "Supera tutte e otto le notti dell'Ala del Lago."
+  ],
+  "register_10": [
+   "Collezionista di Volti",
+   "Smaschera 10 creature per il Registro del Lago."
+  ],
+  "register_all": [
+   "Il Registro Completo",
+   "Smaschera tutte le 25 creature del Registro del Lago."
+  ],
+  "lost_found": [
+   "Oggetti Smarriti",
+   "Trova tutte le 12 cose smarrite all'alba."
+  ],
+  "streak_7": [
+   "Una Settimana di Fila",
+   "Incontra l'ospite del giorno sette giorni di fila."
+  ],
+  "lb.perfect_nights": [
+   "Notti Perfette",
+   " notti",
+   " notte"
+  ],
+  "lb.lake_stars": [
+   "Stelle dell'Ala del Lago",
+   " stelle",
+   " stella"
+  ],
+  "lb.register": [
+   "Registro del Lago",
+   " creature",
+   " creatura"
+  ]
+ },
+ "push": {
+  "van": "{0} ha superato la notte {1} al banco. Resisterai fino all'alba?",
+  "tillbaka": "Il campanello suona al banco. Un nuovo ospite aspetta nella nebbia.",
+  "nyvarld": "L'Ala del Lago è aperta! Otto nuove notti sul ghiaccio aspettano a Hollowmere."
+ }
+}

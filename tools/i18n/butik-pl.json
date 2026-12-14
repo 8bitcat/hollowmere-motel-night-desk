@@ -1,0 +1,98 @@
+{
+ "store": {
+  "name": "Hollowmere Motel: Night Desk",
+  "subtitle": "Przytulny horror nocnej zmiany",
+  "promo": "Mgła sunie znad jeziora, a przy ladzie dzwoni dzwonek. Sprawdź dowód, rezerwację i zasady, potem daj klucz – albo powiedz «brak miejsc». Nie każdy gość jest człowiekiem.",
+  "description": "Hollowmere Motel: Night Desk to pikselowa gra grozy na krótkie sesje o kolejnych nocnych zmianach pełnych zasad. Jest rok 1986, motel stoi nad mglistym jeziorem, a ty jesteś nowym nocnym portierem.\n\nSPRAWDŹ KAŻDEGO GOŚCIA\nGość dzwoni dzwonkiem. Spójrz na twarz, dłoń na ladzie i płaszcz. Porównaj dowód z dzisiejszą księgą rezerwacji. Policz palce. Czy zdjęcie pasuje? Czy dowód jest jeszcze ważny?\n\nPRZESTRZEGAJ ZASAD\nKażda noc przynosi nową zasadę na kartce motelu: każdy rzuca cień, prawdziwe oczy mrugają, nic nie kapie wodą z jeziora, nikt nie dostaje pokoju 6. Kto łamie zasadę, nie jest człowiekiem.\n\nKLUCZ ALBO BRAK MIEJSC\nDaj klucz prawdziwemu gościowi i zarób swoją pensję. Odeślij kogoś, kto nie jest człowiekiem, i patrz, jak rozpływa się we mgle. Wpuść niewłaściwego, a na korytarzu zacznie coś pukać – zapamiętaj drzwi i odpowiedz na pukanie.\n\nPILNUJ LATARKI\nLatarka oświetla ścianę za gościem, ale jej bateria to całe twoje światło. Gdy się wyczerpie, noc jest przegrana.\n\nPOKÓJ 6 DZWONI\nTelefon przy ladzie dzwoni z pokoju, którego nikt nie wynajmuje. Odbierz i poskładaj, co stało się z poprzednim nocnym portierem.\n\nCO DZIEŃ NOWY GOŚĆ\nGość dnia jest taki sam dla wszystkich. Podtrzymuj serię, dziel się gościem bez spoilerów – «Wpuściłeś go?» – i sprawdzaj, jak poszło znajomym, dzięki prostemu kodowi znajomego. Bez zakładania konta.\n\nSKRZYDŁO JEZIORA\nPo nocy 7 otwiera się zamarznięte Skrzydło Jeziora: osiem trudniejszych nocy, sześć nowych zasad, rejestr 25 stworów do zdemaskowania i zgubione rzeczy do znalezienia o świcie.\n\nZa darmo: pierwsze siedem nocy, pierwsza noc Skrzydła Jeziora i gość dnia – na zawsze. Opcjonalne zakupy jednorazowe odblokowują resztę Księgi Gości (noce 8–20 i pięć zakończeń), skrzynkę portiera, tajną noc, Skrzydło Jeziora i szafkę na pamiątki. Bez reklam, bez subskrypcji. W 15 językach.\n\nStworzone przez 8bitcat.",
+  "whatsNew": "TERAZ W 15 JĘZYKACH\nHollowmere mówi teraz po angielsku, szwedzku, niemiecku, francusku, hiszpańsku, włosku, portugalsku, holendersku, norwesku, duńsku, fińsku, polsku, turecku, indonezyjsku i czesku. Wybierz swój w Ustawienia → Język.\n- Pikselowa czcionka zna już wszystkie akcenty, od ß po ř\n- Skrzydło Jeziora jest otwarte: osiem nowych nocy nad zamarzniętym jeziorem\n- Drobne poprawki",
+  "keywords": "horror,nocna zmiana,motel,zasady,pixel,zagadki,straszna,upiorna,inspektor,dokumenty,goście,tajemnica"
+ },
+ "iap": {
+  "guestbook": [
+   "Pełna Księga Gości",
+   "Noce 8–20 i wszystkie 5 zakończeń"
+  ],
+  "toolbox": [
+   "Skrzynka portiera",
+   "Lampa UV, druga kamera i oddech"
+  ],
+  "secret": [
+   "Noc Tajemnic",
+   "Bonusowa noc: historia właścicielki, 1961"
+  ],
+  "lakewing": [
+   "Skrzydło Jeziora",
+   "Noce 2–8 Skrzydła i sześć nowych zasad"
+  ],
+  "keepsake": [
+   "Szafka na pamiątki",
+   "Złoty dzwonek, czerwony aksamit i więcej"
+  ]
+ },
+ "gc": {
+  "first_night": [
+   "Pierwsza zmiana",
+   "Przetrwaj pierwszą noc przy ladzie."
+  ],
+  "night_7": [
+   "Tydzień nocy",
+   "Przetrwaj noc 7."
+  ],
+  "night_20": [
+   "Koniec kontraktu",
+   "Przetrwaj noc 20, ostatnią noc kontraktu."
+  ],
+  "all_endings": [
+   "Każde zakończenie",
+   "Znajdź wszystkie pięć zakończeń."
+  ],
+  "secret_night": [
+   "Październik 1961",
+   "Przetrwaj Noc Tajemnic."
+  ],
+  "lake_open": [
+   "Cienki lód",
+   "Przetrwaj pierwszą noc w Skrzydle Jeziora."
+  ],
+  "lake_done": [
+   "Lód pęka",
+   "Przetrwaj wszystkie osiem nocy Skrzydła Jeziora."
+  ],
+  "register_10": [
+   "Zbieracz twarzy",
+   "Zdemaskuj 10 różnych stworów do Rejestru Jeziora."
+  ],
+  "register_all": [
+   "Pełny Rejestr",
+   "Zdemaskuj wszystkie 25 stworów Rejestru Jeziora."
+  ],
+  "lost_found": [
+   "Rzeczy znalezione",
+   "Znajdź wszystkie 12 zgubionych rzeczy o świcie."
+  ],
+  "streak_7": [
+   "Tydzień z rzędu",
+   "Poznaj gościa dnia siedem dni z rzędu."
+  ],
+  "lb.perfect_nights": [
+   "Idealne noce",
+   " nocy",
+   " noc"
+  ],
+  "lb.lake_stars": [
+   "Gwiazdki Skrzydła Jeziora",
+   " gwiazdek",
+   " gwiazdka"
+  ],
+  "lb.register": [
+   "Rejestr Jeziora",
+   " stworów",
+   " stwór"
+  ]
+ },
+ "push": {
+  "van": "{0} ma za sobą noc {1} przy ladzie. Dotrwasz do świtu?",
+  "tillbaka": "Dzwonek przy ladzie dzwoni. We mgle czeka nowy gość.",
+  "nyvarld": "Skrzydło Jeziora jest otwarte! W Hollowmere czeka osiem nowych nocy na lodzie."
+ }
+}

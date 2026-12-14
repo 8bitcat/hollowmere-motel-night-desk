@@ -138,7 +138,15 @@ export function wrap(s, maxW, scale = 1) {
   const out = [];
   for (const para of String(s).split('\n')) {
     let line = '';
-    for (const word of para.split(' ')) {
+    for (let word of para.split(' ')) {
+      // ett ord som är bredare än rutan delas med bindestreck (långa ord på tyska, finska …)
+      while (textW(word, scale) > maxW && word.length > 3) {
+        let n = word.length - 1;
+        while (n > 2 && textW(word.slice(0, n) + '-', scale) > maxW) n--;
+        if (globalThis.__ovf && n < 3) globalThis.__ovf.add(`ord bredare än rutan ${maxW}px: «${word}»`);
+        if (line) { out.push(line); line = ''; }
+        out.push(word.slice(0, n) + '-'); word = word.slice(n);
+      }
       const test = line ? line + ' ' + word : word;
       if (textW(test, scale) <= maxW || !line) line = test; else { out.push(line); line = word; }
     }

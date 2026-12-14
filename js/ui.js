@@ -82,6 +82,7 @@ export function button(c, x, y, w, h, label, fn, o = {}) {
   // nitar i hörnen, som en nyckelbricka
   if (h >= 18 && w >= 40) { rect(c, x + 3, y + 3 + dy, 1, 1, K.low); rect(c, x + w - 4, y + 3 + dy, 1, 1, K.low); }
   const tw = textW(label) + (o.icon ? 17 : 0), tx = x + Math.round((w - tw) / 2), ty = y + Math.round((h - 9) / 2) + dy;
+  if (globalThis.__ovf && tw > w - 4) globalThis.__ovf.add(`knapp ${w}px: «${label}» ${tw}px`); // provspelet: texten får inte gå utanför knappen
   if (o.icon) icon(c, o.icon, tx - 1, y + Math.round((h - 15) / 2) + dy, o.disabled ? PAL.sage : K.ic, K.mid);
   text(c, label, tx + (o.icon ? 17 : 0), ty, { color: o.disabled ? PAL.sage : K.ink });
   if (o.dot) dot(c, x + w - 5, y - 1);
@@ -111,6 +112,7 @@ export function modal(c, w, h, title, onClose, kind = 'metal') {
   if (title) {
     // rubriken som en emaljskylt med röd kant
     const tw = textW(title) + 18, tx = Math.round(V.W / 2 - tw / 2);
+    if (globalThis.__ovf && tw > w - 30) globalThis.__ovf.add(`rubrik ${w}px: «${title}» ${tw}px`);
     rect(c, tx, y - 7, tw, 16, PAL.ink); rect(c, tx + 1, y - 6, tw - 2, 14, PAL.red2); rect(c, tx + 2, y - 5, tw - 4, 12, PAL.red);
     rect(c, tx + 2, y - 5, tw - 4, 1, PAL.red0);
     text(c, title, V.W / 2, y - 3, { align: 'c', color: PAL.white });

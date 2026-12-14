@@ -176,15 +176,18 @@ export function drawBook(c) {
   let y = y0 + rowsN * ch + 6 - off;
   text(c, L(['THE ARCHIVE · ENDINGS', 'ARKIVET · SLUTEN']), V.W / 2, y, { align: 'c', color: PAL.brass });
   y += 14;
-  const ew = Math.floor((cw - 16) / 5);
+  // fem slut, tre per rad (1.2: bredare rutor så att långa ord på alla 15 språk får plats)
+  const ew = Math.floor((cw - 16) / 3), erows = Math.ceil(ENDING_ORDER.length / 3);
   ENDING_ORDER.forEach((k, i) => {
-    const x = cx + 8 + i * ew, has = S.endings[k];
+    const rad = Math.floor(i / 3), iRad = i % 3, nRad = Math.min(3, ENDING_ORDER.length - rad * 3);
+    const x = cx + 8 + iRad * ew + Math.round(((3 - nRad) * ew) / 2), has = S.endings[k], y0e = y;
+    let y = y0e + rad * 46;
     panel(c, x, y, ew - 4, 40, has ? 'brass' : 'metal');
     if (has) { icon(c, 'star', x + (ew - 4) / 2 - 8, y + 4, PAL.ink, PAL.brass0); para(c, L(ENDINGS[k].name), x + 2, y + 21, ew - 8, { color: PAL.ink, align: 'c', scale: 1 }); }
     else text(c, '?', x + (ew - 4) / 2, y + 16, { align: 'c', color: PAL.moss2 });
     hit(x, y, ew - 4, 40, () => (has ? G.show('ending', { k, again: true }) : say1(L(['An ending you have not found yet.', 'Ett slut du inte hittat än.']))));
   });
-  y += 48;
+  y += 46 * erows + 2;
   button(c, cx + 8, y, cw - 16, 26, L(['The Secret Night', 'Hemliga natten']), () => playNight(SECRET_NIGHT), { kind: owns('secret') ? 'crt' : 'dark', icon: owns('secret') ? 'moon' : 'lock' });
   y += 32;
   text(c, L(['Perfect nights: {0} · Calls answered: {1}', 'Felfria nätter: {0} · Besvarade samtal: {1}'], perfectNights(), S.calls), V.W / 2, y, { align: 'c', color: PAL.sage });

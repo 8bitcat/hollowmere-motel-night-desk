@@ -1,0 +1,98 @@
+{
+ "store": {
+  "name": "Hollowmere Motel: Night Desk",
+  "subtitle": "Turno de terror aconchegante",
+  "promo": "A neblina sobe do lago e a campainha toca no balcão. Confira o documento, a reserva e as regras, depois dê uma chave – ou diga Sem Vagas. Nem todo hóspede é humano.",
+  "description": "Hollowmere Motel: Night Desk é um jogo de terror em pixel art, de partidas curtas, sobre um turno da noite após o outro, todos cheios de regras. É 1986, o motel fica à beira de um lago nebuloso, e você é o novo porteiro noturno.\n\nCONFIRA CADA HÓSPEDE\nUm hóspede toca a campainha. Olhe o rosto, a mão no balcão e o casaco. Compare o documento com o registro de reservas de hoje. Conte os dedos. A foto combina? O documento ainda está válido?\n\nSIGA AS REGRAS\nToda noite traz uma regra nova na ficha do motel: todos projetam sombra, olhos de verdade piscam, nada pinga água do lago, ninguém fica com o quarto 6. Quem quebra uma regra não é humano.\n\nCHAVE OU SEM VAGAS\nDê a chave a um hóspede de verdade e ganhe seu pagamento. Recuse um hóspede não humano e veja-o se desfazer de volta na neblina. Deixe o errado entrar, e algo começa a bater no corredor – lembre as portas e responda às batidas.\n\nCUIDADO COM A LANTERNA\nSua lanterna mostra a parede atrás do hóspede, mas a bateria é toda a luz que você tem. Quando acaba, a noite está perdida.\n\nO QUARTO 6 ESTÁ LIGANDO\nO telefone do balcão toca de um quarto que ninguém aluga. Atenda e descubra o que aconteceu com o porteiro antes de você.\n\nUM HÓSPEDE NOVO POR DIA\nO hóspede do dia é o mesmo para todos. Mantenha sua sequência, compartilhe o hóspede sem spoilers – «Você deixou entrar?» – e veja como seus amigos se saíram com um simples código de amigo. Sem criar conta.\n\nA ALA DO LAGO\nDepois da noite 7 abre a Ala do Lago congelada: oito noites mais difíceis, seis regras novas, um registro de 25 criaturas para desmascarar e coisas perdidas para achar ao amanhecer.\n\nGrátis: as sete primeiras noites, a primeira noite da Ala do Lago e o hóspede do dia, para sempre. Compras únicas opcionais liberam o resto do livro de hóspedes (noites 8 a 20 e cinco finais), a caixa de ferramentas do porteiro, uma noite secreta, a Ala do Lago e um armário de lembranças. Sem anúncios, sem assinaturas. Em 15 idiomas.\n\nFeito pela 8bitcat.",
+  "whatsNew": "AGORA EM 15 IDIOMAS\nO Hollowmere agora fala inglês, sueco, alemão, francês, espanhol, italiano, português, holandês, norueguês, dinamarquês, finlandês, polonês, turco, indonésio e tcheco. Escolha o seu em Ajustes → Idioma.\n- A fonte pixel aprendeu todos os acentos, do ß ao ř\n- A Ala do Lago está aberta: oito noites novas junto ao lago congelado\n- Pequenas correções",
+  "keywords": "terror,turno da noite,motel,regras,pixel,quebra-cabeça,assustador,documentos,hóspedes,mistério"
+ },
+ "iap": {
+  "guestbook": [
+   "O Livro de Hóspedes Completo",
+   "Noites 8 a 20 e os cinco finais"
+  ],
+  "toolbox": [
+   "A Caixa do Porteiro",
+   "Lâmpada UV, 2ª câmera e um fôlego"
+  ],
+  "secret": [
+   "A Noite Secreta",
+   "Noite bônus: a história da dona, 1961"
+  ],
+  "lakewing": [
+   "A Ala do Lago",
+   "Noites 2–8 da Ala e seis regras novas"
+  ],
+  "keepsake": [
+   "Armário de Lembranças",
+   "Sino dourado, veludo vermelho e mais"
+  ]
+ },
+ "gc": {
+  "first_night": [
+   "Primeiro Turno",
+   "Sobreviva à sua primeira noite no balcão."
+  ],
+  "night_7": [
+   "Uma Semana de Noites",
+   "Sobreviva à noite 7."
+  ],
+  "night_20": [
+   "Fim do Contrato",
+   "Sobreviva à noite 20, a última do seu contrato."
+  ],
+  "all_endings": [
+   "Todos os Finais",
+   "Descubra os cinco finais."
+  ],
+  "secret_night": [
+   "Outubro de 1961",
+   "Sobreviva à Noite Secreta."
+  ],
+  "lake_open": [
+   "Gelo Fino",
+   "Sobreviva à primeira noite na Ala do Lago."
+  ],
+  "lake_done": [
+   "O Gelo Quebra",
+   "Sobreviva às oito noites da Ala do Lago."
+  ],
+  "register_10": [
+   "Colecionador de Rostos",
+   "Desmascare 10 criaturas no Registro do Lago."
+  ],
+  "register_all": [
+   "O Registro Completo",
+   "Desmascare as 25 criaturas do Registro do Lago."
+  ],
+  "lost_found": [
+   "Achados e Perdidos",
+   "Ache as 12 coisas perdidas ao amanhecer."
+  ],
+  "streak_7": [
+   "Uma Semana Seguida",
+   "Receba o hóspede do dia sete dias seguidos."
+  ],
+  "lb.perfect_nights": [
+   "Noites Perfeitas",
+   " noites",
+   " noite"
+  ],
+  "lb.lake_stars": [
+   "Estrelas da Ala do Lago",
+   " estrelas",
+   " estrela"
+  ],
+  "lb.register": [
+   "Registro do Lago",
+   " criaturas",
+   " criatura"
+  ]
+ },
+ "push": {
+  "van": "{0} sobreviveu à noite {1} no balcão. E você, aguenta até o amanhecer?",
+  "tillbaka": "A campainha toca no balcão. Um hóspede novo espera na neblina.",
+  "nyvarld": "A Ala do Lago está aberta! Oito noites novas no gelo esperam no Hollowmere."
+ }
+}

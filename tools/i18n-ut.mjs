@@ -32,7 +32,7 @@ for (const f of fs.readdirSync('js/i18n').filter((x) => x.endsWith('.js')).sort(
     if (t == null) { saknas++; continue; }
     if (ph(t) !== ph(x.en)) fel.push(`platshållare: ${JSON.stringify(x.en.slice(0, 40))}`);
     if ((t.match(/\n/g) || []).length !== (x.en.match(/\n/g) || []).length) fel.push(`radbrytning: ${JSON.stringify(x.en.slice(0, 40))}`);
-    const bad = [...t].filter((c) => c !== '\n' && !known(c));
+    const bad = [...t.replace(/\{\d\}/g, '')].filter((c) => c !== '\n' && !known(c));
     if (bad.length) fel.push(`tecken ${[...new Set(bad)].join('')}: ${JSON.stringify(t.slice(0, 40))}`);
   }
   const extra = Object.keys(T).filter((k) => !ut.has(k)).length;

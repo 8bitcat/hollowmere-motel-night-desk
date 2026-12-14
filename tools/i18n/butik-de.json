@@ -1,0 +1,98 @@
+{
+ "store": {
+  "name": "Hollowmere Motel: Night Desk",
+  "subtitle": "Eine gemütliche Gruselschicht",
+  "promo": "Der Nebel zieht vom See heran, die Glocke am Tresen klingelt. Prüf Ausweis, Buchung und Regeln, gib den Schlüssel – oder sag «Belegt». Nicht jeder Gast ist ein Mensch.",
+  "description": "Hollowmere Motel: Night Desk ist ein Pixel-Horrorspiel für kurze Runden: eine regelgebundene Nachtschicht nach der anderen. Es ist 1986, das Motel liegt an einem nebligen See, und du bist der neue Nachtportier.\n\nPRÜF JEDEN GAST\nEin Gast klingelt. Sieh dir Gesicht, Hand und Mantel an. Vergleiche den Ausweis mit dem heutigen Buchungsbuch. Zähl die Finger. Passt das Foto? Ist der Ausweis noch gültig?\n\nHALT DICH AN DIE REGELN\nJede Nacht bringt eine neue Regel auf die Regelkarte des Motels: Jeder wirft einen Schatten, echte Augen blinzeln, nichts tropft Seewasser, niemand bekommt Zimmer 6. Wer eine Regel bricht, ist kein Mensch.\n\nSCHLÜSSEL ODER BELEGT\nGib einem echten Gast den Schlüssel und verdiene deinen Lohn. Schick einen Gast weg, der kein Mensch ist, und sieh zu, wie er sich im Nebel auflöst. Lässt du den Falschen herein, beginnt es im Flur zu klopfen – merk dir die Türen und antworte auf das Klopfen.\n\nBEHALT DIE LAMPE IM AUGE\nDeine Lampe zeigt die Wand hinter dem Gast, aber ihr Akku ist dein ganzes Licht. Ist er leer, ist die Nacht verloren.\n\nZIMMER 6 RUFT\nDas Telefon am Tresen klingelt aus einem Zimmer, das niemand vermietet. Geh ran und finde heraus, was dem Nachtportier vor dir zugestoßen ist.\n\nJEDEN TAG EIN NEUER GAST\nDer Tagesgast ist für alle derselbe. Halt deine Serie, teile den Gast ohne Spoiler – «Lässt du ihn rein?» – und sieh mit einem einfachen Freundescode, wie es deinen Freunden ergangen ist. Kein Konto nötig.\n\nDER SEEFLÜGEL\nNach Nacht 7 öffnet der zugefrorene Seeflügel: acht schwerere Nächte, sechs neue Regeln, ein Register mit 25 zu entlarvenden Wesen und verlorene Dinge, die du im Morgengrauen findest.\n\nGratis: die ersten sieben Nächte, die erste Nacht im Seeflügel und der Tagesgast, für immer. Optionale Einmalkäufe schalten den Rest des Gästebuchs frei (Nächte 8–20 und fünf Enden), den Werkzeugkasten des Portiers, eine Geheimnacht, den Seeflügel und einen Erinnerungsschrank. Keine Werbung, keine Abos. In 15 Sprachen.\n\nEntwickelt von 8bitcat.",
+  "whatsNew": "JETZT IN 15 SPRACHEN\nHollowmere spricht jetzt Englisch, Schwedisch, Deutsch, Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch, Norwegisch, Dänisch, Finnisch, Polnisch, Türkisch, Indonesisch und Tschechisch. Wähl deine unter Optionen → Sprache.\n- Die Pixelschrift beherrscht jetzt jeden Akzent, von ß bis ř\n- Der Seeflügel ist offen: acht neue Nächte am zugefrorenen See\n- Kleine Fehlerbehebungen",
+  "keywords": "Horror,Nachtschicht,Motel,Regeln,Pixel,Rätsel,gruselig,unheimlich,Papiere,Gäste,Mystery,täglich"
+ },
+ "iap": {
+  "guestbook": [
+   "Das volle Gästebuch",
+   "Nächte 8–20 und alle fünf Enden"
+  ],
+  "toolbox": [
+   "Der Werkzeugkasten",
+   "UV-Lampe, zweite Kamera, Verschnaufpause"
+  ],
+  "secret": [
+   "Die Geheimnacht",
+   "Bonusnacht: die Geschichte der Besitzerin"
+  ],
+  "lakewing": [
+   "Der Seeflügel",
+   "Seeflügel-Nächte 2–8, sechs neue Regeln"
+  ],
+  "keepsake": [
+   "Erinnerungsschrank",
+   "Goldglocke, roter Samt, mehr Fundstücke"
+  ]
+ },
+ "gc": {
+  "first_night": [
+   "Erste Schicht",
+   "Überstehe deine erste Nacht am Tresen."
+  ],
+  "night_7": [
+   "Eine Woche voller Nächte",
+   "Überstehe Nacht 7."
+  ],
+  "night_20": [
+   "Vertragsende",
+   "Überstehe Nacht 20, die letzte Nacht deines Vertrags."
+  ],
+  "all_endings": [
+   "Jedes Ende",
+   "Finde alle fünf Enden."
+  ],
+  "secret_night": [
+   "Oktober 1961",
+   "Überstehe die Geheimnacht."
+  ],
+  "lake_open": [
+   "Dünnes Eis",
+   "Überstehe deine erste Nacht im Seeflügel."
+  ],
+  "lake_done": [
+   "Das Eis bricht",
+   "Überstehe alle acht Nächte im Seeflügel."
+  ],
+  "register_10": [
+   "Gesichtersammler",
+   "Entlarve 10 verschiedene Wesen fürs Seeregister."
+  ],
+  "register_all": [
+   "Das volle Register",
+   "Entlarve alle 25 Wesen im Seeregister."
+  ],
+  "lost_found": [
+   "Fundbüro",
+   "Finde alle 12 verlorenen Dinge im Morgengrauen."
+  ],
+  "streak_7": [
+   "Eine Woche am Stück",
+   "Triff den Tagesgast sieben Tage in Folge."
+  ],
+  "lb.perfect_nights": [
+   "Perfekte Nächte",
+   " Nächte",
+   " Nacht"
+  ],
+  "lb.lake_stars": [
+   "Seeflügel-Sterne",
+   " Sterne",
+   " Stern"
+  ],
+  "lb.register": [
+   "Seeregister",
+   " Wesen",
+   " Wesen"
+  ]
+ },
+ "push": {
+  "van": "{0} hat Nacht {1} am Tresen überstanden. Hältst du bis zum Morgengrauen durch?",
+  "tillbaka": "Die Glocke am Tresen klingelt. Ein neuer Gast wartet im Nebel.",
+  "nyvarld": "Der Seeflügel ist offen! Acht neue Nächte auf dem Eis warten in Hollowmere."
+ }
+}

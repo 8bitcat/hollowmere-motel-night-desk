@@ -1,0 +1,98 @@
+{
+ "store": {
+  "name": "Hollowmere Motel: Night Desk",
+  "subtitle": "Horreur cosy, service de nuit",
+  "promo": "Le brouillard monte du lac et la cloche sonne au comptoir. Vérifie carte, réservation et règles, puis donne une clé ou dis Complet. Tous ne sont pas humains.",
+  "description": "Hollowmere Motel: Night Desk est un jeu d'horreur en pixel art, à parties courtes, sur des nuits de service régies par des règles. Nous sommes en 1986, le motel se dresse au bord d'un lac embrumé, et tu es le nouveau veilleur de nuit.\n\nOBSERVE CHAQUE CLIENT\nUn client sonne la cloche. Regarde le visage, la main posée sur le comptoir, le manteau. Compare la carte d'identité au registre des réservations de ce soir. Compte les doigts. La photo correspond-elle ? La carte est-elle encore valide ?\n\nSUIS LES RÈGLES\nChaque nuit apporte une nouvelle règle sur la fiche du motel : tout le monde projette une ombre, les vrais yeux clignent, rien ne goutte d'eau du lac, personne n'a la chambre 6. Qui enfreint une règle n'est pas humain.\n\nUNE CLÉ OU COMPLET\nDonne la clé à un vrai client et gagne ta paie. Renvoie un client qui n'est pas humain et regarde-le se fondre dans le brouillard. Laisse entrer le mauvais, et quelque chose se met à frapper dans le couloir : retiens les portes et réponds aux coups.\n\nSURVEILLE LA LAMPE\nTa lampe éclaire le mur derrière le client, mais sa batterie est ta seule lumière. Quand elle s'éteint, la nuit est perdue.\n\nLA CHAMBRE 6 APPELLE\nLe téléphone du comptoir sonne depuis une chambre que personne ne loue. Réponds, et reconstitue ce qui est arrivé au veilleur avant toi.\n\nUN NOUVEAU CLIENT CHAQUE JOUR\nLe client du jour est le même pour tout le monde. Garde ta série, partage-le sans spoiler – « L'as-tu laissé entrer ? » – et vois comment tes amis s'en sortent grâce à un simple code ami. Aucun compte nécessaire.\n\nL'AILE DU LAC\nAprès la nuit 7, l'aile du lac gelée ouvre ses portes : huit nuits plus dures, six nouvelles règles, un registre de 25 créatures à démasquer et des objets perdus à retrouver à l'aube.\n\nGratuit pour toujours : les sept premières nuits, la première nuit de l'aile du lac et le client du jour. Des achats uniques facultatifs débloquent le reste du livre d'or (nuits 8 à 20 et cinq fins), la boîte à outils du veilleur, une nuit secrète, l'aile du lac et un cabinet de souvenirs. Sans pub, sans abonnement. En 15 langues.\n\nCréé par 8bitcat.",
+  "whatsNew": "DÉSORMAIS EN 15 LANGUES\nHollowmere parle anglais, suédois, allemand, français, espagnol, italien, portugais, néerlandais, norvégien, danois, finnois, polonais, turc, indonésien et tchèque. Choisis la tienne dans Réglages → Langue.\n- La police pixel connaît maintenant tous les accents, du ß au ř\n- L'aile du lac est ouverte : huit nouvelles nuits au bord du lac gelé\n- Petites corrections",
+  "keywords": "horreur,nuit,motel,règles,pixel,puzzle,effrayant,angoisse,papiers,clients,mystère,quotidien"
+ },
+ "iap": {
+  "guestbook": [
+   "Le Livre d'Or Complet",
+   "Nuits 8 à 20 et les cinq fins"
+  ],
+  "toolbox": [
+   "La Boîte à Outils du Veilleur",
+   "Lampe UV, 2e caméra, répit"
+  ],
+  "secret": [
+   "La Nuit Secrète",
+   "Nuit bonus : l'histoire de 1961"
+  ],
+  "lakewing": [
+   "L'Aile du Lac",
+   "Nuits 2 à 8 et six nouvelles règles"
+  ],
+  "keepsake": [
+   "Cabinet de Souvenirs",
+   "Cloche d'or, velours rouge, objets"
+  ]
+ },
+ "gc": {
+  "first_night": [
+   "Premier Service",
+   "Survis à ta première nuit au comptoir."
+  ],
+  "night_7": [
+   "Une Semaine de Nuits",
+   "Survis à la nuit 7."
+  ],
+  "night_20": [
+   "Fin de Contrat",
+   "Survis à la nuit 20, la dernière de ton contrat."
+  ],
+  "all_endings": [
+   "Toutes les Fins",
+   "Trouve les cinq fins."
+  ],
+  "secret_night": [
+   "Octobre 1961",
+   "Survis à la Nuit Secrète."
+  ],
+  "lake_open": [
+   "Glace Fine",
+   "Survis à ta première nuit dans l'aile du lac."
+  ],
+  "lake_done": [
+   "La Glace Cède",
+   "Survis aux huit nuits de l'aile du lac."
+  ],
+  "register_10": [
+   "Collectionneur de Visages",
+   "Démasque 10 créatures pour le Registre du Lac."
+  ],
+  "register_all": [
+   "Le Registre Complet",
+   "Démasque les 25 créatures du Registre du Lac."
+  ],
+  "lost_found": [
+   "Objets Trouvés",
+   "Trouve les 12 objets perdus à l'aube."
+  ],
+  "streak_7": [
+   "Une Semaine d'Affilée",
+   "Reçois le client du jour sept jours de suite."
+  ],
+  "lb.perfect_nights": [
+   "Nuits Parfaites",
+   " nuits",
+   " nuit"
+  ],
+  "lb.lake_stars": [
+   "Étoiles de l'Aile du Lac",
+   " étoiles",
+   " étoile"
+  ],
+  "lb.register": [
+   "Registre du Lac",
+   " créatures",
+   " créature"
+  ]
+ },
+ "push": {
+  "van": "{0} a survécu à la nuit {1} au comptoir. Tiendras-tu jusqu'à l'aube ?",
+  "tillbaka": "La cloche sonne au comptoir. Un nouveau client attend dans le brouillard.",
+  "nyvarld": "L'aile du lac est ouverte ! Huit nouvelles nuits sur la glace t'attendent à Hollowmere."
+ }
+}

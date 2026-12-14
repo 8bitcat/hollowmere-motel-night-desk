@@ -1,0 +1,98 @@
+{
+ "store": {
+  "name": "Hollowmere Motel: Night Desk",
+  "subtitle": "Hyggelig gyserpuslespil",
+  "promo": "Tågen ruller ind fra søen, og klokken ringer ved disken. Tjek ID, booking og reglerne, og giv så en nøgle – eller sig Optaget. Ikke alle gæster er mennesker.",
+  "description": "Hollowmere Motel: Night Desk er et pixelgyserspil til korte sessioner om den ene regelbundne nattevagt efter den anden. Året er 1986, motellet ligger ved en tåget sø, og du er den nye natportier.\n\nTJEK HVER GÆST\nEn gæst ringer på klokken. Se på ansigtet, hånden på disken og frakken. Sammenlign ID-kortet med aftenens bookingbog. Tæl fingrene. Passer fotoet? Er kortet stadig gyldigt?\n\nFØLG REGLERNE\nHver nat bringer en ny regel på motellets regelkort: alle kaster en skygge, rigtige øjne blinker, intet drypper søvand, ingen får værelse 6. Den, der bryder en regel, er ikke menneske.\n\nNØGLE ELLER OPTAGET\nGiv nøglen til en rigtig gæst og tjen din løn. Afvis en gæst, der ikke er menneske, og se den smelte tilbage i tågen. Lukker du den forkerte ind, begynder noget at banke på gangen – husk dørene og svar på bankene.\n\nPAS PÅ LAMPEN\nDin lampe lyser væggen bag gæsten op, men dens batteri er alt det lys, du har. Når det er tomt, er natten tabt.\n\nVÆRELSE 6 RINGER\nTelefonen ved disken ringer fra et værelse, ingen lejer. Tag den, og sæt brikkerne sammen om, hvad der skete med natportieren før dig.\n\nEN NY GÆST HVER DAG\nDagens gæst er den samme for alle. Hold din serie i live, del gæsten uden spoilere – «Lukkede du dem ind?» – og se, hvordan dine venner klarede den, med en enkel vennekode. Ingen konto nødvendig.\n\nSØFLØJEN\nEfter nat 7 åbner den frosne Søfløj: otte sværere nætter, seks nye regler, et register med 25 væsner at afsløre og glemte ting at finde ved daggry.\n\nGratis: de første syv nætter, den første nat i Søfløjen og dagens gæst, for evigt. Valgfri engangskøb låser resten af gæstebogen op (nætter 8–20 og fem slutninger), portierens værktøjskasse, en hemmelig nat, Søfløjen og et mindeskab. Ingen reklamer, ingen abonnementer. På 15 sprog.\n\nLavet af 8bitcat.",
+  "whatsNew": "NU PÅ 15 SPROG\nHollowmere taler nu engelsk, svensk, tysk, fransk, spansk, italiensk, portugisisk, hollandsk, norsk, dansk, finsk, polsk, tyrkisk, indonesisk og tjekkisk. Vælg dit under Indstillinger → Sprog.\n- Pixelskrifttypen har lært alle accenter, fra ß til ř\n- Søfløjen er åben: otte nye nætter ved den frosne sø\n- Små rettelser",
+  "keywords": "gyser,nattevagt,motel,regler,pixel,puslespil,uhyggelig,uhyggeligt,kontrol,papirer,gæster,mysterium"
+ },
+ "iap": {
+  "guestbook": [
+   "Den fulde gæstebog",
+   "Nætter 8–20 og alle fem slutninger"
+  ],
+  "toolbox": [
+   "Portierens værktøjskasse",
+   "UV-lampe, andet kamera og pusterum"
+  ],
+  "secret": [
+   "Den hemmelige nat",
+   "En bonusnat: ejerens historie, 1961"
+  ],
+  "lakewing": [
+   "Søfløjen",
+   "Søfløjens nætter 2–8 og seks nye regler"
+  ],
+  "keepsake": [
+   "Mindeskabet",
+   "Guldklokke, rød velour, flere ting"
+  ]
+ },
+ "gc": {
+  "first_night": [
+   "Første vagt",
+   "Klar din første nat ved disken."
+  ],
+  "night_7": [
+   "En uge af nætter",
+   "Klar nat 7."
+  ],
+  "night_20": [
+   "Kontraktens slutning",
+   "Klar nat 20, kontraktens sidste nat."
+  ],
+  "all_endings": [
+   "Alle slutninger",
+   "Find alle fem slutninger."
+  ],
+  "secret_night": [
+   "Oktober 1961",
+   "Klar den hemmelige nat."
+  ],
+  "lake_open": [
+   "Tynd is",
+   "Klar din første nat i Søfløjen."
+  ],
+  "lake_done": [
+   "Isen brister",
+   "Klar alle otte nætter i Søfløjen."
+  ],
+  "register_10": [
+   "Ansigtssamler",
+   "Afslør 10 forskellige væsner til Søregistret."
+  ],
+  "register_all": [
+   "Det fulde register",
+   "Afslør alle 25 væsner i Søregistret."
+  ],
+  "lost_found": [
+   "Glemt og fundet",
+   "Find alle 12 mistede ting ved daggry."
+  ],
+  "streak_7": [
+   "En uge i træk",
+   "Mød dagens gæst syv dage i træk."
+  ],
+  "lb.perfect_nights": [
+   "Fejlfri nætter",
+   " nætter",
+   " nat"
+  ],
+  "lb.lake_stars": [
+   "Søfløjens stjerner",
+   " stjerner",
+   " stjerne"
+  ],
+  "lb.register": [
+   "Søregistret",
+   " væsner",
+   " væsen"
+  ]
+ },
+ "push": {
+  "van": "{0} klarede nat {1} ved disken. Holder du til daggry?",
+  "tillbaka": "Klokken ringer ved disken. En ny gæst venter i tågen.",
+  "nyvarld": "Søfløjen er åben! Otte nye nætter på isen venter på Hollowmere."
+ }
+}

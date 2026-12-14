@@ -1,0 +1,98 @@
+{
+ "store": {
+  "name": "Hollowmere Motel: Night Desk",
+  "subtitle": "Sydäntä lämmittävä yökauhu",
+  "promo": "Sumu nousee järveltä ja pöydän kello soi. Tarkista kortti, varaus ja säännöt, anna sitten avain – tai sano Ei vapaita. Kaikki vieraat eivät ole ihmisiä.",
+  "description": "Hollowmere Motel: Night Desk on pikseligrafiikalla toteutettu kauhupeli lyhyisiin pelihetkiin: yövuoro toisensa jälkeen, säännöt tiukasti käsissä. On vuosi 1986, motelli seisoo sumuisen järven rannalla, ja sinä olet uusi yöportieeri.\n\nTARKISTA JOKAINEN VIERAS\nVieras soittaa kelloa. Katso kasvoja, pöydällä lepäävää kättä ja takkia. Vertaa henkilökorttia illan varauskirjaan. Laske sormet. Täsmääkö kuva? Onko kortti vielä voimassa?\n\nNOUDATA SÄÄNTÖJÄ\nJoka yö motellin sääntölistaan tulee uusi sääntö: jokaisella on varjo, oikeat silmät räpyttävät, mistään ei tipu järvivettä, kukaan ei saa huonetta 6. Sääntöä rikkova ei ole ihminen.\n\nAVAIN VAI EI VAPAITA\nAnna avain oikealle vieraalle ja ansaitse palkkasi. Käännytä pois ei-ihminen ja katso, kuinka se sulaa takaisin sumuun. Päästä väärä sisään, niin käytävässä alkaa koputus – muista ovet ja vastaa koputuksiin.\n\nPIDÄ HUOLTA LAMPUSTA\nLamppusi valaisee vieraan takana olevan seinän, mutta sen paristo on ainoa valosi. Kun se loppuu, yö on hävitty.\n\nHUONE 6 SOITTAA\nPöydän puhelin soi huoneesta, jota kukaan ei vuokraa. Vastaa, ja selvitä, mitä edeltäjällesi yöportieerille tapahtui.\n\nUUSI VIERAS JOKA PÄIVÄ\nPäivän vieras on kaikille sama. Pidä putkesi yllä, jaa vieras ilman juonipaljastuksia – «Päästitkö hänet sisään?» – ja katso kavereiden tulokset yksinkertaisella kavereiden koodilla. Tiliä ei tarvita.\n\nJÄRVISIIPI\nYön 7 jälkeen jäätynyt Järvisiipi aukeaa: kahdeksan vaikeampaa yötä, kuusi uutta sääntöä, 25 olennon rekisteri paljastettavaksi ja löytötavaroita etsittäväksi aamunkoitteessa.\n\nIlmaista: seitsemän ensimmäistä yötä, Järvisiiven ensimmäinen yö ja päivän vieras, ikuisesti. Vapaaehtoiset kertaostokset avaavat loput vieraskirjasta (yöt 8–20 ja viisi loppua), portieerin työkalupakin, salaisen yön, Järvisiiven ja muistoesinekaapin. Ei mainoksia, ei tilauksia. 15 kielellä.\n\nTekijä: 8bitcat.",
+  "whatsNew": "NYT 15 KIELELLÄ\nHollowmere puhuu nyt englantia, ruotsia, saksaa, ranskaa, espanjaa, italiaa, portugalia, hollantia, norjaa, tanskaa, suomea, puolaa, turkkia, indonesiaa ja tšekkiä. Valitse omasi kohdasta Asetukset → Kieli.\n- Pikselifontti osaa nyt kaikki aksentit, ß:stä ř:ään\n- Järvisiipi on auki: kahdeksan uutta yötä jäätyneen järven rannalla\n- Pieniä korjauksia",
+  "keywords": "kauhu,yövuoro,motelli,säännöt,pikseli,pulma,pelottava,kammottava,paperit,vieraat,mysteeri"
+ },
+ "iap": {
+  "guestbook": [
+   "Täysi vieraskirja",
+   "Yöt 8–20 ja kaikki viisi loppua"
+  ],
+  "toolbox": [
+   "Portieerin työkalupakki",
+   "UV-lamppu, toinen kamera ja hengähdys"
+  ],
+  "secret": [
+   "Salainen yö",
+   "Bonusyö: omistajan tarina, 1961"
+  ],
+  "lakewing": [
+   "Järvisiipi",
+   "Järvisiiven yöt 2–8 ja kuusi sääntöä"
+  ],
+  "keepsake": [
+   "Muistoesinekaappi",
+   "Kultakello, punainen sametti, esineitä"
+  ]
+ },
+ "gc": {
+  "first_night": [
+   "Ensimmäinen vuoro",
+   "Selviä ensimmäisestä yöstäsi pöydän ääressä."
+  ],
+  "night_7": [
+   "Viikko öitä",
+   "Selviä yöstä 7."
+  ],
+  "night_20": [
+   "Sopimuksen loppu",
+   "Selviä yöstä 20, sopimuksesi viimeisestä."
+  ],
+  "all_endings": [
+   "Kaikki loput",
+   "Löydä kaikki viisi loppua."
+  ],
+  "secret_night": [
+   "Lokakuu 1961",
+   "Selviä salaisesta yöstä."
+  ],
+  "lake_open": [
+   "Ohut jää",
+   "Selviä ensimmäisestä yöstäsi Järvisiivessä."
+  ],
+  "lake_done": [
+   "Jää murtuu",
+   "Selviä kaikista kahdeksasta Järvisiiven yöstä."
+  ],
+  "register_10": [
+   "Kasvojen keräilijä",
+   "Paljasta 10 eri olentoa Järvirekisteriin."
+  ],
+  "register_all": [
+   "Täysi rekisteri",
+   "Paljasta kaikki 25 olentoa Järvirekisterissä."
+  ],
+  "lost_found": [
+   "Löytötavarat",
+   "Löydä kaikki 12 kadonnutta esinettä aamunkoitteessa."
+  ],
+  "streak_7": [
+   "Viikko putkeen",
+   "Tapaa päivän vieras seitsemänä päivänä peräkkäin."
+  ],
+  "lb.perfect_nights": [
+   "Täydelliset yöt",
+   " yötä",
+   " yö"
+  ],
+  "lb.lake_stars": [
+   "Järvisiiven tähdet",
+   " tähteä",
+   " tähti"
+  ],
+  "lb.register": [
+   "Järvirekisteri",
+   " olentoa",
+   " olento"
+  ]
+ },
+ "push": {
+  "van": "{0} selvisi yöstä {1} pöydän ääressä. Kestätkö aamuun?",
+  "tillbaka": "Pöydän kello soi. Uusi vieras odottaa sumussa.",
+  "nyvarld": "Järvisiipi on auki! Kahdeksan uutta yötä jäällä odottaa Hollowmerella."
+ }
+}

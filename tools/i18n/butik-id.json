@@ -1,0 +1,98 @@
+{
+ "store": {
+  "name": "Hollowmere Motel: Night Desk",
+  "subtitle": "Malam horor yang nyaman",
+  "promo": "Kabut bergulung dari danau dan bel di meja berdering. Periksa KTP, reservasi, dan aturan, lalu beri kunci – atau bilang Penuh. Tak semua tamu itu manusia.",
+  "description": "Hollowmere Motel: Night Desk adalah game horor pixel bersesi singkat tentang satu shift malam demi satu, penuh aturan. Tahun 1986, motel ini berdiri di tepi danau berkabut, dan kamu penjaga malam yang baru.\n\nPERIKSA SETIAP TAMU\nSeorang tamu membunyikan bel. Lihat wajah, tangan di meja, dan mantelnya. Cocokkan KTP dengan buku reservasi malam ini. Hitung jarinya. Apakah fotonya cocok? Apakah kartunya masih berlaku?\n\nIKUTI ATURAN\nSetiap malam membawa aturan baru di kartu aturan motel: semua orang punya bayangan, mata asli berkedip, tak ada yang meneteskan air danau, tak ada yang dapat kamar 6. Siapa pun yang melanggar aturan bukan manusia.\n\nKUNCI ATAU PENUH\nBeri kunci ke tamu asli dan terima upahmu. Tolak tamu yang bukan manusia dan lihat ia melebur kembali ke dalam kabut. Kalau salah membiarkan masuk, sesuatu mulai mengetuk di lorong – ingat pintu-pintunya dan jawab ketukannya.\n\nAWASI LAMPUNYA\nLampumu menyinari dinding di belakang tamu, tapi baterainya satu-satunya cahayamu. Kalau habis, malam itu kalah.\n\nKAMAR 6 MEMANGGIL\nTelepon di meja berdering dari kamar yang tak disewa siapa pun. Jawablah, dan susun apa yang terjadi pada penjaga malam sebelum kamu.\n\nTAMU BARU SETIAP HARI\nTamu harian sama untuk semua orang. Jaga rentetan harimu, bagikan tamunya tanpa spoiler – \"Kamu biarkan masuk?\" – dan lihat hasil teman-temanmu dengan kode teman sederhana. Tanpa akun.\n\nSAYAP DANAU\nSetelah malam 7, Sayap Danau yang membeku terbuka: delapan malam yang lebih sulit, enam aturan baru, daftar 25 makhluk untuk diungkap, dan barang hilang untuk dicari saat fajar.\n\nGratis: tujuh malam pertama, malam pertama Sayap Danau, dan tamu harian, selamanya. Pembelian sekali bayar opsional membuka sisa buku tamu (malam 8–20 dan lima akhir cerita), kotak alat penjaga, malam rahasia, Sayap Danau, dan lemari kenangan. Tanpa iklan, tanpa langganan. Dalam 15 bahasa.\n\nDibuat oleh 8bitcat.",
+  "whatsNew": "KINI DALAM 15 BAHASA\nHollowmere sekarang berbahasa Inggris, Swedia, Jerman, Prancis, Spanyol, Italia, Portugis, Belanda, Norwegia, Denmark, Finlandia, Polandia, Turki, Indonesia, dan Ceko. Pilih bahasamu di Pengaturan → Bahasa.\n- Font pixel kini mengenal semua aksen, dari ß sampai ř\n- Sayap Danau terbuka: delapan malam baru di tepi danau beku\n- Perbaikan kecil",
+  "keywords": "horor,shift malam,motel,aturan,pixel,teka-teki,seram,menyeramkan,inspektur,dokumen,tamu,misteri"
+ },
+ "iap": {
+  "guestbook": [
+   "Buku Tamu Lengkap",
+   "Malam 8–20 dan kelima akhir cerita"
+  ],
+  "toolbox": [
+   "Kotak Alat Penjaga",
+   "Lampu UV, kamera kedua, jeda napas"
+  ],
+  "secret": [
+   "Malam Rahasia",
+   "Malam bonus: kisah pemilik, 1961"
+  ],
+  "lakewing": [
+   "Sayap Danau",
+   "Malam 2–8 Sayap Danau, 6 aturan baru"
+  ],
+  "keepsake": [
+   "Lemari Kenangan",
+   "Bel emas, beludru merah, barang hilang"
+  ]
+ },
+ "gc": {
+  "first_night": [
+   "Shift Pertama",
+   "Lewati malam pertamamu di meja."
+  ],
+  "night_7": [
+   "Seminggu Malam",
+   "Lewati malam 7."
+  ],
+  "night_20": [
+   "Akhir Kontrak",
+   "Lewati malam 20, malam terakhir kontrakmu."
+  ],
+  "all_endings": [
+   "Semua Akhir Cerita",
+   "Temukan kelima akhir cerita."
+  ],
+  "secret_night": [
+   "Oktober 1961",
+   "Lewati Malam Rahasia."
+  ],
+  "lake_open": [
+   "Es Tipis",
+   "Lewati malam pertamamu di Sayap Danau."
+  ],
+  "lake_done": [
+   "Es Pecah",
+   "Lewati kedelapan malam Sayap Danau."
+  ],
+  "register_10": [
+   "Kolektor Wajah",
+   "Ungkap 10 makhluk berbeda untuk Daftar Danau."
+  ],
+  "register_all": [
+   "Daftar Lengkap",
+   "Ungkap semua 25 makhluk di Daftar Danau."
+  ],
+  "lost_found": [
+   "Barang Hilang",
+   "Temukan semua 12 barang hilang saat fajar."
+  ],
+  "streak_7": [
+   "Seminggu Berturut-turut",
+   "Temui tamu harian tujuh hari berturut-turut."
+  ],
+  "lb.perfect_nights": [
+   "Malam Sempurna",
+   " malam",
+   " malam"
+  ],
+  "lb.lake_stars": [
+   "Bintang Sayap Danau",
+   " bintang",
+   " bintang"
+  ],
+  "lb.register": [
+   "Daftar Danau",
+   " makhluk",
+   " makhluk"
+  ]
+ },
+ "push": {
+  "van": "{0} selamat melewati malam {1} di meja. Kuatkah kamu sampai fajar?",
+  "tillbaka": "Bel di meja berdering. Tamu baru menunggu di dalam kabut.",
+  "nyvarld": "Sayap Danau terbuka! Delapan malam baru di atas es menunggu di Hollowmere."
+ }
+}

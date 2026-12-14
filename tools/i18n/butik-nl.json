@@ -1,0 +1,98 @@
+{
+ "store": {
+  "name": "Hollowmere Motel: Night Desk",
+  "subtitle": "Gezellige horror-nachtdienst",
+  "promo": "De mist rolt van het meer en de bel gaat aan de balie. Check het ID, de reservering en de regels, geef een sleutel – of zeg Volgeboekt. Niet elke gast is mens.",
+  "description": "Hollowmere Motel: Night Desk is een pixelhorrorspel voor korte sessies over de ene nachtdienst na de andere, vol regels. Het is 1986, het motel ligt aan een mistig meer en jij bent de nieuwe nachtportier.\n\nCONTROLEER ELKE GAST\nEen gast belt aan. Kijk naar het gezicht, de hand op de balie en de jas. Vergelijk het ID met het reserveringsboek van vanavond. Tel de vingers. Klopt de foto? Is de kaart nog geldig?\n\nVOLG DE REGELS\nElke nacht brengt een nieuwe regel op de regelkaart van het motel: iedereen werpt een schaduw, echte ogen knipperen, niets druppelt meerwater, niemand krijgt kamer 6. Wie een regel breekt, is niet menselijk.\n\nSLEUTEL OF VOLGEBOEKT\nGeef de sleutel aan een echte gast en verdien je loon. Stuur een gast weg die niet menselijk is en zie hem terugsmelten in de mist. Laat je de verkeerde binnen, dan begint er iets te kloppen in de gang – onthoud de deuren en beantwoord het kloppen.\n\nLET OP DE LAMP\nJe lamp toont de muur achter de gast, maar de batterij is al het licht dat je hebt. Als hij leeg is, is de nacht verloren.\n\nKAMER 6 BELT\nDe telefoon aan de balie gaat vanuit een kamer die niemand huurt. Neem op en puzzel samen wat er met de nachtportier voor jou is gebeurd.\n\nELKE DAG EEN NIEUWE GAST\nDe gast van vandaag is voor iedereen dezelfde. Houd je reeks vol, deel de gast zonder spoilers – „Liet je hem binnen?” – en zie hoe je vrienden het deden met een simpele vriendcode. Geen account nodig.\n\nDE MEERVLEUGEL\nNa nacht 7 opent de bevroren Meervleugel: acht zwaardere nachten, zes nieuwe regels, een register van 25 wezens om te ontmaskeren en verloren voorwerpen om bij dageraad te vinden.\n\nGratis: de eerste zeven nachten, de eerste Meervleugel-nacht en de gast van vandaag, voor altijd. Optionele eenmalige aankopen ontgrendelen de rest van het gastenboek (nachten 8–20 en vijf eindes), de gereedschapskist van de portier, een geheime nacht, de Meervleugel en een aandenkenkast. Geen advertenties, geen abonnementen. In 15 talen.\n\nGemaakt door 8bitcat.",
+  "whatsNew": "NU IN 15 TALEN\nHollowmere spreekt nu Engels, Zweeds, Duits, Frans, Spaans, Italiaans, Portugees, Nederlands, Noors, Deens, Fins, Pools, Turks, Indonesisch en Tsjechisch. Kies de jouwe onder Instellingen → Taal.\n- Het pixellettertype kent nu elk accent, van ß tot ř\n- De Meervleugel is open: acht nieuwe nachten aan het bevroren meer\n- Kleine verbeteringen",
+  "keywords": "horror,nachtdienst,motel,regels,pixel,puzzel,spannend,eng,controleur,papieren,gasten,mysterie"
+ },
+ "iap": {
+  "guestbook": [
+   "Het Volledige Gastenboek",
+   "Nachten 8–20 en alle vijf eindes"
+  ],
+  "toolbox": [
+   "De Gereedschapskist",
+   "UV-lamp, tweede camera, adempauze"
+  ],
+  "secret": [
+   "De Geheime Nacht",
+   "Bonusnacht: het verhaal van de eigenaar"
+  ],
+  "lakewing": [
+   "De Meervleugel",
+   "Nachten 2–8 en zes nieuwe regels"
+  ],
+  "keepsake": [
+   "Aandenkenkast",
+   "Gouden bel, rood fluweel, meer vondsten"
+  ]
+ },
+ "gc": {
+  "first_night": [
+   "Eerste Dienst",
+   "Overleef je eerste nacht aan de balie."
+  ],
+  "night_7": [
+   "Een Week Nachten",
+   "Overleef nacht 7."
+  ],
+  "night_20": [
+   "Einde Contract",
+   "Overleef nacht 20, de laatste nacht van je contract."
+  ],
+  "all_endings": [
+   "Elk Einde",
+   "Vind alle vijf eindes."
+  ],
+  "secret_night": [
+   "Oktober 1961",
+   "Overleef de Geheime Nacht."
+  ],
+  "lake_open": [
+   "Dun IJs",
+   "Overleef je eerste nacht in de Meervleugel."
+  ],
+  "lake_done": [
+   "Het IJs Breekt",
+   "Overleef alle acht nachten van de Meervleugel."
+  ],
+  "register_10": [
+   "Gezichtenverzamelaar",
+   "Ontmasker 10 verschillende wezens voor het Meerregister."
+  ],
+  "register_all": [
+   "Het Volledige Register",
+   "Ontmasker alle 25 wezens in het Meerregister."
+  ],
+  "lost_found": [
+   "Gevonden Voorwerpen",
+   "Vind alle 12 verloren voorwerpen bij dageraad."
+  ],
+  "streak_7": [
+   "Een Week Op Rij",
+   "Ontmoet zeven dagen op rij de gast van vandaag."
+  ],
+  "lb.perfect_nights": [
+   "Perfecte Nachten",
+   " nachten",
+   " nacht"
+  ],
+  "lb.lake_stars": [
+   "Meervleugel-sterren",
+   " sterren",
+   " ster"
+  ],
+  "lb.register": [
+   "Meerregister",
+   " wezens",
+   " wezen"
+  ]
+ },
+ "push": {
+  "van": "{0} overleefde nacht {1} aan de balie. Hou jij het vol tot de dageraad?",
+  "tillbaka": "De bel gaat aan de balie. Een nieuwe gast wacht in de mist.",
+  "nyvarld": "De Meervleugel is open! Acht nieuwe nachten op het ijs wachten in Hollowmere."
+ }
+}
