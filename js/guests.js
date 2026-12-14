@@ -137,7 +137,7 @@ function head(k, g, L, x, y, st = {}) {
     px(3, 5, ec); px(4, 5, ec); px(7, 5, ec); px(8, 5, ec);
     px(st.glow ? 3 : 4, 5, st.glow ? '#ffffff' : PAL.ink); px(st.glow ? 8 : 7, 5, st.glow ? '#ffffff' : PAL.ink);
   }
-  if (L.glasses) { span(4, 1, 5, PAL.ink); span(4, 6, 10, PAL.ink); px(1, 5, PAL.ink); px(5, 5, PAL.ink); px(6, 5, PAL.ink); px(10, 5, PAL.ink); span(6, 1, 5, PAL.ink); span(6, 6, 10, PAL.ink); }
+  if (L.glasses) { const fr = '#9aa39a'; px(1, 5, fr); px(5, 5, fr); px(6, 5, fr); px(10, 5, fr); span(6, 2, 4, fr); span(6, 7, 9, fr); }   // tunna silverbågar
   px(5, 7, lo); px(6, 7, lo); px(6, 8, lo);        // näsa
   if (L.beard) { span(8, 1, 3, hc); span(8, 8, 10, hc); span(9, 1, 10, hc); span(10, 2, 9, hc); span(11, 3, 8, hc); }
   if (st.talk) {

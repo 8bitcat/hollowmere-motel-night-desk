@@ -305,8 +305,8 @@ function drawUV(c, P, g) {
   if (['booking', 'expiry', 'signature', 'born'].includes(g.rule) && Math.floor(G.t * 3) % 2) text(c, L(['UV: check the papers', 'UV: kolla papperen']), P.cx + P.cw / 2, P.deskY - 50, { align: 'c', color: '#c9a8ff', outline: PAL.ink });
 }
 function drawBubble(c, P, b) {
-  const s = L(b.text), lines = wrap(s, 120), w = Math.max(...lines.map((l) => textW(l))) + 10, h = lines.length * LINE + 6;
-  const x = Math.round(Math.min(P.cx + P.cw - w - 4, Math.max(P.cx + 4, P.gx + GW - w / 2))), y = P.sy + 6;
+  const s = L(b.text), lines = wrap(s, P.cw - 24), w = Math.max(...lines.map((l) => textW(l))) + 10, h = lines.length * LINE + 6;
+  const x = Math.round(Math.min(P.cx + P.cw - w - 4, Math.max(P.cx + 4, P.gx + GW - w / 2))), y = P.sy + (lines.length > 1 ? 1 : 3);
   const n = Math.floor((G.t - b.t) * 30);
   rect(c, x, y, w, h, PAL.ink); rect(c, x + 1, y + 1, w - 2, h - 2, b.g?.voice === 'fel' ? '#cfd9c0' : PAL.pale);
   rect(c, x + w / 2, y + h, 4, 3, PAL.ink);
@@ -358,7 +358,7 @@ function drawMonitor(c, P, g, t) {
   if (g && g.cam && ['desk', 'arrive'].includes(N.phase)) { const col = PAL.crt0; rect(c, sx + sw / 2 - 1, sy + 7, 3, 3, col); rect(c, sx + sw / 2 - 2, sy + 10, 5, 7, PAL.crt1); }
   if (N.flick && G.t - N.flick < 3) for (let k = 0; k < 6; k++) rect(c, sx, sy + ((t * 40 + k * 7) % sh), sw, 1, PAL.crt1);
   for (let yy = sy; yy < sy + sh; yy += 2) rect(c, sx, yy, sw, 1, 'rgba(0,0,0,0.25)');
-  text(c, N.cam2 ? 'KAM 2' : 'KAM 1', x + 4, y + h - 9, { color: PAL.crt1 });
+  text(c, (L(['CAM ', 'KAM ']) + (N.cam2 ? 2 : 1)), x + 4, y + h - 9, { color: PAL.crt1 });
   rect(c, x + w - 8, y + h - 7, 3, 3, Math.floor(t * 2) % 2 ? PAL.red0 : PAL.red2);
   if (owns('toolbox')) hit(x, y, w, h, () => { N.cam2 = !N.cam2; play('kamera'); });
 }
@@ -374,7 +374,7 @@ function drawCam2(c, P, g) {
   c.globalAlpha = 1; blit(c, silhouette(g, PAL.crt1), x + 8, y + 4, 1, true);
   if (g.drip) for (let k = 0; k < 4; k++) rect(c, x + 16 + k * 5, y + 30 + ((G.t * 20 + k * 4) % 14), 1, 2, PAL.crt0);
   c.restore();
-  text(c, 'KAM 2', x + 2, y + h - 9, { color: PAL.crt0 });
+  text(c, L(['CAM 2', 'KAM 2']), x + 2, y + h - 9, { color: PAL.crt0 });
 }
 
 // ---------- papperen: legitimation, bokningar, regler ----------
@@ -517,3 +517,5 @@ function drawGuide(c, P) {
   text(c, L(['Tap to continue', 'Tryck för att fortsätta']), P.cx + 50, by + bh - 13, { color: PAL.sage });
 }
 export { YEAR, isHuman, COAT };
+// för proven (tools/storebilder.mjs, tools/shot.mjs)
+export const _prov = { decide: (g) => decide(g), knock: () => startKnock(), phase: (p) => setPhase(p) };

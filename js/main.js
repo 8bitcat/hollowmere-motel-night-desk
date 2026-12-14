@@ -7,7 +7,7 @@ import { L } from './i18n.js';
 import { S, isNew, persist, markDay, streakNow, today, owns, bumpStreak, finishNight, failNight } from './state.js';
 import { LAST_NIGHT, SECRET_NIGHT, FREE_NIGHTS } from './data.js';
 import { drawHome, drawBook, drawModal, playNight, goHome } from './screens.js';
-import { N, update, drawNight, startNight, nightClock, lay } from './night.js';
+import { N, update, drawNight, startNight, nightClock, lay, _prov } from './night.js';
 import { unlock, music, ambience, play } from './sound.js';
 import { startShop } from './shop.js';
 import { startNotify, canAsk } from './notify.js';
@@ -101,5 +101,5 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 // för proven (tools/*.mjs)
-window.__hm = { G, S, V, lay, get N() { return N; }, persist, startNight, playNight, goHome, get ready() { return ready; } };
+window.__hm = { G, S, V, lay, prov: _prov, get N() { return N; }, persist, startNight, playNight, goHome, get ready() { return ready; } };
 void glow; void SECRET_NIGHT;
