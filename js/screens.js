@@ -142,7 +142,8 @@ export function drawHome(c) {
 }
 
 // «NY»-märket (E6): röd bricka med vit text som blinkar lite
-export function newTag(c, x, y, right = false) { const on = Math.floor(G.t * 2) % 4 !== 0, w = textW(L(['NEW', 'NY'])) + 6; if (right) x -= w; // right: x är högerkanten rect(c, x, y, w, 10, PAL.ink); rect(c, x + 1, y + 1, w - 2, 8, on ? PAL.red0 : PAL.red); text(c, L(['NEW', 'NY']), x + 3, y + 2, { color: PAL.white }); }
+// NY-märket; right = x är högerkanten (långa ord som NOUVEAU håller sig innanför)
+export function newTag(c, x, y, right = false) { const on = Math.floor(G.t * 2) % 4 !== 0, w = textW(L(['NEW', 'NY'])) + 6; if (right) x -= w; rect(c, x, y, w, 10, PAL.ink); rect(c, x + 1, y + 1, w - 2, 8, on ? PAL.red0 : PAL.red); text(c, L(['NEW', 'NY']), x + 3, y + 2, { color: PAL.white }); }
 
 // ---------- gästboken: nätterna och arkivet ----------
 export function drawBook(c) {
