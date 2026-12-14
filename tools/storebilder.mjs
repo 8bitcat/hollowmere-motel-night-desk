@@ -25,11 +25,11 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
   await pg.route('**/hollowmere.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"kod":"482915","vanner":[]}' }));
   // en spelare en bit in: elva nätter klara, guiden sedd, lön sparad
   await pg.addInitScript(() => {
-    const S = { night: 12, best: {}, done: {}, pay: 230, seen: { guide: 1, notis: 1 }, streak: { n: 4, best: 4, last: '2026-12-13' } };
+    const S = { night: 12, best: {}, done: {}, pay: 230, seen: { guide: 1, notis: 1, wn: '1.1', lakeVisit: 1, missions: 1 }, streak: { n: 4, best: 4, last: '2026-12-13' } };
     for (let i = 1; i <= 11; i++) { S.best[i] = i % 3 ? 3 : 2; S.done[i] = 1; }
     if (!localStorage.getItem('hollowmere.save')) localStorage.setItem('hollowmere.save', JSON.stringify(S));
   });
-  await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}&dag=2026-12-14&allt=1${enh.startsWith('iphone') || IAP ? '&notch=1' : ''}`);
+  await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}&dag=2026-12-14${IAP ? '' : '&allt=1'}${enh.startsWith('iphone') || IAP ? '&notch=1' : ''}`);
   await pg.waitForFunction(() => window.__hm?.ready, null, { timeout: 20000 });
   const ev = (f, a) => pg.evaluate(f, a);
   const tap = async (lx, ly) => { const p = await ev(([x, y]) => { const v = window.__hm.V, r = document.getElementById('game').getBoundingClientRect(); return [x * r.width / v.W, y * r.height / v.H]; }, [lx, ly]); await pg.mouse.click(p[0], p[1]); await pg.waitForTimeout(120); };
@@ -39,7 +39,7 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
   const bild = async () => { await ev(() => { const N = window.__hm.N; if (N) { N.tubeNext = 1e9; N.darkUntil = 0; } }); await pg.waitForTimeout(400); await pg.screenshot({ path: path.join(mapp, `${enh}-${++n}.png`) }); };
   const stang = () => ev(() => { const G = window.__hm.G; G.modal = null; G.queue = []; });
   if (IAP) {
-    await ev(() => { const h = window.__hm; h.goHome(); h.G.modal = 'shop'; h.G.mdata = {}; });
+    await ev(() => { const h = window.__hm; h.goHome(); h.G.queue = []; h.G.modal = 'shop'; h.G.mdata = {}; });
     await pg.waitForTimeout(600); await pg.screenshot({ path: path.join(mapp, 'granskning.jpg'), type: 'jpeg', quality: 92 });
     console.log('✓ app/store/iap/granskning.jpg'); await pg.close(); continue;
   }

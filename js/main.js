@@ -37,7 +37,7 @@ G.onDawn = (n) => {
   G.st8(isLake(n.n) ? `sjo_${n.n - LAKE_FIRST + 1}_klar` : `natt_${Math.min(n.n, 21)}_klar`);
   mission('nights'); if (n.stars === 3) mission('perfect'); if (isLake(n.n)) mission('lake');
   const found = findLost(n.n);
-  if (found) G.st8(found.complete ? 'hittegods_komplett' : 'hittegods');
+  if (found) { G.st8(found.complete ? 'hittegods_komplett' : 'hittegods'); setTimeout(() => play('hittat', 0.8), 1600); }
   gcCheck();
   vanner.rapportera({ dag: today(), stjarnor: n.stars, tips: n.n, ledtradar: n.mistakes, streak: streakNow(), rang: S.night });
   if (n.n === LAST_NIGHT) { G.show('choice'); return; }
@@ -89,10 +89,10 @@ function boot() {
   // nyheterna i versionen: en gång efter uppdateringen (inte för nya spelare)
   else if (S.seen.wn !== WHATS_NEW.v) { S.seen.wn = WHATS_NEW.v; persist(); G.st8('nyheter_1_1'); G.show('whatsnew'); }
   gcStart();
-  // djuplänk hollowmere://v/<kod> lägger till en vän
+  // djuplänkar: hollowmere://v/<kod> lägger till en vän, hollowmere://sjoflygeln (App Store-händelsen) visar Sjöflygeln
   try {
     const App = window.Capacitor?.Plugins?.App;
-    App?.addListener?.('appUrlOpen', async (e) => { const k = vanner.kodUrLank?.(e?.url || ''); if (!k) return; const res = await vanner.laggTill(k); if (res?.ok) { say1(L(['Friend added!', 'Vän tillagd!'])); G.show('friends'); } });
+    App?.addListener?.('appUrlOpen', async (e) => { if (/sjoflygeln/.test(e?.url || '')) { G.st8('event_lank'); if (G.screen !== 'night') { G.go('home'); G.show(eventOn() ? 'event' : 'lakeopen', { locked: !lakeOpen() }); } return; } const k = vanner.kodUrLank?.(e?.url || ''); if (!k) return; const res = await vanner.laggTill(k); if (res?.ok) { say1(L(['Friend added!', 'Vän tillagd!'])); G.show('friends'); } });
   } catch { /* ok */ }
 }
 boot();

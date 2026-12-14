@@ -36,6 +36,7 @@ export function startNight(n, opts = {}) {
   G.go('night');
   G.talkY = null;
   ambience('amb_natt');
+  if (N.lake) setTimeout(() => play('is_knak', 0.7), 400);
   if (hasGear('radio')) radio(true); else music(null);
   resetScroll('doc');
   const fresh = daily ? [] : newRules(n);
@@ -52,7 +53,7 @@ const slot = (i) => ((i + 1) / (N.guests.length + 1)) * 480;
 // ---------- flödet ----------
 function setPhase(p) { N.phase = p; N.t0 = G.t; }
 // dagens uppdrag: säg till när ett blir klart (hämtas i lobbyn)
-export function mission(k, add = 1) { const d = missionEvent(k, add); if (d.length) { say1(L(['Task done! Collect it in the lobby.', 'Uppdrag klart! Hämta lönen i lobbyn.']), 'good'); G.st8('uppdrag_klart'); } }
+export function mission(k, add = 1) { const d = missionEvent(k, add); if (d.length) { play('uppdrag', 0.8); say1(L(['Task done! Collect it in the lobby.', 'Uppdrag klart! Hämta lönen i lobbyn.']), 'good'); G.st8('uppdrag_klart'); } }
 function nextGuest() {
   N.gi++;
   resetScroll('doc');

@@ -9,3 +9,32 @@
 - 2026-12-14: Påminnelser högst en per dag (Quillmoor hade två), som guiden och integritetssidan säger.
 - 2026-12-14: Bygge 1 går till TestFlight med reservljuden (syntes) medan AI-ljudet väntar i grafikkortskön; inskicket väntar på AI-ljudet (grundregel 3), som för Quillmoor.
 - 2026-12-14 11:45: Carl via Kontrolltornet («jag vill inte att vi stannar på saker»): 1.0 bygge 1 skickas in nu med reservljuden (syntes, spelet fungerar fullt utan AI-ljud). AI-ljudet (hm_kedja.sh, KO gpu:34) och fixarna efter bygge 1 (gryningsrutan, CAM/KAM) släpps som självuppdatering via version.json (tools/slapp.mjs) när ljudet är klart.
+
+## Utbyggnaden 1.1 – Sjöflygeln (Kontrolltornet 14:18 «Expandera allt», E1–E6 i samma version)
+
+- 2026-12-14: E1 – en ny värld, **Sjöflygeln**: nätterna 22–29 (8 nätter, +40 % mot 20). Den öppnar efter natt 7, så även den som inte köpt Hela gästboken kommer dit. Reglerna där är de åtta första från huvudhuset plus en ny sjöregel per natt; natt 28–29 tar tillbaka fyra svåra gamla. Svårigheten stiger: 7→11 gäster, 42→60 % icke-människor, lampan tar 1,15→1,5 gånger så mycket ljus.
+- 2026-12-14: De sex nya reglerna syns på gästen eller i papperen: grön ring (guldring är lockbete), länets röda stämpel på legitimationen, mjölkvita ögon utan pupill, ekot (säger exakt samma sak som förra gästen; en riktig gäst säger aldrig samma sak som den före), spegelskrift i namnet och frost på fingertopparna. UV-lampan pekar ut dem. Logikprovet `node tools/sjo-logik.mjs` (2 400 nätter): 0 fel.
+- 2026-12-14: E2 – **Sjöregistret**: en namngiven varelse per regel (25), som låses upp första gången man avslöjar den. Figurerna ritas ur samma gästgenerator som resten (samma grafik), och de som saknas visas som skuggor.
+- 2026-12-14: E3 – **Hittegods**: 12 saker i pixelgrafik hittas i gryningen (35 % i huset, 60 % i Sjöflygeln, +25 % med Minnesskåpet, den första kommer nästan säkert). Hela samlingen ger Sjöklockan + 300 i lön. **Dekor vid disken**: 4 klockor och 4 tapeter (två för lön, två i köpet, en som belöning).
+- 2026-12-14: E4 – två nya engångsköp i samma prisnivåer som butiken redan har: **Sjöflygeln** $2.99 (29 kr, natt 2–8 i Sjöflygeln; natt 1 är gratis) och **Minnesskåpet** $1.99 (19 kr, guldklocka, röd sammet, fler fynd). De tre gamla köpen ändras inte. Båda är READY_TO_SUBMIT hos Apple (6847154989, 6847155186) och följer med 1.1 i inskicket.
+- 2026-12-14: E5 – **Dagens uppdrag** (tre om dagen ur åtta sorter, 25 i lön var och 50 extra för alla tre). **Game Center**: eget plugin som Imperium, 11 prestationer (590 poäng) och 3 topplistor (felfria nätter, stjärnor i Sjöflygeln, Sjöregistret), skapade med bilder via `app/tools/asc-gamecenter.mjs`. **Händelsen Sjöflygeln öppnar** 20 dec–17 jan i spelet: dubbel lön i Sjöflygeln, ett Sjöflygel-uppdrag varje dag och en extra gåva. App Store-händelsen (`app/tools/asc-event.mjs`, samma datum) kan skapas först när appen finns i App Store.
+- 2026-12-14: E6 – «NY»-märken på Sjöflygeln-knappen, i gästboken och på de nya köpen. Rutan «Nytt: Sjöflygeln» visas en gång efter uppdateringen. Pushen «Sjöflygeln har öppnat!» går en gång till den som inte spelat på 3 dagar, men först när App Store visar 1.1 (servern kollar själv, servertestet godkänt). Den lokala 7-dagarspåminnelsen nämner Sjöflygeln. «Nyheter i versionen» finns på engelska och svenska.
+- 2026-12-14: Nya ljud (isen som knakar, hittegods, uppdrag klart) ligger i ljudkedjan gpu:34 (hm_kedja.sh, nu 37 ljud). Tills dess spelas syntljud.
+- 2026-12-14: Balans: köpen ger samma som förut, och inget gammalt innehåll har flyttats bakom de nya köpen. Progressionen blir längre (8 nätter, 25 varelser och 12 saker till).
+- 2026-12-14: 1.1 bygge 2 är VALID i TestFlight (Game Center-entitlement med), IN_BETA_TESTING, Carl INSTALLED. 1.0 ligger kvar hos App Review och dras inte tillbaka. Apple tillåter ingen ny version förrän 1.0 är klar («You cannot create a new version of the App in the current state»), så 1.1 skickas in direkt efter att 1.0 godkänts (stegen står i minnet project_hollowmere-inskick-vantar-ljud.md).
+- 2026-12-14: Ingen självuppdatering av 1.1 till 1.0-appen: de nya köpen och Game Center kräver det nya bygget. version.json ändras inte förrän 1.1 är ute.
+
+### Provspel (Playwright, `node tools/sjo-prov.mjs sv|en`)
+
+Båda språken körde utan fel (24 bilder var, `shots/sjo-<sv|en>-*.png`). Logikprovet `node tools/sjo-logik.mjs`: 0 fel på 2 400 nätter.
+Ett urval på svenska, nedskalat i `docs/prov-1.1/`:
+
+| | | |
+|---|---|---|
+| ![Nytt i versionen](docs/prov-1.1/01-nyheter.jpg) Nytt i versionen | ![Lobbyn](docs/prov-1.1/03-start.jpg) Lobbyn med Sjöflygeln och NY | ![Uppdrag](docs/prov-1.1/04-uppdrag.jpg) Dagens uppdrag |
+| ![Händelsen](docs/prov-1.1/05-handelsen.jpg) Händelsen Sjöflygeln öppnar | ![Butiken](docs/prov-1.1/06-butik-sjoflygeln.jpg) Butiken med de nya köpen | ![Dekor](docs/prov-1.1/08-dekor.jpg) Dekor vid disken |
+| ![Sjöregistret](docs/prov-1.1/12-bok-register.jpg) Sjöregistret | ![Hittegods](docs/prov-1.1/13-bok-hittegods.jpg) Hittegods | ![Natt 22](docs/prov-1.1/15-natt22-ring.jpg) Natt 22: ringen |
+| ![UV](docs/prov-1.1/16-natt22-ring-uv.jpg) UV pekar ut ringen | ![Stämpeln](docs/prov-1.1/17-natt23-stamp.jpg) Natt 23: stämpeln | ![Ekot](docs/prov-1.1/19-natt25-echo.jpg) Natt 25: ekot |
+| ![Spegelskrift](docs/prov-1.1/21-natt26-mirror.jpg) Natt 26: spegelskrift | ![Frost](docs/prov-1.1/22-natt27-frost.jpg) Natt 27: frost | ![Gryningen](docs/prov-1.1/24-gryning-hittat.jpg) Gryningen med ett fynd |
+
+App Store-händelsens bilder (`python tools/event-bilder.py`): `app/store/event/sjoflygeln/<en-US|sv>/kort.jpg` (1920×1080) och `sida.jpg` (1080×1920).

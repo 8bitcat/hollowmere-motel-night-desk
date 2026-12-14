@@ -7,7 +7,7 @@ export const soundOn = () => S.sfx, musicOn = () => S.music;
 
 let ac = null, master = null, musicGain = null, ambGain = null;
 const bufs = new Map(), missing = new Set();
-const SFX = ['klick', 'oppna', 'stang', 'sida', 'fel', 'klocka', 'nyckel', 'fullt', 'lampa', 'dropp', 'telefon', 'lur', 'kamera', 'knack', 'knack_snabb', 'flimmer', 'morker', 'avslojad', 'viskning', 'steg', 'dorr', 'las', 'lugn', 'gryning', 'mynt', 'kop', 'gava', 'streak', 'rost_lag', 'rost_mellan', 'rost_fel', 'amb_natt', 'amb_korridor', 'amb_gryning'];
+const SFX = ['klick', 'oppna', 'stang', 'sida', 'fel', 'klocka', 'nyckel', 'fullt', 'lampa', 'dropp', 'telefon', 'lur', 'kamera', 'knack', 'knack_snabb', 'flimmer', 'morker', 'avslojad', 'viskning', 'steg', 'dorr', 'las', 'lugn', 'gryning', 'mynt', 'kop', 'gava', 'streak', 'rost_lag', 'rost_mellan', 'rost_fel', 'amb_natt', 'amb_korridor', 'amb_gryning', 'is_knak', 'hittat', 'uppdrag'];
 const MUSIC = ['radio', 'meny', 'gryning'];
 
 function ctxOk() {
@@ -37,6 +37,7 @@ export function preload() { if (!ctxOk()) return; for (const n of SFX) loadBuf(`
 
 // reservljud: korta synttoner. [vågform, frekvenser, längd per ton, styrka]
 const SYN = {
+  is_knak: ['sawtooth', [70, 50], 0.12, 0.12], hittat: ['sine', [1046, 1318, 1568], 0.09, 0.08], uppdrag: ['triangle', [523, 784], 0.07, 0.09],
   klick: ['square', [900], 0.03, 0.05], oppna: ['triangle', [330, 440], 0.05, 0.08], stang: ['triangle', [440, 330], 0.05, 0.08], sida: ['triangle', [600, 500], 0.03, 0.05],
   fel: ['square', [140], 0.12, 0.08], klocka: ['sine', [1568, 0, 1568], 0.25, 0.12], nyckel: ['triangle', [1320, 1760, 1480], 0.05, 0.07], fullt: ['square', [180, 120], 0.06, 0.1],
   lampa: ['square', [1200], 0.02, 0.05], dropp: ['sine', [1400, 900], 0.03, 0.05], telefon: ['square', [880, 990, 880, 990, 880, 990, 880, 990], 0.05, 0.06], lur: ['square', [300], 0.03, 0.08],
