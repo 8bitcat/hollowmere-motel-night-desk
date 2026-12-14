@@ -469,7 +469,6 @@ export default {
   "Keep it": "Behold den",
   "In use": "I brug",
   "Use": "Brug",
-  "Lost & Found": "Glemt og fundet",
   "Find all 12 things in Lost & Found.": "Find alle 12 ting i Glemt og fundet.",
   "Gift +40": "Gave +40",
   "Gift ✓": "Gave ✓",
@@ -482,5 +481,6 @@ export default {
   "Take the night shift with me at Hollowmere Motel! My porter code: {0}": "Tag nattevagten med mig på Hollowmere Motel! Min portierkode: {0}",
   "New: 15 languages": "Nyt: 15 sprog",
   "Hollowmere now speaks 15 languages": "Hollowmere taler nu 15 sprog",
-  "Change language under Settings → Language": "Skift sprog under Indstillinger → Sprog"
+  "Change language under Settings → Language": "Skift sprog under Indstillinger → Sprog",
+  "Prize": "Præmie"
 };

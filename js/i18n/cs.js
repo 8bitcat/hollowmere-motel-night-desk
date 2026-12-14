@@ -469,7 +469,6 @@ export default {
   "Keep it": "Nech si ji",
   "In use": "Používá se",
   "Use": "Použít",
-  "Lost & Found": "Ztráty a nálezy",
   "Find all 12 things in Lost & Found.": "Najdi všech 12 věcí ve ztrátách a nálezech.",
   "Gift +40": "Dárek +40",
   "Gift ✓": "Dárek ✓",
@@ -482,5 +481,6 @@ export default {
   "Take the night shift with me at Hollowmere Motel! My porter code: {0}": "Pojď se mnou na noční směnu v Hollowmere Motel! Můj kód vrátného: {0}",
   "New: 15 languages": "Nově: 15 jazyků",
   "Hollowmere now speaks 15 languages": "Hollowmere teď mluví 15 jazyky",
-  "Change language under Settings → Language": "Jazyk změníš v Nastavení → Jazyk"
+  "Change language under Settings → Language": "Jazyk změníš v Nastavení → Jazyk",
+  "Prize": "Odměna"
 };

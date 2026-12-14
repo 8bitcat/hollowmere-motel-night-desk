@@ -469,7 +469,6 @@ export default {
   "Keep it": "Ficar com ele",
   "In use": "Em uso",
   "Use": "Usar",
-  "Lost & Found": "Achados e Perdidos",
   "Find all 12 things in Lost & Found.": "Ache as 12 coisas em Achados e Perdidos.",
   "Gift +40": "Presente +40",
   "Gift ✓": "Presente ✓",
@@ -482,5 +481,6 @@ export default {
   "Take the night shift with me at Hollowmere Motel! My porter code: {0}": "Faça o turno da noite comigo no Hollowmere Motel! Meu código de porteiro: {0}",
   "New: 15 languages": "Novo: 15 idiomas",
   "Hollowmere now speaks 15 languages": "Hollowmere agora fala 15 idiomas",
-  "Change language under Settings → Language": "Mude o idioma em Ajustes → Idioma"
+  "Change language under Settings → Language": "Mude o idioma em Ajustes → Idioma",
+  "Prize": "Prêmio"
 };

@@ -469,7 +469,6 @@ export default {
   "Keep it": "Simpan",
   "In use": "Dipakai",
   "Use": "Pakai",
-  "Lost & Found": "Barang Hilang",
   "Find all 12 things in Lost & Found.": "Temukan semua 12 benda di Barang Hilang.",
   "Gift +40": "Hadiah +40",
   "Gift ✓": "Hadiah ✓",
@@ -482,5 +481,6 @@ export default {
   "Take the night shift with me at Hollowmere Motel! My porter code: {0}": "Ayo jaga shift malam bersamaku di Hollowmere Motel! Kode penjagaku: {0}",
   "New: 15 languages": "Baru: 15 bahasa",
   "Hollowmere now speaks 15 languages": "Hollowmere kini tersedia dalam 15 bahasa",
-  "Change language under Settings → Language": "Ganti bahasa di Pengaturan → Bahasa"
+  "Change language under Settings → Language": "Ganti bahasa di Pengaturan → Bahasa",
+  "Prize": "Hadiah"
 };

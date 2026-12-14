@@ -177,11 +177,10 @@ export function drawBook(c) {
   text(c, L(['THE ARCHIVE · ENDINGS', 'ARKIVET · SLUTEN']), V.W / 2, y, { align: 'c', color: PAL.brass });
   y += 14;
   // fem slut, tre per rad (1.2: bredare rutor så att långa ord på alla 15 språk får plats)
-  const ew = Math.floor((cw - 16) / 3), erows = Math.ceil(ENDING_ORDER.length / 3);
+  const ew = Math.floor((cw - 16) / 3), erows = Math.ceil(ENDING_ORDER.length / 3), y0e = y;
   ENDING_ORDER.forEach((k, i) => {
     const rad = Math.floor(i / 3), iRad = i % 3, nRad = Math.min(3, ENDING_ORDER.length - rad * 3);
-    const x = cx + 8 + iRad * ew + Math.round(((3 - nRad) * ew) / 2), has = S.endings[k], y0e = y;
-    let y = y0e + rad * 46;
+    const x = cx + 8 + iRad * ew + Math.round(((3 - nRad) * ew) / 2), has = S.endings[k], y = y0e + rad * 46;
     panel(c, x, y, ew - 4, 40, has ? 'brass' : 'metal');
     if (has) { icon(c, 'star', x + (ew - 4) / 2 - 8, y + 4, PAL.ink, PAL.brass0); para(c, L(ENDINGS[k].name), x + 2, y + 21, ew - 8, { color: PAL.ink, align: 'c', scale: 1 }); }
     else text(c, '?', x + (ew - 4) / 2, y + 16, { align: 'c', color: PAL.moss2 });
@@ -654,7 +653,7 @@ M.decor = (c) => {
     if (dd.kind === 'bell') { rect(c, r.x + 5, y + 6, 12, 9, dd.c[0]); rect(c, r.x + 7, y + 7, 4, 2, dd.c[1]); rect(c, r.x + 4, y + 15, 14, 2, dd.c[2]); }
     else { rect(c, r.x + 4, y + 4, 14, 15, dd.c[0]); for (let xx = r.x + 6; xx < r.x + 18; xx += 4) rect(c, xx, y + 4, 1, 15, dd.c[1]); }
     text(c, L(dd.name), r.x + 24, y + 8, { color: PAL.ink });
-    const lab = on ? L(['In use', 'Används']) : own ? L(['Use', 'Använd']) : dd.prize ? L(['Lost & Found', 'Hittegods']) : dd.iap ? productName(dd.iap).split(' ')[0] : String(dd.cost);
+    const lab = on ? L(['In use', 'Används']) : own ? L(['Use', 'Använd']) : dd.prize ? L(['Prize', 'Pris']) : dd.iap ? productName(dd.iap).split(' ')[0] : String(dd.cost);
     button(c, r.x + r.w - 66, y + 3, 62, 17, lab, () => {
       if (on) return;
       if (own) { useDecor(k); play('lampa'); return; }

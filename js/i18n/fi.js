@@ -469,7 +469,6 @@ export default {
   "Keep it": "Pidä",
   "In use": "Käytössä",
   "Use": "Käytä",
-  "Lost & Found": "Löytötavarat",
   "Find all 12 things in Lost & Found.": "Löydä kaikki 12 esinettä Löytötavaroista.",
   "Gift +40": "Lahja +40",
   "Gift ✓": "Lahja ✓",
@@ -482,5 +481,6 @@ export default {
   "Take the night shift with me at Hollowmere Motel! My porter code: {0}": "Tule kanssani yövuoroon Hollowmere-motelliin! Portieerikoodini: {0}",
   "New: 15 languages": "Uutta: 15 kieltä",
   "Hollowmere now speaks 15 languages": "Hollowmere puhuu nyt 15 kieltä",
-  "Change language under Settings → Language": "Vaihda kieli: Asetukset → Kieli"
+  "Change language under Settings → Language": "Vaihda kieli: Asetukset → Kieli",
+  "Prize": "Palkinto"
 };

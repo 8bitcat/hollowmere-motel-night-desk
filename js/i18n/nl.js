@@ -469,7 +469,6 @@ export default {
   "Keep it": "Bewaar",
   "In use": "In gebruik",
   "Use": "Gebruik",
-  "Lost & Found": "Gevonden voorwerpen",
   "Find all 12 things in Lost & Found.": "Vind alle 12 dingen bij Gevonden voorwerpen.",
   "Gift +40": "Cadeau +40",
   "Gift ✓": "Cadeau ✓",
@@ -482,5 +481,6 @@ export default {
   "Take the night shift with me at Hollowmere Motel! My porter code: {0}": "Neem de nachtdienst met me in Hollowmere Motel! Mijn portiercode: {0}",
   "New: 15 languages": "Nieuw: 15 talen",
   "Hollowmere now speaks 15 languages": "Hollowmere spreekt nu 15 talen",
-  "Change language under Settings → Language": "Wissel van taal via Instellingen → Taal"
+  "Change language under Settings → Language": "Wissel van taal via Instellingen → Taal",
+  "Prize": "Prijs"
 };

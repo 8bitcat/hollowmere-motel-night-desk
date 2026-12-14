@@ -469,7 +469,6 @@ export default {
   "Keep it": "Sakla",
   "In use": "Kullanımda",
   "Use": "Kullan",
-  "Lost & Found": "Kayıp Eşya",
   "Find all 12 things in Lost & Found.": "Kayıp Eşya'daki 12 şeyin hepsini bul.",
   "Gift +40": "Hediye +40",
   "Gift ✓": "Hediye ✓",
@@ -482,5 +481,6 @@ export default {
   "Take the night shift with me at Hollowmere Motel! My porter code: {0}": "Hollowmere Motel'de gece vardiyasını benimle al! Görevli kodum: {0}",
   "New: 15 languages": "Yeni: 15 dil",
   "Hollowmere now speaks 15 languages": "Hollowmere artık 15 dil konuşuyor",
-  "Change language under Settings → Language": "Dili değiştir: Ayarlar → Dil"
+  "Change language under Settings → Language": "Dili değiştir: Ayarlar → Dil",
+  "Prize": "Ödül"
 };
