@@ -43,3 +43,33 @@ Ett urval på svenska, nedskalat i `docs/prov-1.1/`:
 | ![Spegelskrift](docs/prov-1.1/21-natt26-mirror.jpg) Natt 26: spegelskrift | ![Frost](docs/prov-1.1/22-natt27-frost.jpg) Natt 27: frost | ![Gryningen](docs/prov-1.1/24-gryning-hittat.jpg) Gryningen med ett fynd |
 
 App Store-händelsens bilder (`python tools/event-bilder.py`): `app/store/event/sjoflygeln/<en-US|sv>/kort.jpg` (1920×1080) och `sida.jpg` (1080×1920).
+
+## 1.2 – 15 språk (Kontrolltornet 14 dec kväll, «Starta 1.2 direkt», grundregeln 14–15 språk)
+
+- 2026-12-14: Språken är desamma som Frostline Angler: en, sv, de, fr, es, it, pt (pt-BR), nl, nb (no), da, fi, pl, tr, id, cs. Alla har latinska bokstäver, så inget CJK-typsnitt behövs.
+- 2026-12-14: `js/i18n.js` tar 15 språk (enhetens språk, eller valet under Inställningar → Språk). Översättningarna ligger i `js/i18n/<id>.js` med den engelska texten som nyckel, så de 534 textparen i koden ändrades inte.
+- 2026-12-14: Pixeltypsnittet bygger alla accenter ur grundbokstaven plus ett märke. Versalernas märken ritas i radavståndet ovanför, så versalerna behåller full höjd, även Å Ä Ö. ß, æ, ø, œ, ı, İ, ¿, ¡ och „ är ritade för hand.
+- 2026-12-14: Översättningen gjordes av 13 parallella översättare (en per språk) efter `tools/i18n/OVERSATT.md`. `node tools/i18n-ut.mjs` ger 484 texter per språk, 0 saknade och 0 fel (platshållare, radbrytningar, tecken som typsnittet saknar). Butikstexter, köp, Game Center och push finns i `tools/i18n/butik-<id>.json`, och `node tools/i18n-butik-koll.mjs` håller App Store-gränserna. Tre sökordslistor var över 100 tecken och kortades med det sista ordet.
+- 2026-12-14: Provspelet `node tools/sprak-prov.mjs alla` går igenom alla rutor, regelkort, slut, berättelser, registret, hittegodset, gästboken och en natt vid disken på alla 15 språk. Text utanför knappar, rubriker och rutor fångas av krokar i `ui.js` och `font.js`. Slutresultat: 0 utanför och 0 fel på alla 15 språk.
+- 2026-12-14: Det provspelet hittade och som är rättat:
+  - Sluten i gästboken låg fem i rad i 41 px breda rutor och ligger nu tre i rad.
+  - Ord som är bredare än sin ruta delas med bindestreck.
+  - Dekorens «Hittegods»-knapp heter nu «Pris».
+  - Ikonraden har korta etiketter («Book», «Options») och trappas när grannar krockar.
+  - NY-märket ritas från högerkanten (NOUVEAU).
+  - En krasch i gästboken som jag själv orsakade i layouten.
+- 2026-12-14: Pushen från servern går på spelarens språk. Driftsatt 73b7580c, servertestet godkänt med ett nytt prov för tyska.
+- 2026-12-14: Butiken: beskrivning, sökord, promo, Nytt i versionen, underrubrik, köpens namn och Game Center på alla 15 språk. Skärmbilder på eget språk för iPhone 6,9" (`node tools/storebilder.mjs <id> iphone69`, 6 st per språk). iPad och 6,5" visar de engelska, eftersom Apple tar huvudspråkets bilder när en storlek saknas. Det håller nere antalet anrop mot det delade API:t.
+- 2026-12-14: Rutan «Nytt» i spelet visar 1.2 (15 språk, Sjöflygeln) en gång. Version 1.2.0 / appVersion 1.2.
+- 2026-12-14: AI-ljudet (gpu:34) är inte klart. Det går ut som självuppdatering efter 1.2, eller följer med om det hinner bli klart före bygget.
+
+### Provspel 1.2 (alla 15 språk, i ordningen en sv de fr es it pt nl nb da fi pl tr id cs)
+
+| | |
+|---|---|
+| ![Natten vid disken](docs/prov-1.2/natten.jpg) Natten vid disken | ![Butiken](docs/prov-1.2/shop.jpg) Butiken |
+| ![Regelkortet](docs/prov-1.2/regelkort.jpg) Regelkortet | ![Gryningen](docs/prov-1.2/gryning.jpg) Gryningen |
+| ![Inställningar](docs/prov-1.2/settings.jpg) Inställningar | ![Dagens uppdrag](docs/prov-1.2/missions.jpg) Dagens uppdrag |
+| ![Gästboken](docs/prov-1.2/gastboken.jpg) Gästboken | ![Startskärmen före rättningen](docs/prov-1.2/start-foere.jpg) Ikonraden före rättningen |
+| ![Efter](docs/prov-1.2/start-efter.jpg) Efter (de, tr, fi, en) | ![Butiksbilder](docs/prov-1.2/butiksbilder.jpg) Butiksbilder de, fr, pl, fi |
+| ![Typsnittet](docs/prov-1.2/typsnitt.jpg) Typsnittet med accenterna | |

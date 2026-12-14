@@ -116,7 +116,7 @@ export function drawHome(c) {
   ];
   const iw = Math.floor((cw - 16) / items.length);
   // långa ord (1.2, 15 språk): krockar två grannar läggs varannan etikett en rad lägre
-  const lw = items.map((it) => textW(it[1])), trapp = lw.some((w, i) => i && (w + lw[i - 1]) / 2 > iw - 3);
+  const lw = items.map((it) => textW(it[1])), trapp = lw.some((w, i) => i && (w + lw[i - 1]) / 2 > iw - 6);
   items.forEach(([ic, lab, fn, d], i) => {
     const x = cx + 8 + i * iw + Math.floor((iw - 26) / 2);
     iconButton(c, x, y, ic, fn, { size: 26, dot: d });
