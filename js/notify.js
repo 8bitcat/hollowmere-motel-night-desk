@@ -48,7 +48,7 @@ export function plan(now = Date.now()) {
   out.push({ id: IDS.back7, prio: 2, t: at(7, h, 5), body: L(['Hollowmere has kept your lamp charged. The guests keep coming.', 'Hollowmere har hållit din lampa laddad. Gästerna fortsätter komma.']) });
   for (const n of out) { n.t = allowed(n.t); n.title = 'Hollowmere Motel'; }
   const perDay = new Map(), keep = [];
-  for (const n of out.sort((a, b) => a.prio - b.prio)) { const d = new Date(n.t).toDateString(), k = perDay.get(d) || 0; if (k < 2) { perDay.set(d, k + 1); keep.push(n); } }
+  for (const n of out.sort((a, b) => a.prio - b.prio)) { const d = new Date(n.t).toDateString(), k = perDay.get(d) || 0; if (k < 1) { perDay.set(d, k + 1); keep.push(n); } }
   return keep.filter((n) => n.t > now && n.t < now + 14 * DAY).sort((a, b) => a.t - b.t);
 }
 async function granted() { const ln = LN(); if (!ln) return false; try { return (await ln.checkPermissions())?.display === 'granted'; } catch { return false; } }

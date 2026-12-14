@@ -32,15 +32,15 @@ const MAX_VANNER = 30, INNE = 5 * MIN;
 const TB1 = 3 * DAG, TB2 = 7 * DAG, GLOM = 180 * DAG;
 const PER_VARV = 40; // gratisnivån: högst 50 utgående anrop per körning
 
-const TITEL = 'Hollowmere';
+const TITEL = 'Hollowmere Motel';
 const TEXT = {
   van: {
-    en: (n, t) => `${n} solved today's case with ${t} ${t === 1 ? 'hint' : 'hints'}. Can you beat that?`,
-    sv: (n, t) => `${n} löste dagens fall med ${t} tips. Klarar du det?`,
+    en: (n, t) => `${n} survived night ${t} at the desk. Will you last until dawn?`,
+    sv: (n, t) => `${n} klarade natt ${t} vid disken. Håller du till gryningen?`,
   },
   tillbaka: {
-    en: () => "There's a knock at the door – a new case is waiting at the Inkhorn.",
-    sv: () => 'Det knackar på dörren – ett nytt fall väntar på Bläckhornet.',
+    en: () => 'The bell rings at the desk. A new guest is waiting in the fog.',
+    sv: () => 'Det ringer i klockan vid disken. En ny gäst väntar i dimman.',
   },
 };
 const text = (typ, sprak, ...a) => (TEXT[typ][sprak] || TEXT[typ].en)(...a);
@@ -120,8 +120,9 @@ async function kompisPush(env, namn, tips, lista) {
   return res;
 }
 // kom tillbaka-push (cron): en gång efter 3 dagar utan besök, en gång efter 7, sedan tyst
-async function tillbaka(env, nu) {
-  const hub = hubOf(env);
+// (Cloudflares gratisnivå har bara 5 cron per konto, så hubben väcker sig själv med ett alarm var 20:e minut och anropar
+// den här funktionen med sig själv som hub.)
+async function tillbaka(env, nu, hub = hubOf(env)) {
   await hub.rensa(nu);
   const lista = await hub.plan(nu, null);
   const res = await Promise.all(lista.map((p) => skickaPush(env, p.token, text('tillbaka', p.sprak), 'tillbaka')));
@@ -132,13 +133,13 @@ async function tillbaka(env, nu) {
 
 function landning(kod) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="apple-itunes-app" content="app-id=6846996020"><meta name="robots" content="noindex"><title>Hollowmere</title>
-<style>html,body{height:100%;margin:0}body{background:#0d1730;color:#e9e4d4;font:17px/1.5 Georgia,'Times New Roman',serif;display:flex;align-items:center;justify-content:center;text-align:center}
-main{padding:32px 24px;max-width:360px}h1{font-size:28px;margin:0 0 8px;letter-spacing:.5px}p{margin:0 0 20px;color:#b9c1d9}
-.kod{font:700 34px/1 ui-monospace,Menlo,monospace;letter-spacing:6px;color:#f2c96b;margin:0 0 28px}
-a.knapp{display:block;background:#f2c96b;color:#0d1730;text-decoration:none;font-weight:700;padding:15px 20px;border-radius:12px;margin:0 0 18px}
-a.lank{color:#9fb4ee;font-size:15px}</style></head><body><main>
-<h1>Hollowmere</h1><p>A fellow detective wants to compare notes on today's case.</p>
+<meta name="apple-itunes-app" content="app-id=6846996020"><meta name="robots" content="noindex"><title>Hollowmere Motel</title>
+<style>html,body{height:100%;margin:0}body{background:#0f1416;color:#d9e3c9;font:17px/1.5 ui-monospace,Menlo,monospace;display:flex;align-items:center;justify-content:center;text-align:center}
+main{padding:32px 24px;max-width:360px}h1{font-size:28px;margin:0 0 8px;letter-spacing:.5px}p{margin:0 0 20px;color:#8a9a88}
+.kod{font:700 34px/1 ui-monospace,Menlo,monospace;letter-spacing:6px;color:#c8b45a;margin:0 0 28px}
+a.knapp{display:block;background:#c8b45a;color:#0f1416;text-decoration:none;font-weight:700;padding:15px 20px;border-radius:12px;margin:0 0 18px}
+a.lank{color:#d6544a;font-size:15px}</style></head><body><main>
+<h1>Hollowmere Motel</h1><p>A fellow night porter wants to compare nights at the desk.</p>
 <div class="kod">${kod}</div>
 <a class="knapp" href="hollowmere://v/${kod}">Open Hollowmere</a>
 <a class="lank" href="${APPSTORE}">Don't have the game? Get it on the App Store</a>
@@ -151,9 +152,10 @@ export default {
     const svar = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...C } });
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: C });
     const hub = hubOf(env), nu = Date.now();
+    if (req.method === 'POST') ctx.waitUntil(hub.vakt().catch(() => {}));
 
     if (req.method === 'GET' || req.method === 'HEAD') {
-      if (sok === '/') return new Response('Hollowmere – the Inkhorn is open.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
+      if (sok === '/') return new Response('Hollowmere Motel – the night desk is open.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
       if (sok.startsWith('/v/')) {
         const kod = sok.slice(3);
         if (!KOD_RE.test(kod)) return new Response('Not found\n', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
@@ -249,6 +251,12 @@ export class Hub extends DurableObject {
       CREATE INDEX IF NOT EXISTS spelare_token ON spelare (token);
       CREATE TABLE IF NOT EXISTS vanner (a TEXT NOT NULL, b TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (a, b));`);
   }
+  // kom tillbaka-push var 20:e minut via Durable Objects alarm (i stället för cron)
+  async vakt() { if ((await this.ctx.storage.getAlarm()) == null) await this.ctx.storage.setAlarm(Date.now() + MIN); return true; }
+  async alarm() {
+    try { await tillbaka(this.env, Date.now(), this); }
+    finally { await this.ctx.storage.setAlarm(Date.now() + 20 * MIN); }
+  }
   rader(q, ...a) { return this.sql.exec(q, ...a).toArray(); }
   rad(q, ...a) { return this.rader(q, ...a)[0] || null; }
   // den som anropar: slår upp raden och noterar besöket (nollställer kom tillbaka-räknaren)
@@ -271,7 +279,7 @@ export class Hub extends DurableObject {
     if (!r) {
       r = { kod: this.nyKod() };
       this.sql.exec('INSERT INTO spelare (id, kod, namn, sprak, tz, rang, streak, sedd) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-        id, r.kod, p.namn || 'Detective', p.sprak || 'en', p.tz || '0', p.rang, p.streak || 0, nu);
+        id, r.kod, p.namn || 'Night Porter', p.sprak || 'en', p.tz || '0', p.rang, p.streak || 0, nu);
     } else {
       this.sql.exec(`UPDATE spelare SET namn = COALESCE(?, namn), sprak = COALESCE(?, sprak), tz = COALESCE(?, tz), rang = COALESCE(?, rang),
         streak = COALESCE(?, streak), sedd = ?, tb = 0, tb_t = NULL WHERE id = ?`, p.namn, p.sprak, p.tz, p.rang, p.streak, nu, id);
@@ -323,7 +331,7 @@ export class Hub extends DurableObject {
     const push = [];
     for (const f of this.rader(`SELECT s.id, s.kod, s.token, s.sprak, s.tz, s.dag, s.vpush FROM vanner v JOIN spelare s ON s.kod = v.b
       WHERE v.a = ? AND s.token IS NOT NULL`, jag.kod)) {
-      if (f.dag && f.dag >= p.dag) continue;          // har redan löst dagens fall
+      if (f.dag && f.dag >= p.dag) continue;          // har redan klarat natten i dag
       const l = lokal(nu, f.tz);
       if (l.h < 8 || l.h >= 22) continue;             // tysta timmar 22–08 hos mottagaren
       if (f.vpush === l.dag) continue;                // högst en kompispush per mottagare och dag
