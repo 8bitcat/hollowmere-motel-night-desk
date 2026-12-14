@@ -23,6 +23,7 @@
 - 2026-12-14: Balans: köpen ger samma som förut, och inget gammalt innehåll har flyttats bakom de nya köpen. Progressionen blir längre (8 nätter, 25 varelser och 12 saker till).
 - 2026-12-14: 1.1 bygge 2 är VALID i TestFlight (Game Center-entitlement med), IN_BETA_TESTING, Carl INSTALLED. 1.0 ligger kvar hos App Review och dras inte tillbaka. Apple tillåter ingen ny version förrän 1.0 är klar («You cannot create a new version of the App in the current state»), så 1.1 skickas in direkt efter att 1.0 godkänts (stegen står i minnet project_hollowmere-inskick-vantar-ljud.md).
 - 2026-12-14: Ingen självuppdatering av 1.1 till 1.0-appen: de nya köpen och Game Center kräver det nya bygget. version.json ändras inte förrän 1.1 är ute.
+- 2026-12-14 16:50: Kontrolltornet «Pusha alla»: 1.1 bygge 3 läggs i byggkön nu (bygg:44, js ändrat efter bygge 2: djuplänken och ljudsynten), så att det är VALID när 1.0 godkänns. App Store Connect-API:t svarar 429 (gränsen nådd, nyckeln delas av alla sessioner); läget för 1.0 kollas igen efter bygget.
 
 ### Provspel (Playwright, `node tools/sjo-prov.mjs sv|en`)
 
