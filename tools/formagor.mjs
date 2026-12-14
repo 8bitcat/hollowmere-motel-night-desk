@@ -11,7 +11,7 @@ async function asc(method, p, body) {
   const r = await fetch('https://api.appstoreconnect.apple.com' + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
   const t = await r.text(); if (!r.ok) throw new Error(`${method} ${p} → ${r.status}: ${t.slice(0, 3000)}`); return t ? JSON.parse(t) : null;
 }
-const BUNDLE = 'io.eightbitcat.hollowmere', FORMAGOR = ['PUSH_NOTIFICATIONS'];
+const BUNDLE = 'io.eightbitcat.hollowmere', FORMAGOR = ['PUSH_NOTIFICATIONS', 'GAME_CENTER'];
 const bid = (await asc('GET', `/v1/bundleIds?filter[identifier]=${BUNDLE}`)).data.find((d) => d.attributes.identifier === BUNDLE);
 if (!bid) { console.log(`✗ App ID ${BUNDLE} SAKNAS – skapas av ny-app.mjs, inte här`); process.exit(1); }
 console.log(`✓ App ID ${BUNDLE}`);

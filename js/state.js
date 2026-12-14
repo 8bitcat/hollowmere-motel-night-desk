@@ -1,10 +1,12 @@
 // Sparläget (hollowmere.save) och köpen (hollowmere.kop, för sig så att inget i spelet kan ta bort ett köp).
-import { NICK_A, NICK_B, GEAR, FREE_NIGHTS, LAST_NIGHT, SECRET_NIGHT } from './data.js';
+import { NICK_A, NICK_B, GEAR, FREE_NIGHTS, LAST_NIGHT, SECRET_NIGHT, LAKE_FIRST, LAKE_LAST, LAKE_FREE, isLake, LOST, LOST_ORDER, LOST_REWARD, DECOR, MISSIONS, MISSION_PAY, MISSION_BONUS, EVENT } from './data.js';
 
 const KEY = 'hollowmere.save', KOP_KEY = 'hollowmere.kop';
 const fresh = () => ({
   v: 1, night: 1, best: {}, done: {}, pay: 0, gear: {}, calls: 0, callsN: {}, endings: {}, perfect: 0, fails: 0,
   daily: {}, streak: { n: 0, last: '', best: 0, freeze: '' }, gift: { i: 0, last: '' }, days: [], nick: '', seen: {}, happy: 0, t0: Date.now(),
+  // 1.1: Sjöflygeln, registret, hittegodset, dekoren, uppdragen, händelsen
+  lake: 0, reg: {}, lost: {}, decor: { own: {}, bell: 'bell_brass', wall: 'wall_sage' }, mis: { day: '', list: [], bonus: false }, ev: { gift: '' },
 });
 function read() { try { return { ...fresh(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return fresh(); } }
 export const S = read();
@@ -22,8 +24,13 @@ export function markDay() { const t = today(); if (!S.days.includes(t)) { S.days
 
 // ---------- nätterna ----------
 // en natt är spelbar om den är upplåst och (gratis eller köpt)
-export const canPlay = (n) => n === SECRET_NIGHT ? owns('secret') && Object.keys(S.endings).length > 0 : n <= S.night && (n <= FREE_NIGHTS || owns('guestbook'));
-export const lockedByPay = (n) => n === SECRET_NIGHT ? !owns('secret') : n > FREE_NIGHTS && !owns('guestbook');
+// Sjöflygeln öppnar när natt 7 är klarad (S.lake = högsta upplåsta natten 22–29)
+export const lakeOpen = () => !!S.done[FREE_NIGHTS];
+export const lakeNight = () => Math.max(LAKE_FIRST, Math.min(LAKE_LAST, S.lake || LAKE_FIRST));
+export const canPlay = (n) => n === SECRET_NIGHT ? owns('secret') && Object.keys(S.endings).length > 0
+  : isLake(n) ? lakeOpen() && n <= lakeNight() && (n <= LAKE_FREE || owns('lakewing'))
+    : n <= S.night && (n <= FREE_NIGHTS || owns('guestbook'));
+export const lockedByPay = (n) => n === SECRET_NIGHT ? !owns('secret') : isLake(n) ? n > LAKE_FREE && !owns('lakewing') : n > FREE_NIGHTS && !owns('guestbook');
 // → { stars, pay, firstClear, unlocked } när en natt klarats
 export function finishNight(n, stars, pay, mistakes) {
   const first = !S.done[n];
@@ -34,6 +41,7 @@ export function finishNight(n, stars, pay, mistakes) {
   if (stars === 3 && first) S.perfect++;
   let unlocked = 0;
   if (n < LAST_NIGHT && S.night === n) { S.night = n + 1; unlocked = n + 1; }
+  if (isLake(n) && n < LAKE_LAST && lakeNight() === n) { S.lake = n + 1; unlocked = n + 1; }
   persist();
   return { first, unlocked, mistakes };
 }
@@ -88,8 +96,10 @@ export const PRODUCTS = {
   guestbook: { once: true, usd: '$4.99', icon: 'book' },
   toolbox: { once: true, usd: '$2.99', icon: 'uv' },
   secret: { once: true, usd: '$1.99', icon: 'moon' },
+  lakewing: { once: true, usd: '$2.99', icon: 'key', isNew: '1.1' },
+  keepsake: { once: true, usd: '$1.99', icon: 'gift', isNew: '1.1' },
 };
-export const ORDER = ['guestbook', 'toolbox', 'secret'];
+export const ORDER = ['guestbook', 'lakewing', 'toolbox', 'keepsake', 'secret'];
 function readKop() { try { const k = JSON.parse(localStorage.getItem(KOP_KEY) || '{}'); return { own: k.own || {}, tx: k.tx || [] }; } catch { return { own: {}, tx: [] }; } }
 export const kop = readKop();
 export function persistKop() { try { localStorage.setItem(KOP_KEY, JSON.stringify(kop)); } catch { /* ok */ } }
@@ -104,3 +114,66 @@ export function grantProduct(k) {
   return true;
 }
 export function revokeProduct(k) { if (kop.own[k]) { delete kop.own[k]; persistKop(); } }
+
+// ---------- Sjöregistret ----------
+// → true första gången varelsen avslöjas
+export function register(rule) { if (!rule) return false; const first = !S.reg[rule]; S.reg[rule] = (S.reg[rule] || 0) + 1; persist(); return first; }
+export const regCount = () => Object.keys(S.reg).length;
+
+// ---------- hittegodset: en chans vid varje gryning ----------
+// chans: 35 % i huset, 60 % i Sjöflygeln, +25 % med Minnesskåpet. Man hittar alltid något man inte har.
+export function findLost(n, rnd = Math.random) {
+  const left = LOST_ORDER.filter((k) => !S.lost[k]);
+  if (!left.length) return null;
+  const p = (isLake(n) ? 0.6 : 0.35) + (owns('keepsake') ? 0.25 : 0) + (!S.seen.firstLost ? 0.4 : 0);
+  if (rnd() > p) return null;
+  const k = left[Math.floor(rnd() * left.length)];
+  S.lost[k] = 1; S.seen.firstLost = 1;
+  let complete = false;
+  if (LOST_ORDER.every((x) => S.lost[x]) && !S.decor.own.bell_lake) { S.decor.own.bell_lake = 1; S.pay += LOST_REWARD; complete = true; }
+  persist();
+  return { k, item: LOST[k], complete };
+}
+export const lostCount = () => LOST_ORDER.filter((k) => S.lost[k]).length;
+
+// ---------- dekoren ----------
+export const hasDecor = (k) => { const d = DECOR[k]; return !!d && (d.cost === 0 || !!S.decor.own[k] || (d.iap && owns(d.iap))); };
+export function buyDecor(k) { const d = DECOR[k]; if (!d || hasDecor(k) || !d.cost || S.pay < d.cost) return false; S.pay -= d.cost; S.decor.own[k] = 1; S.decor[d.kind] = k; persist(); return true; }
+export function useDecor(k) { const d = DECOR[k]; if (!d || !hasDecor(k)) return false; S.decor[d.kind] = k; persist(); return true; }
+export const decorNow = (kind) => { const k = S.decor[kind]; return DECOR[k] && hasDecor(k) ? DECOR[k] : DECOR[kind === 'bell' ? 'bell_brass' : 'wall_sage']; };
+
+// ---------- händelsen ----------
+export const eventOn = () => { const t = today(); return t >= EVENT.from && t <= EVENT.to; };
+export const eventGiftReady = () => eventOn() && S.ev.gift !== today();
+export function takeEventGift() { if (!eventGiftReady()) return 0; S.ev.gift = today(); S.pay += 40; persist(); return 40; }
+
+// ---------- dagens uppdrag ----------
+function pickMissions(day) {
+  let h = 0; for (const ch of day) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const pool = Object.keys(MISSIONS).filter((k) => (k !== 'lake' || lakeOpen()) && (k !== 'call' || S.night >= 3));
+  const out = [];
+  if (eventOn() && lakeOpen()) out.push('lake');
+  while (out.length < 3 && pool.length) { h = (h * 1103515245 + 12345) >>> 0; const k = pool[h % pool.length]; if (!out.includes(k)) out.push(k); pool.splice(pool.indexOf(k), 1); }
+  return out.map((k) => ({ k, n: MISSIONS[k].n, got: 0, claimed: false }));
+}
+export function missions() {
+  const t = today();
+  if (S.mis.day !== t) { S.mis = { day: t, list: pickMissions(t), bonus: false }; persist(); }
+  return S.mis;
+}
+// en händelse i spelet: k = refuse|keys|perfect|lake|call|daily|knock|nights → lista över uppdrag som just blev klara
+export function missionEvent(k, add = 1) {
+  const m = missions(), done = [];
+  for (const x of m.list) if (x.k === k && x.got < x.n) { x.got = Math.min(x.n, x.got + add); if (x.got >= x.n) done.push(x); }
+  if (done.length) persist();
+  return done;
+}
+export function claimMission(i) {
+  const m = missions(), x = m.list[i];
+  if (!x || x.claimed || x.got < x.n) return 0;
+  x.claimed = true; let pay = MISSION_PAY;
+  if (!m.bonus && m.list.every((y) => y.claimed)) { m.bonus = true; pay += MISSION_BONUS; }
+  S.pay += pay; persist();
+  return pay;
+}
+export const missionsReady = () => missions().list.some((x) => x.got >= x.n && !x.claimed);

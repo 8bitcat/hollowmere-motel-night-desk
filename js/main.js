@@ -1,13 +1,14 @@
 // Hollowmere – start och huvudloop.
 import { cv, ctx, V, resize, PAL, rect, crt, glow } from './gfx.js';
 import { text } from './font.js';
-import { initInput, begin, end } from './ui.js';
+import { initInput, begin, end, scrollTo } from './ui.js';
 import { G, drawTalk, drawToast, say1, talking } from './app.js';
 import { L } from './i18n.js';
-import { S, isNew, persist, markDay, streakNow, today, owns, bumpStreak, finishNight, failNight } from './state.js';
-import { LAST_NIGHT, SECRET_NIGHT, FREE_NIGHTS } from './data.js';
+import { S, isNew, persist, markDay, streakNow, today, owns, bumpStreak, finishNight, failNight, missionEvent, findLost, eventOn, lakeOpen } from './state.js';
+import { LAST_NIGHT, SECRET_NIGHT, FREE_NIGHTS, LAKE_FIRST, LAKE_LAST, LAKE_FREE, isLake, WHATS_NEW } from './data.js';
+import { gcStart, gcCheck } from './gamecenter.js';
 import { drawHome, drawBook, drawModal, playNight, goHome } from './screens.js';
-import { N, update, drawNight, startNight, nightClock, lay, _prov } from './night.js';
+import { N, update, drawNight, startNight, nightClock, lay, _prov, mission } from './night.js';
 import { unlock, music, ambience, play } from './sound.js';
 import { startShop } from './shop.js';
 import { startNotify, canAsk } from './notify.js';
@@ -29,12 +30,23 @@ G.invite = () => { const k = vanner.kod(); if (!k) { say1(L(['No connection to t
 // gryningen: spara, lön, berättelse, erbjudanden och betygsfrågan i ett glatt ögonblick
 G.onDawn = (n) => {
   if (n.daily) return;
-  const fr = finishNight(n.n, n.stars, n.pay, n.mistakes);
+  // Sjöflygeln öppnar: dubbel lön i Sjöflygeln under händelsen
+  const bonus = isLake(n.n) && eventOn() ? Math.max(0, n.pay) : 0;
+  const fr = finishNight(n.n, n.stars, n.pay + bonus, n.mistakes);
   if (n.n === 1 && fr.first) G.st8('forsta_vinst');
-  G.st8(`natt_${Math.min(n.n, 21)}_klar`);
+  G.st8(isLake(n.n) ? `sjo_${n.n - LAKE_FIRST + 1}_klar` : `natt_${Math.min(n.n, 21)}_klar`);
+  mission('nights'); if (n.stars === 3) mission('perfect'); if (isLake(n.n)) mission('lake');
+  const found = findLost(n.n);
+  if (found) G.st8(found.complete ? 'hittegods_komplett' : 'hittegods');
+  gcCheck();
   vanner.rapportera({ dag: today(), stjarnor: n.stars, tips: n.n, ledtradar: n.mistakes, streak: streakNow(), rang: S.night });
   if (n.n === LAST_NIGHT) { G.show('choice'); return; }
-  G.show('dawn', { n: n.n, stars: n.stars, results: n.results, pay: n.pay });
+  G.show('dawn', { n: n.n, stars: n.stars, results: n.results, pay: n.pay, bonus, found: found?.k });
+  if (found?.complete) G.show('lostitem', { k: found.k, complete: true });
+  // Sjöflygeln öppnar efter natt 7 (första gången), och erbjudandet kommer efter den fria natten
+  if (n.n === FREE_NIGHTS && fr.first && !S.seen.lakeOpenShown) { S.seen.lakeOpenShown = 1; persist(); G.show('lakeopen', {}); }
+  if (n.n === LAKE_FREE && fr.first && !owns('lakewing')) G.show('shop', { mark: 'lakewing', pitch: L(['The ice is cracking. Six more Lake Wing nights and the end of the story are in the Lake Wing.', 'Isen spricker. Sex nätter till och slutet på historien finns i Sjöflygeln.']) });
+  if (n.n === LAKE_LAST && fr.first) G.show('reward', { icon: 'key', title: L(['The Lake Wing is quiet', 'Sjöflygeln är tyst']), body: L(['You survived the ice. The key that was never made is yours.', 'Du klarade isen. Nyckeln som aldrig tillverkades är din.']) });
   if (n.n === 1 && fr.first && canAsk()) G.show('notis');
   if (n.n === FREE_NIGHTS && !owns('guestbook')) G.show('shop', { mark: 'guestbook', pitch: L(['Edwin is still in the motel. Nights 8–20 and all five endings are in the full guestbook.', 'Edwin är kvar i motellet. Nätterna 8–20 och alla fem slut finns i hela gästboken.']) });
   // betygsfrågan: bara efter en felfri natt eller en ny regel klarad, aldrig för en ny spelare
@@ -50,6 +62,7 @@ G.onDark = (n) => {
 G.onDaily = (g, give, ok) => {
   if (S.daily[today()]) return;
   S.daily[today()] = { ok, give }; persist();
+  missionEvent('daily');
   const st = bumpStreak();
   G.st8('dagens_gast');
   G.show('daily', { g, give, ok });
@@ -72,7 +85,10 @@ function boot() {
   startNotify(() => { if (G.screen !== 'night' && !talking()) G.go('home'); });
   ambience('amb_natt');
   // första starten går rakt in i första natten (ingen inloggning, inga frågor), med guiden
-  if (isNew && !S.done[1]) { persist(); startNight(1); }
+  if (isNew && !S.done[1]) { S.seen.wn = WHATS_NEW.v; persist(); startNight(1); }
+  // nyheterna i versionen: en gång efter uppdateringen (inte för nya spelare)
+  else if (S.seen.wn !== WHATS_NEW.v) { S.seen.wn = WHATS_NEW.v; persist(); G.st8('nyheter_1_1'); G.show('whatsnew'); }
+  gcStart();
   // djuplänk hollowmere://v/<kod> lägger till en vän
   try {
     const App = window.Capacitor?.Plugins?.App;
@@ -101,5 +117,5 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 // för proven (tools/*.mjs)
-window.__hm = { G, S, V, lay, prov: _prov, get N() { return N; }, persist, startNight, playNight, goHome, get ready() { return ready; } };
-void glow; void SECRET_NIGHT;
+window.__hm = { G, S, V, lay, prov: _prov, scrollTo, get N() { return N; }, persist, startNight, playNight, goHome, get ready() { return ready; } };
+void glow; void SECRET_NIGHT; void LAKE_LAST; void lakeOpen;

@@ -48,7 +48,14 @@ export function makeNight(seed, n, rules, plan, opts = {}) {
       else rule = r.chance(0.35) && fresh.length ? r.pick(fresh) : r.pick(rules);
       firstOdd = false;
     }
-    guests.push(makeGuest(r, n, rules, rule, used, i));
+    const g = makeGuest(r, n, rules, rule, used, i);
+    // ekot: säger exakt samma sak som förra gästen. Riktiga gäster säger aldrig samma sak som den före.
+    const prev = guests[i - 1];
+    if (prev && rules.includes('echo')) {
+      if (rule === 'echo') g.hello = prev.hello;
+      else for (let k = 0; k < 8 && g.hello === prev.hello; k++) g.hello = r.pick(g.ask6 ? HELLO6 : HELLO);
+    }
+    guests.push(g);
   });
   // bokningsliggaren: alla som har bokat (de med fel namn står där med rätt stavning) + några som aldrig kommer
   const ledger = [];
@@ -76,6 +83,8 @@ export function makeGuest(r, n, rules, rule, used, i) {
     breath: has('breath') || n >= RULE_NIGHT.breath, glowEyes: false, bell: true, cam: false, ask6: false, blink: true,
     booked: true, bookName: name, bookSig: 0, rule, voice: r.pick(['lag', 'mellan']),
     hello: r.pick(HELLO), blinkAt: 1 + r() * 2.5, seed: r.int(1e9),
+    // Sjöflygeln: ring 0 ingen / 1 guld / 2 grön, stämpeln, mjölkvita ögon, spegelskrift, frost
+    ring: has('ring') && r.chance(0.3) ? 1 : 0, stamp: true, milk: false, mirror: false, frost: false,
   };
   g.bookSig = g.sig;
   switch (rule) {
@@ -98,9 +107,15 @@ export function makeGuest(r, n, rules, rule, used, i) {
     case 'born': g.born = 1850 + r.int(49); break;
     case 'camera': g.cam = true; break;
     case 'twoshadows': g.shadow = 2; break;
+    case 'ring': g.ring = 2; break;
+    case 'stamp': g.stamp = false; break;
+    case 'pupils': g.milk = true; break;
+    case 'echo': g.voice = 'mellan'; break;
+    case 'mirror': g.mirror = true; break;
+    case 'frost': g.frost = true; break;
     default: break;
   }
-  if (rule) g.voice = r.chance(0.35) ? 'fel' : g.voice;
+  if (rule && rule !== 'echo') g.voice = r.chance(0.35) ? 'fel' : g.voice;
   return g;
 }
 export const isHuman = (g) => !g.rule;
@@ -132,10 +147,11 @@ function head(k, g, L, x, y, st = {}) {
   // ögonbryn (hårfärgen) och ögon (färgen jämförs med fotot)
   span(4, 2, 4, hc); span(4, 7, 9, hc);
   if (st.blink) { span(5, 2, 4, lo); span(5, 7, 9, lo); } else {
-    const ec = st.glow ? '#dff58a' : EYES[L.eyes];
+    const milk = g.milk && !st.photo;
+    const ec = st.glow ? '#dff58a' : milk ? '#dfe8e2' : EYES[L.eyes];
     span(5, 2, 4, PAL.white); span(5, 7, 9, PAL.white);
     px(3, 5, ec); px(4, 5, ec); px(7, 5, ec); px(8, 5, ec);
-    px(st.glow ? 3 : 4, 5, st.glow ? '#ffffff' : PAL.ink); px(st.glow ? 8 : 7, 5, st.glow ? '#ffffff' : PAL.ink);
+    if (!milk) { px(st.glow ? 3 : 4, 5, st.glow ? '#ffffff' : PAL.ink); px(st.glow ? 8 : 7, 5, st.glow ? '#ffffff' : PAL.ink); }
   }
   if (L.glasses) { const fr = '#9aa39a'; px(1, 5, fr); px(5, 5, fr); px(6, 5, fr); px(10, 5, fr); span(6, 2, 4, fr); span(6, 7, 9, fr); }   // tunna silverbågar
   px(5, 7, lo); px(6, 7, lo); px(6, 8, lo);        // näsa
@@ -172,7 +188,7 @@ export function guestSprite(g, st = {}) {
 }
 // fotot på legitimationen: bara huvudet (enligt photo), 14×14
 export function photoSprite(g) {
-  return sprite(`p${g.seed}`, 14, 16, (k) => { k.fillStyle = PAL.sage; k.fillRect(0, 0, 14, 16); head(k, g, { ...g.photo, hy: 0 }, 1, 3, {}); });
+  return sprite(`p${g.seed}`, 14, 16, (k) => { k.fillStyle = PAL.sage; k.fillRect(0, 0, 14, 16); head(k, g, { ...g.photo, hy: 0 }, 1, 3, { photo: true }); });
 }
 // handen på disken: fingrar (räknas), 14×8
 export function handSprite(g) {
@@ -182,7 +198,14 @@ export function handSprite(g) {
     k.fillStyle = sk; k.fillRect(2, 3, 12, 3);                             // handryggen
     k.fillStyle = lo; k.fillRect(2, 5, 12, 1);
     const w = n * 2 - 1, x0 = 8 - Math.floor(w / 2);
-    for (let f = 0; f < n; f++) { k.fillStyle = sk; k.fillRect(x0 + f * 2, 6, 1, f === 0 || f === n - 1 ? 2 : 3); k.fillStyle = lo; k.fillRect(x0 + f * 2, f === 0 || f === n - 1 ? 7 : 8, 1, 1); }
+    for (let f = 0; f < n; f++) {
+      const len = f === 0 || f === n - 1 ? 2 : 3;
+      k.fillStyle = sk; k.fillRect(x0 + f * 2, 6, 1, len); k.fillStyle = lo; k.fillRect(x0 + f * 2, 5 + len, 1, 1);
+      if (g.frost) { k.fillStyle = '#e4f6fb'; k.fillRect(x0 + f * 2, 5 + len, 1, 1); k.fillStyle = '#b9dfe9'; k.fillRect(x0 + f * 2, 4 + len, 1, 1); }
+    }
+    if (g.frost) { k.fillStyle = '#d6eef5'; k.fillRect(3, 4, 2, 1); k.fillRect(10, 3, 2, 1); }
+    // ringen sitter på ringfingret (näst sista): guld eller ärggrön, med en blänk
+    if (g.ring) { const fx = x0 + (n - 2) * 2; k.fillStyle = g.ring === 2 ? '#4fae7c' : '#f0c23a'; k.fillRect(fx - 1, 6, 3, 1); k.fillStyle = g.ring === 2 ? '#9fe6bf' : '#fff0a0'; k.fillRect(fx + 1, 6, 1, 1); }
   });
 }
 // namnteckning: en krumelur ur ett frö, w×h

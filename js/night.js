@@ -7,9 +7,9 @@ import { hit, button, iconButton, scroll, endScroll, resetScroll, block, dot } f
 import { G, say1, talk, talking } from './app.js';
 import { L } from './i18n.js';
 import { play, ambience, music, radio } from './sound.js';
-import { RULES, ROOM6, rulesFor, newRules, nightPlan, NIGHT_DATE, SECRET_NIGHT, LAST_NIGHT, YEAR } from './data.js';
-import { makeNight, guestSprite, photoSprite, handSprite, signature, silhouette, seedOf, GW, GH, MARK, isHuman, rng } from './guests.js';
-import { S, persist, hasGear, owns, today, answerCall } from './state.js';
+import { RULES, ROOM6, REGISTER, rulesFor, newRules, nightPlan, NIGHT_DATE, SECRET_NIGHT, LAST_NIGHT, YEAR, isLake, lakeNo } from './data.js';
+import { makeNight, makeGuest, guestSprite, photoSprite, handSprite, signature, silhouette, seedOf, GW, GH, MARK, isHuman, rng } from './guests.js';
+import { S, persist, hasGear, owns, today, answerCall, register, missionEvent, decorNow } from './state.js';
 
 export let N = null;
 const SEG = 100;
@@ -31,7 +31,7 @@ export function startNight(n, opts = {}) {
     coffee: hasGear('coffee'), doc: 'id', results: [], pay: 0, mistakes: 0, pending: 0, flick: 0, darkUntil: 0,
     call: daily ? -1 : Math.max(1, Math.floor(guests.length / 2)) + (r.chance(0.5) ? 0 : -1), answered: false,
     guide: opts.guide || (tutorial && !S.seen.guide) ? 0 : null, bubble: null, reveal: null, leave: null, knock: null,
-    bellSwing: 0, puddle: 0, tubeNext: 6, firstTap: true,
+    bellSwing: 0, puddle: 0, tubeNext: 6, firstTap: true, lake: isLake(n) && !daily, newReg: [],
   };
   G.go('night');
   G.talkY = null;
@@ -51,6 +51,8 @@ const slot = (i) => ((i + 1) / (N.guests.length + 1)) * 480;
 
 // ---------- flödet ----------
 function setPhase(p) { N.phase = p; N.t0 = G.t; }
+// dagens uppdrag: säg till när ett blir klart (hämtas i lobbyn)
+export function mission(k, add = 1) { const d = missionEvent(k, add); if (d.length) { say1(L(['Task done! Collect it in the lobby.', 'Uppdrag klart! Hämta lönen i lobbyn.']), 'good'); G.st8('uppdrag_klart'); } }
 function nextGuest() {
   N.gi++;
   resetScroll('doc');
@@ -68,15 +70,20 @@ function decide(give) {
   const human = isHuman(g), ok = give === human;
   N.results.push({ g, give, ok });
   N.bubble = null;
-  if (N.daily) { setPhase(give ? 'leave' : human ? 'leave' : 'reveal'); N.leave = { give, t: G.t }; if (give) play('nyckel'); else play('fullt'); if (!give && !human) play('avslojad'); setTimeout(() => G.onDaily?.(g, give, ok), give || human ? 900 : 1500); return; }
+  if (N.daily) { if (!give && !human) register(g.rule); setPhase(give ? 'leave' : human ? 'leave' : 'reveal'); N.leave = { give, t: G.t }; if (give) play('nyckel'); else play('fullt'); if (!give && !human) play('avslojad'); setTimeout(() => G.onDaily?.(g, give, ok), give || human ? 900 : 1500); return; }
   if (give) {
     play('nyckel');
-    if (human) { N.pay += 10; play('lugn', 0.7); } else { N.mistakes++; N.pending++; N.flick = G.t; setTimeout(() => play('flimmer'), 500); }
+    if (human) { N.pay += 10; play('lugn', 0.7); mission('keys'); } else { N.mistakes++; N.pending++; N.flick = G.t; setTimeout(() => play('flimmer'), 500); }
     N.leave = { give: true, t: G.t };
     setPhase('leave');
   } else {
     play('fullt');
-    if (!human) { N.pay += 10; N.reveal = G.t; setPhase('reveal'); setTimeout(() => play('avslojad'), 150); if (!S.seen.forstaAvslojad) { S.seen.forstaAvslojad = 1; persist(); G.st8('forsta_avslojad'); } }
+    if (!human) {
+      N.pay += 10; N.reveal = G.t; setPhase('reveal'); setTimeout(() => play('avslojad'), 150);
+      if (!S.seen.forstaAvslojad) { S.seen.forstaAvslojad = 1; persist(); G.st8('forsta_avslojad'); }
+      mission('refuse');
+      if (register(g.rule)) { N.newReg.push(g.rule); setTimeout(() => say1(L(['New in the Lake Register: {0}', 'Nytt i Sjöregistret: {0}'], L(REGISTER[g.rule])), 'good'), 700); }
+    }
     else { N.mistakes++; N.pay -= 5; speak(g, ['But I booked … I have nowhere to go.', 'Men jag har ju bokat … Jag har ingenstans att ta vägen.'], 2.2); say1(L(['A real guest. A complaint will be filed.', 'En riktig gäst. Det blir ett klagomål.']), 'bad'); N.leave = { give: false, t: G.t + 1.4 }; setPhase('leave'); }
   }
 }
@@ -119,7 +126,7 @@ function knockTap(room) {
   k.input.push(room); k.flash = { room, t: G.t };
   const i = k.input.length - 1;
   if (k.seq[i] !== room) { k.state = 'fail'; k.t = G.t; play('morker', 0.8); N.lamp = Math.max(0, N.lamp - SEG); N.flick = G.t; return; }
-  if (k.input.length === k.seq.length) { k.state = 'win'; k.t = G.t; play('lugn'); }
+  if (k.input.length === k.seq.length) { k.state = 'win'; k.t = G.t; play('lugn'); mission('knock'); }
 }
 
 // ---------- uppdatering ----------
@@ -182,7 +189,7 @@ export function drawNight(c) {
 function drawHud(c, P) {
   const y = P.sy - 17;
   rect(c, 0, 0, V.W, P.sy - 2, PAL.ink);
-  const title = N.daily ? L(['DAILY GUEST', 'DAGENS GÄST']) : N.n === SECRET_NIGHT ? L(['SECRET NIGHT', 'HEMLIGA NATTEN']) : L(['NIGHT {0}', 'NATT {0}'], N.n);
+  const title = N.daily ? L(['DAILY GUEST', 'DAGENS GÄST']) : N.n === SECRET_NIGHT ? L(['SECRET NIGHT', 'HEMLIGA NATTEN']) : N.lake ? L(['LAKE WING {0}/8', 'SJÖFLYGELN {0}/8'], lakeNo(N.n)) : L(['NIGHT {0}', 'NATT {0}'], N.n);
   text(c, title, P.cx + 6, y + 3, { color: PAL.red0 });
   text(c, nightClock(), P.cx + P.cw / 2 - 4, y + 3, { align: 'c', color: PAL.crt0 });
   // lampans streck
@@ -201,13 +208,15 @@ function drawScene(c, P, g, t) {
   c.save(); c.beginPath(); c.rect(cx, sy, cw, SH); c.clip();
   const dark = isDark() || N.phase === 'dark';
   // väggen med tapetränder
-  rect(c, cx, sy, cw, SH, PAL.d2);
-  for (let x = cx + 3; x < cx + cw; x += 7) rect(c, x, sy, 1, SH, PAL.d3);
+  const wall = decorNow('wall').c;
+  rect(c, cx, sy, cw, SH, wall[0]);
+  for (let x = cx + 3; x < cx + cw; x += 7) rect(c, x, sy, 1, SH, wall[1]);
+  if (N.lake) rect(c, cx, sy, cw, SH, 'rgba(90,150,170,0.10)');
   rect(c, cx, sy + 26, cw, 1, PAL.d1);
   // fönstret (dimma och regn ute, spegelbilden inne)
   const wx = cx + 5, wy = sy + 30, ww = 52, wh = 62;
   rect(c, wx - 2, wy - 2, ww + 4, wh + 4, PAL.ink); rect(c, wx, wy, ww, wh, '#18252a');
-  fog(c, wx, wy, ww, wh, t, 0.3); rain(c, wx, wy, ww, wh, t);
+  if (N.lake) drawIce(c, wx, wy, ww, wh, t); else { fog(c, wx, wy, ww, wh, t, 0.3); rain(c, wx, wy, ww, wh, t); }
   if (g && g.reflection && ['desk', 'arrive', 'reveal', 'leave'].includes(N.phase)) {
     c.save(); c.beginPath(); c.rect(wx, wy, ww, wh); c.clip(); c.globalAlpha = 0.28 + 0.05 * Math.sin(t * 2);
     blit(c, silhouette(g, PAL.pale2), wx + ww - 30, wy + 6, 1, true); c.restore();
@@ -256,6 +265,7 @@ function drawScene(c, P, g, t) {
   drawMonitor(c, P, g, t);
   drawPhone(c, cx + cw - 34, deskY - 13, t);
   if (N.coffee) { const kx = cx + cw - 58, ky = deskY - 10; rect(c, kx, ky, 8, 9, PAL.pale); rect(c, kx + 1, ky + 1, 6, 2, '#4a3424'); rect(c, kx + 8, ky + 2, 2, 4, PAL.pale); if (Math.floor(t * 2) % 2) rect(c, kx + 3, ky - 4, 1, 2, PAL.sage2); hit(kx - 4, ky - 6, 18, 18, () => useCoffee()); }
+  if (N.lake) drawFrost(c, cx, sy, cw, SH);
   // lysrörsbrus och ljuset
   if (N.flick && G.t - N.flick < 1.2 && Math.floor(G.t * 18) % 3 === 0) rect(c, cx, sy, cw, SH, 'rgba(0,0,0,0.6)');
   if (N.phase === 'dark') { rect(c, cx, sy, cw, SH, PAL.ink); text(c, L(['The lights went out …', 'Ljuset slocknade …']), cx + cw / 2, sy + SH / 2, { align: 'c', color: PAL.red0 }); }
@@ -264,6 +274,19 @@ function drawScene(c, P, g, t) {
   if (N.bubble && g && G.t - N.bubble.t < N.bubble.dur + 0.4) drawBubble(c, P, N.bubble);
 }
 
+// Sjöflygeln: isen och snön utanför fönstret, frost i hörnen
+function drawIce(c, x, y, w, h, t) {
+  rect(c, x, y, w, h, '#1c3036');
+  rect(c, x, y + h - 16, w, 16, '#9fc4cc'); rect(c, x, y + h - 16, w, 1, '#d8eef2');
+  for (let i = 0; i < 6; i++) rect(c, x + ((i * 17) % w), y + h - 12 + (i % 3) * 3, 6 + (i % 2) * 5, 1, '#7aa6b0');
+  fog(c, x, y, w, h - 10, t, 0.22);
+  for (let i = 0; i < 16; i++) { const sx = x + ((i * 37 + Math.floor(t * 4 + i) * 3) % w), syy = y + ((i * 23 + t * (8 + (i % 4) * 3)) % (h - 14)); rect(c, sx, syy, 1, 1, '#eef6f6'); }
+}
+function drawFrost(c, x, y, w, h) {
+  c.save(); c.globalAlpha = 0.5; c.fillStyle = '#cfe9f0';
+  for (let i = 0; i < 22; i++) { const a = (i * 2654435761) >>> 0, l = 3 + (a % 9); c.fillRect(x + (a % 18), y + ((a >> 6) % 14), 1, 1); c.fillRect(x + w - 1 - ((a >> 3) % 18), y + ((a >> 9) % 14), 1, 1); if (i < 8) { c.fillRect(x, y + i * 2, l, 1); c.fillRect(x + w - l, y + i * 2, l, 1); } }
+  c.restore();
+}
 function drawGuest(c, P, g, t) {
   const { gx, gy, deskY } = P;
   let alpha = 1, dx = 0;
@@ -300,9 +323,10 @@ function drawUV(c, P, g) {
     photo: () => box(gx + 26, hy - 2, 28, 16), blink: () => box(gx + 30, hy + 8, 20, 6), glow: () => box(gx + 30, hy + 8, 20, 6), height: () => box(gx - 12, gy + 14, 20, 10),
     breath: () => box(gx + 40, hy + 10, 16, 12), shadow: () => box(gx + 60, gy + 30, 40, 80), twoshadows: () => box(gx - 20, gy + 30, 40, 80), reflection: () => box(P.cx + 4, P.sy + 29, 54, 64),
     camera: () => box(P.cx + 4, P.deskY - 46, 52, 42), bell: () => box(gx + 92, P.deskY - 16, 20, 16), room6: () => box(gx + 20, hy + 14, 40, 10),
+    ring: () => box(gx + 44, deskY - 12, 36, 22), frost: () => box(gx + 44, deskY - 12, 36, 22), pupils: () => box(gx + 30, hy + 8, 20, 6), echo: () => box(gx + 20, hy + 14, 40, 10),
   };
   (map[g.rule] || (() => {}))();
-  if (['booking', 'expiry', 'signature', 'born'].includes(g.rule) && Math.floor(G.t * 3) % 2) text(c, L(['UV: check the papers', 'UV: kolla papperen']), P.cx + P.cw / 2, P.deskY - 50, { align: 'c', color: '#c9a8ff', outline: PAL.ink });
+  if (['booking', 'expiry', 'signature', 'born', 'stamp', 'mirror'].includes(g.rule) && Math.floor(G.t * 3) % 2) text(c, L(['UV: check the papers', 'UV: kolla papperen']), P.cx + P.cw / 2, P.deskY - 50, { align: 'c', color: '#c9a8ff', outline: PAL.ink });
 }
 function drawBubble(c, P, b) {
   const s = L(b.text), lines = wrap(s, P.cw - 24), w = Math.max(...lines.map((l) => textW(l))) + 10, h = lines.length * LINE + 6;
@@ -325,7 +349,8 @@ function drawKeyboard(c, x, y) {
 }
 function drawBell(c, x, y, t) {
   const sw = N.bellSwing && t - N.bellSwing < 1.2 ? Math.round(Math.sin((t - N.bellSwing) * 30) * (1.2 - (t - N.bellSwing))) : 0;
-  const B = sprite('bell', 16, 13, (k) => rows(k, ['.......##.......', '......#bb#......', '.......##.......', '.....######.....', '....#BBBBbb#....', '...#BBBBBBbb#...', '..#BBBBBBBBbb#..', '..#BBBBBBBBBb#..', '.#BBBBBBBBBBbb#.', '.##############.', '#wwwwwwwwwwwwww#', '################', '................'], { '#': PAL.ink, B: PAL.brass, b: PAL.brass0, w: PAL.brass3 }));
+  const bc = decorNow('bell').c;
+  const B = sprite('bell' + bc[0], 16, 13, (k) => rows(k, ['.......##.......', '......#bb#......', '.......##.......', '.....######.....', '....#BBBBbb#....', '...#BBBBBBbb#...', '..#BBBBBBBBbb#..', '..#BBBBBBBBBb#..', '.#BBBBBBBBBBbb#.', '.##############.', '#wwwwwwwwwwwwww#', '################', '................'], { '#': PAL.ink, B: bc[0], b: bc[1], w: bc[2] }));
   blit(c, B, x + sw, y);
   hit(x - 2, y - 2, 20, 16, () => play('klocka', 0.5), { quiet: true });
 }
@@ -341,11 +366,22 @@ function answer() {
   if (N.phase !== 'phone') return;
   play('lur');
   if (!N.daily && N.n !== SECRET_NIGHT) answerCall(N.n);
-  const line = N.n === SECRET_NIGHT ? ['The dam keeper: «Mrs Vale, the water is rising. Open the sluice or the valley stays dry.»', 'Dammvakten: «Fru Vale, vattnet stiger. Öppna luckan, annars förblir dalen torr.»'] : ROOM6[(N.n - 1) % ROOM6.length];
+  if (!N.daily) mission('call');
+  const line = N.lake ? LAKE_CALLS[(N.n - 22) % LAKE_CALLS.length] : N.n === SECRET_NIGHT ? ['The dam keeper: «Mrs Vale, the water is rising. Open the sluice or the valley stays dry.»', 'Dammvakten: «Fru Vale, vattnet stiger. Öppna luckan, annars förblir dalen torr.»'] : ROOM6[(N.n - 1) % ROOM6.length];
   setPhase('call');
   G.talkY = null;
   talk([{ who: 'phone', name: ['Room 6', 'Rum 6'], text: line, voice: 'fel' }], () => { setPhase('pause'); });
 }
+const LAKE_CALLS = [
+  ['…the ice is so thin tonight. Count their fingers, and look at the rings.', '…isen är så tunn i natt. Räkna fingrarna, och titta på ringarna.'],
+  ['The stamp. Edwin always checked the stamp.', 'Stämpeln. Edwin kollade alltid stämpeln.'],
+  ['Look them in the eyes. The lake takes the dark part first.', 'Titta dem i ögonen. Sjön tar den mörka delen först.'],
+  ['Did you hear that? Someone said your words again.', 'Hörde du? Någon sa dina ord igen.'],
+  ['Read the name the right way round. They write from the other side.', 'Läs namnet åt rätt håll. De skriver från andra sidan.'],
+  ['Their hands are so cold. Don\'t shake them.', 'Deras händer är så kalla. Ta dem inte i hand.'],
+  ['They remember the old rules too. All of them.', 'De minns de gamla reglerna också. Alla.'],
+  ['When the ice breaks, keep the key. Please.', 'När isen brister, behåll nyckeln. Snälla.'],
+];
 function drawMonitor(c, P, g, t) {
   const x = P.cx + 5, y = P.deskY - 44, w = 50, h = 40;
   rect(c, x, y, w, h, PAL.ink); rect(c, x + 1, y + 1, w - 2, h - 2, '#2a3230');
@@ -429,8 +465,12 @@ function drawId(c, x, y, w, h, g) {
   rect(c, px - 1, py - 1, 14 * ps + 2, 16 * ps + 2, PAL.ink);
   blit(c, photoSprite(g), px, py, ps);
   const fx = px + 14 * ps + 8, fw = x + w - fx - 6;
-  const row = (lab, val, yy, bad) => { text(c, lab, fx, yy, { color: PAL.moss }); text(c, val, fx, yy + 9, { color: PAL.ink }); };
-  row(L(['NAME', 'NAMN']), g.name, py);
+  const row = (lab, val, yy, mir) => {
+    text(c, lab, fx, yy, { color: PAL.moss });
+    if (mir) { c.save(); c.translate(fx * 2 + textW(val), 0); c.scale(-1, 1); text(c, val, fx, yy + 9, { color: PAL.ink }); c.restore(); } else text(c, val, fx, yy + 9, { color: PAL.ink });
+  };
+  if (N.rules.includes('stamp') && g.stamp) drawStamp(c, px + 14 * ps - 10, py + 16 * ps - 11);
+  row(L(['NAME', 'NAMN']), g.name, py, g.mirror);
   row(L(['BORN', 'FÖDD']), String(g.born), py + 21);
   row(L(['VALID TO', 'GILTIGT TILL']), String(g.expires), py + 42);
   const sy = Math.max(py + 16 * ps + 6, py + 64);
@@ -440,6 +480,14 @@ function drawId(c, x, y, w, h, g) {
     signature(c, g.sig, x + 12, sy + 9, 50, 9, PAL.ink);
   }
   void fw;
+}
+// länets stämpel: en röd ring med en stjärna, lite sned
+function drawStamp(c, x, y) {
+  c.save(); c.globalAlpha = 0.9; c.fillStyle = '#c0392b';
+  for (let a = 0; a < 40; a++) { const v = (a / 40) * Math.PI * 2; for (const rr of [6, 5]) c.fillRect(Math.round(x + 6 + Math.cos(v) * rr), Math.round(y + 6 + Math.sin(v) * rr), 1, 1); }
+  c.fillRect(x + 6, y + 2, 1, 9); c.fillRect(x + 2, y + 6, 9, 1); c.fillRect(x + 4, y + 4, 5, 5);
+  c.fillStyle = '#e8d9c0'; c.fillRect(x + 5, y + 5, 3, 3);
+  c.restore();
 }
 function drawLedger(c, x, y, w, h, g) {
   text(c, L(['BOOKINGS · {0}', 'BOKNINGAR · {0}'], L(NIGHT_DATE(N.n))), x + 8, y + 5, { color: PAL.red });
@@ -518,4 +566,4 @@ function drawGuide(c, P) {
 }
 export { YEAR, isHuman, COAT };
 // för proven (tools/storebilder.mjs, tools/shot.mjs)
-export const _prov = { decide: (g) => decide(g), knock: () => startKnock(), phase: (p) => setPhase(p) };
+export const _prov = { decide: (g) => decide(g), knock: () => startKnock(), phase: (p) => setPhase(p), force: (rule) => { const g = makeGuest(rng(seedOf('prov' + rule)), N.n, N.rules, rule || null, new Set(), N.gi); g.room = 1; N.ledger.unshift({ name: g.bookName, room: 1, sig: g.bookSig }); N.guests[N.gi] = g; N.bubble = null; return g.name; } };
