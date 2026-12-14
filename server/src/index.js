@@ -60,7 +60,77 @@ async function nyVarldUte(nu, env) {
   try { const j = await (await fetch(`https://itunes.apple.com/lookup?id=${APP_ID}&country=us`)).json(); butik.ute = minst(j?.results?.[0]?.version, NY_VARLD); } catch { /* försök igen senare */ }
   return butik.ute;
 }
-const text = (typ, sprak, ...a) => (TEXT[typ][sprak] || TEXT[typ].en)(...a);
+// 1.2: pushen på de övriga 13 språken (tools/i18n/butik-<id>.json, {0} = namn, {1} = natt)
+const PUSH13 = {
+ "de": {
+  "van": "{0} hat Nacht {1} am Tresen überstanden. Hältst du bis zum Morgengrauen durch?",
+  "tillbaka": "Die Glocke am Tresen klingelt. Ein neuer Gast wartet im Nebel.",
+  "nyvarld": "Der Seeflügel ist offen! Acht neue Nächte auf dem Eis warten in Hollowmere."
+ },
+ "fr": {
+  "van": "{0} a survécu à la nuit {1} au comptoir. Tiendras-tu jusqu'à l'aube ?",
+  "tillbaka": "La cloche sonne au comptoir. Un nouveau client attend dans le brouillard.",
+  "nyvarld": "L'aile du lac est ouverte ! Huit nouvelles nuits sur la glace t'attendent à Hollowmere."
+ },
+ "es": {
+  "van": "{0} sobrevivió a la noche {1} en el mostrador. ¿Aguantarás hasta el amanecer?",
+  "tillbaka": "El timbre suena en el mostrador. Un huésped nuevo espera en la niebla.",
+  "nyvarld": "¡El Ala del Lago está abierta! Ocho noches nuevas sobre el hielo te esperan en Hollowmere."
+ },
+ "it": {
+  "van": "{0} ha superato la notte {1} al banco. Resisterai fino all'alba?",
+  "tillbaka": "Il campanello suona al banco. Un nuovo ospite aspetta nella nebbia.",
+  "nyvarld": "L'Ala del Lago è aperta! Otto nuove notti sul ghiaccio aspettano a Hollowmere."
+ },
+ "pt": {
+  "van": "{0} sobreviveu à noite {1} no balcão. E você, aguenta até o amanhecer?",
+  "tillbaka": "A campainha toca no balcão. Um hóspede novo espera na neblina.",
+  "nyvarld": "A Ala do Lago está aberta! Oito noites novas no gelo esperam no Hollowmere."
+ },
+ "nl": {
+  "van": "{0} overleefde nacht {1} aan de balie. Hou jij het vol tot de dageraad?",
+  "tillbaka": "De bel gaat aan de balie. Een nieuwe gast wacht in de mist.",
+  "nyvarld": "De Meervleugel is open! Acht nieuwe nachten op het ijs wachten in Hollowmere."
+ },
+ "nb": {
+  "van": "{0} klarte natt {1} ved skranken. Holder du ut til daggry?",
+  "tillbaka": "Klokka ringer ved skranken. En ny gjest venter i tåka.",
+  "nyvarld": "Sjøfløyen er åpen! Åtte nye netter på isen venter på Hollowmere."
+ },
+ "da": {
+  "van": "{0} klarede nat {1} ved disken. Holder du til daggry?",
+  "tillbaka": "Klokken ringer ved disken. En ny gæst venter i tågen.",
+  "nyvarld": "Søfløjen er åben! Otte nye nætter på isen venter på Hollowmere."
+ },
+ "fi": {
+  "van": "{0} selvisi yöstä {1} pöydän ääressä. Kestätkö aamuun?",
+  "tillbaka": "Pöydän kello soi. Uusi vieras odottaa sumussa.",
+  "nyvarld": "Järvisiipi on auki! Kahdeksan uutta yötä jäällä odottaa Hollowmerella."
+ },
+ "pl": {
+  "van": "{0} ma za sobą noc {1} przy ladzie. Dotrwasz do świtu?",
+  "tillbaka": "Dzwonek przy ladzie dzwoni. We mgle czeka nowy gość.",
+  "nyvarld": "Skrzydło Jeziora jest otwarte! W Hollowmere czeka osiem nowych nocy na lodzie."
+ },
+ "tr": {
+  "van": "{0}, masada {1}. geceden sağ çıktı. Sen şafağa kadar dayanır mısın?",
+  "tillbaka": "Masadaki zil çalıyor. Sisin içinde yeni bir misafir bekliyor.",
+  "nyvarld": "Göl Kanadı açık! Hollowmere'de buzun üstünde sekiz yeni gece seni bekliyor."
+ },
+ "id": {
+  "van": "{0} selamat melewati malam {1} di meja. Kuatkah kamu sampai fajar?",
+  "tillbaka": "Bel di meja berdering. Tamu baru menunggu di dalam kabut.",
+  "nyvarld": "Sayap Danau terbuka! Delapan malam baru di atas es menunggu di Hollowmere."
+ },
+ "cs": {
+  "van": "{0}: noc {1} u pultu přežita. Vydržíš až do svítání?",
+  "tillbaka": "U pultu zvoní zvonek. V mlze čeká nový host.",
+  "nyvarld": "Jezerní křídlo je otevřené! V Hollowmere na ledě čeká osm nových nocí."
+ }
+};
+const SPRAKEN = ['sv', 'en', ...Object.keys(PUSH13)];
+const fyll = (s, a) => s.replace(/\{(\d)\}/g, (_, i) => String(a[+i] ?? ''));
+const text = (typ, sprak, ...a) => (TEXT[typ][sprak] ? TEXT[typ][sprak](...a) : PUSH13[sprak]?.[typ] ? fyll(PUSH13[sprak][typ], a) : TEXT[typ].en(...a));
 
 // ---------- tvätt av indata ----------
 const heltal = (v, min, max) => Math.max(min, Math.min(max, Math.round(+v || 0)));
@@ -230,7 +300,7 @@ export default {
     if (sok === '/reg') {
       const p = {
         namn: d.namn == null ? null : namnRen(d.namn) || null,
-        sprak: d.sprak == null ? null : String(d.sprak).toLowerCase().startsWith('sv') ? 'sv' : 'en',
+        sprak: d.sprak == null ? null : SPRAKEN.find((l) => String(d.sprak).toLowerCase().startsWith(l)) || 'en',
         tz: d.tz == null ? null : tzRen(d.tz),
         rang: d.rang == null ? null : rangRen(d.rang),
         streak: d.streak == null ? null : heltal(d.streak, 0, 99999),

@@ -127,6 +127,13 @@ try {
   check(n3.length === 1 && n3[0].kod === F.kod && n3[0].text.includes('Sjöflygeln'), `Sjöflygeln: efter 3 dagar en push till F («${n3[0]?.text}»)`);
   check((await nyv(kl1730(5))).length === 0, 'Sjöflygeln: bara en gång');
 
+  // ---- 1.2: pushen på spelarens språk (13 nya språk) ----
+  await post('/reg', { id: F.id, sprak: 'de' });
+  const pDe = await plan(kl1730(3));
+  const de = JSON.parse(fs.readFileSync(new URL('../tools/i18n/butik-de.json', import.meta.url), 'utf8')).push.tillbaka;
+  check(pDe.length === 1 && pDe[0].text === de, `tysk spelare: kom tillbaka-pushen på tyska («${pDe[0]?.text}»)`);
+  await post('/reg', { id: F.id, sprak: 'sv' });
+
   // ---- APNs på riktigt (påhittad pushkod) ----
   const a = (await post('/test/skicka', { nyckel, token: tok() })).apple || {};
   check(a.status === 400 && a.reason === 'BadDeviceToken', `Apple godtar nyckeln och JWT:n (svar ${a.status} ${a.reason})`);

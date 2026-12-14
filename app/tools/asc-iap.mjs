@@ -55,6 +55,16 @@ const PRODUKTER = [
   { sku: PFX + 'keepsake', typ: 'NON_CONSUMABLE', usd: 1.99, loc: {
     'en-US': ['Keepsake Cabinet', 'Gold bell, red velvet, more lost things'], sv: ['Minnesskåpet', 'Guldklocka, röd sammet, fler fynd'] } },
 ];
+// 1.2: köpens namn och text på de övriga 13 språken ur tools/i18n/butik-<id>.json
+{
+  const LOKAL = { de: 'de-DE', fr: 'fr-FR', es: 'es-ES', it: 'it', pt: 'pt-BR', nl: 'nl-NL', nb: 'no', da: 'da', fi: 'fi', pl: 'pl', tr: 'tr', id: 'id', cs: 'cs' };
+  for (const [id, loc] of Object.entries(LOKAL)) {
+    const f = new URL(`../../tools/i18n/butik-${id}.json`, import.meta.url);
+    if (!fs.existsSync(f)) continue;
+    const B = JSON.parse(fs.readFileSync(f, 'utf8')).iap;
+    for (const P of PRODUKTER) { const k = P.sku.slice(PFX.length); if (B[k]) P.loc[loc] = B[k]; }
+  }
+}
 for (const P of PRODUKTER) {
   P.namn = P.loc['en-US'][0];   // referensnamnet i App Store Connect
   for (const [l, [n, d]] of Object.entries(P.loc)) if (!n || !d || n.length > 30 || d.length > 45) throw new Error(`fel längd (${P.sku} ${l}): "${n}" ${n?.length}/30, "${d}" ${d?.length}/45`);

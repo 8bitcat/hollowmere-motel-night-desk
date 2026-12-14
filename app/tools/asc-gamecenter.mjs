@@ -60,6 +60,19 @@ export const TOPPLISTOR = [
   { id: 'hollowmere.lb.register', ref: 'Sjöregistret', text: { en: ['Lake Register', ' creatures', ' creature'], sv: ['Sjöregistret', ' varelser', ' varelse'] } },
 ];
 
+// 1.2: titlar och texter på de övriga 13 språken ur tools/i18n/butik-<id>.json (gc: id utan prefix, lb.<id> för topplistorna)
+{
+  const LOKAL = { de: 'de-DE', fr: 'fr-FR', es: 'es-ES', it: 'it', pt: 'pt-BR', nl: 'nl-NL', nb: 'no', da: 'da', fi: 'fi', pl: 'pl', tr: 'tr', id: 'id', cs: 'cs' };
+  for (const [id, loc] of Object.entries(LOKAL)) {
+    const f = new URL(`../../tools/i18n/butik-${id}.json`, import.meta.url);
+    if (!fs.existsSync(f)) continue;
+    const B = JSON.parse(fs.readFileSync(f, 'utf8')).gc;
+    let alla = true;
+    for (const p of PRESTATIONER) { const t = B[p.id.replace('hollowmere.ach.', '')]; if (t) p.text[id] = t; else alla = false; }
+    for (const p of TOPPLISTOR) { const t = B[p.id.replace('hollowmere.', '')]; if (t) p.text[id] = t; else alla = false; }
+    if (alla) { LOC[id] = loc; SPRAK.push(id); }
+  }
+}
 // kontroller: alla språk, inga emojier, högst 100 poäng var och 1000 totalt
 {
   let summa = 0;
