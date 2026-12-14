@@ -4,7 +4,7 @@ import { V, PAL, rect, panel, icon, glow, fog, rain, blit, sprite, rows } from '
 import { text, para, textW, LINE, wrap } from './font.js';
 import { hit, button, iconButton, modal, scroll, endScroll, dot, scrollTo } from './ui.js';
 import { G, say1 } from './app.js';
-import { L, LANG, setLang } from './i18n.js';
+import { L, LANG, LANGS, setLang, langName } from './i18n.js';
 import { play, music, ambience, setMusic, setSfx, musicOn, soundOn, radio } from './sound.js';
 import { RULES, STORY, ENDINGS, ENDING_ORDER, GEAR, GEAR_ORDER, MORE, FREE_NIGHTS, LAST_NIGHT, SECRET_NIGHT, RULE_NIGHT, newRules, LAKE_FIRST, LAKE_LAST, LAKE_FREE, isLake, lakeNo, REGISTER, REGISTER_ORDER, LOST, LOST_ORDER, LOST_REWARD, DECOR, DECOR_ORDER, MISSIONS, MISSION_PAY, MISSION_BONUS, EVENT, WHATS_NEW } from './data.js';
 import { S, persist, canPlay, lockedByPay, owns, ORDER, PRODUCTS, hasGear, buyGear, giftReady, takeGift, GIFTS, streakNow, dailyDone, nick, rollNick, perfectNights, lakeOpen, lakeNight, regCount, lostCount, hasDecor, buyDecor, useDecor, missions, claimMission, missionsReady, eventOn, eventGiftReady, takeEventGift } from './state.js';
@@ -528,13 +528,22 @@ const toggle = (c, x, y, w, label, on, fn, ic) => {
   text(c, label, x + 22, y + 6, { color: PAL.ink });
   rect(c, x + w - 30, y + 5, 24, 10, PAL.ink); rect(c, x + w - 29, y + 6, 22, 8, on ? PAL.crt2 : PAL.d3); rect(c, on ? x + w - 17 : x + w - 29, y + 6, 10, 8, on ? PAL.crt0 : PAL.sage);
 };
+// språkvalet: 15 språk i två spalter; byter direkt och går tillbaka till inställningarna
+M.lang = (c) => {
+  const r = modal(c, 232, 252, L(['Language', 'Språk']), () => { G.modal = 'settings'; }, 'metal');
+  const w = Math.floor((r.w - 4) / 2);
+  LANGS.forEach(([id, namn], i) => {
+    const x = r.x + (i % 2) * (w + 4), y = r.y + Math.floor(i / 2) * 25;
+    button(c, x, y, w, 22, namn, async () => { await setLang(id); G.modal = 'settings'; }, { kind: id === LANG ? 'brass' : 'dark' });
+  });
+};
 M.settings = (c) => {
   const r = modal(c, 232, gcAvailable() ? 385 : 360, L(['Settings', 'Inställningar']), G.close, 'metal');
   let y = r.y;
   toggle(c, r.x, y, r.w, L(['Music', 'Musik']), musicOn(), () => setMusic(!musicOn()), 'music'); y += 23;
   toggle(c, r.x, y, r.w, L(['Sound', 'Ljud']), soundOn(), () => setSfx(!soundOn()), 'sound'); y += 23;
   toggle(c, r.x, y, r.w, L(['Reminders', 'Påminnelser']), notisOn(), () => setNotis(!notisOn()), 'bell'); y += 23;
-  toggle(c, r.x, y, r.w, 'Svenska', LANG === 'sv', () => setLang(LANG === 'sv' ? 'en' : 'sv'), 'info'); y += 27;
+  button(c, r.x, y, r.w, 22, `${L(['Language', 'Språk'])}: ${langName()}`, () => { G.modal = 'lang'; }, { kind: 'dark', icon: 'info' }); y += 27;
   const b = (label, ic, fn, kind = 'dark') => { button(c, r.x, y, r.w, 22, label, fn, { kind, icon: ic }); y += 25; };
   b(L(['Show the guide', 'Visa guiden']), 'info', () => { G.close(); quitNight(); startNight(1, { guide: true }); }, 'brass');
   if (gcAvailable()) b('Game Center', 'trophy', async () => { if ((await gcShow()) === 'login') say1(L(['Sign in to Game Center in the iPhone Settings.', 'Logga in i Game Center under Inställningar på iPhonen.'])); }, 'crt');
