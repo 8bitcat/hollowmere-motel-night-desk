@@ -327,7 +327,6 @@ export default {
   "The Lake Wing · after night 7": "Seeflügel · nach Nacht 7",
   "Gift": "Geschenk",
   "Tasks": "Aufgaben",
-  "Guestbook": "Gästebuch",
   "Shop": "Shop",
   "Friends": "Freunde",
   "Settings": "Optionen",
@@ -482,5 +481,7 @@ export default {
   "New: 15 languages": "Neu: 15 Sprachen",
   "Hollowmere now speaks 15 languages": "Hollowmere spricht jetzt 15 Sprachen",
   "Change language under Settings → Language": "Sprache wechseln: Optionen → Sprache",
-  "Prize": "Preis"
+  "Prize": "Preis",
+  "Book": "Buch",
+  "Options": "Optionen"
 };

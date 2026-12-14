@@ -103,24 +103,26 @@ export function drawHome(c) {
   const lo = lakeOpen(), ln = lakeNight();
   const lakeLab = lo ? L(['The Lake Wing · night {0}/8', 'Sjöflygeln · natt {0}/8'], lakeNo(ln)) : L(['The Lake Wing · after night 7', 'Sjöflygeln · efter natt 7']);
   button(c, cx + 8, y, cw - 16, 24, lakeLab, playLake, { kind: lo ? 'dark' : 'dark', icon: lo && !lockedByPay(ln) ? 'moon' : 'lock' });
-  if (!S.seen.lakeVisit) newTag(c, cx + cw - 30, y - 4);
+  if (!S.seen.lakeVisit) newTag(c, cx + cw - 4, y - 4, true);
   y += 30;
   // ikonraden
   const items = [
     ['gift', L(['Gift', 'Gåva']), () => G.show('gift'), giftReady() || eventGiftReady()],
     ['tasks', L(['Tasks', 'Uppdrag']), () => G.show('missions'), missionsReady() || !S.seen.missions],
-    ['book', L(['Guestbook', 'Gästbok']), () => G.go('book'), false],
+    ['book', L(['Book', 'Gästbok']), () => G.go('book'), false],
     ['shop', L(['Shop', 'Butik']), () => G.show('shop'), false],
     ['friends', L(['Friends', 'Vänner']), () => G.show('friends'), false],
-    ['gear', L(['Settings', 'Inställn.']), () => G.show('settings'), false],
+    ['gear', L(['Options', 'Inställn.']), () => G.show('settings'), false],
   ];
   const iw = Math.floor((cw - 16) / items.length);
+  // långa ord (1.2, 15 språk): krockar två grannar läggs varannan etikett en rad lägre
+  const lw = items.map((it) => textW(it[1])), trapp = lw.some((w, i) => i && (w + lw[i - 1]) / 2 > iw - 3);
   items.forEach(([ic, lab, fn, d], i) => {
     const x = cx + 8 + i * iw + Math.floor((iw - 26) / 2);
     iconButton(c, x, y, ic, fn, { size: 26, dot: d });
-    text(c, lab, x + 13, y + 30, { align: 'c', color: PAL.sage2 });
+    text(c, lab, x + 13, y + 30 + (trapp && i % 2 ? 9 : 0), { align: 'c', color: PAL.sage2 });
   });
-  y += 46;
+  y += trapp ? 54 : 46;
   // händelsen (Sjöflygeln öppnar) i stället för nästa mål medan den pågår
   const nx = Math.min(S.night, LAST_NIGHT), fresh = newRules(nx);
   if (eventOn() && y + 26 < V.H - V.bot - 14) {
@@ -140,7 +142,7 @@ export function drawHome(c) {
 }
 
 // «NY»-märket (E6): röd bricka med vit text som blinkar lite
-export function newTag(c, x, y) { const on = Math.floor(G.t * 2) % 4 !== 0, w = textW(L(['NEW', 'NY'])) + 6; rect(c, x, y, w, 10, PAL.ink); rect(c, x + 1, y + 1, w - 2, 8, on ? PAL.red0 : PAL.red); text(c, L(['NEW', 'NY']), x + 3, y + 2, { color: PAL.white }); }
+export function newTag(c, x, y, right = false) { const on = Math.floor(G.t * 2) % 4 !== 0, w = textW(L(['NEW', 'NY'])) + 6; if (right) x -= w; // right: x är högerkanten rect(c, x, y, w, 10, PAL.ink); rect(c, x + 1, y + 1, w - 2, 8, on ? PAL.red0 : PAL.red); text(c, L(['NEW', 'NY']), x + 3, y + 2, { color: PAL.white }); }
 
 // ---------- gästboken: nätterna och arkivet ----------
 export function drawBook(c) {
@@ -360,7 +362,7 @@ M.shop = (c, d) => {
     if (mark && Math.floor(G.t * 2) % 2) { rect(c, r.x - 1, y - 1, r.w - 2, 1, PAL.red0); rect(c, r.x - 1, y + h, r.w - 2, 1, PAL.red0); }
     icon(c, PRODUCTS[k].icon, r.x + 6, y + 6, PAL.ink, big ? PAL.brass0 : PAL.pale2);
     text(c, productName(k), r.x + 26, y + 8, { color: PAL.ink });
-    if (PRODUCTS[k].isNew && !own) newTag(c, r.x + r.w - 30, y + 4);
+    if (PRODUCTS[k].isNew && !own) newTag(c, r.x + r.w - 4, y + 4, true);
     para(c, productWhat(k), r.x + 8, y + 22, r.w - 20, { color: big ? PAL.ink : PAL.moss });
     button(c, r.x + r.w - 80, y + h - 20, 70, 16, own ? L(['✓ Yours', '✓ Upplåst']) : priceText(k), async () => {
       if (own) return;

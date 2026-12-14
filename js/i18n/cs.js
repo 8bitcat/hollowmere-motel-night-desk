@@ -327,7 +327,6 @@ export default {
   "The Lake Wing · after night 7": "Jezerní křídlo · po noci 7",
   "Gift": "Dárek",
   "Tasks": "Úkoly",
-  "Guestbook": "Kniha hostů",
   "Shop": "Obchod",
   "Friends": "Přátelé",
   "Settings": "Nastavení",
@@ -482,5 +481,7 @@ export default {
   "New: 15 languages": "Nově: 15 jazyků",
   "Hollowmere now speaks 15 languages": "Hollowmere teď mluví 15 jazyky",
   "Change language under Settings → Language": "Jazyk změníš v Nastavení → Jazyk",
-  "Prize": "Odměna"
+  "Prize": "Odměna",
+  "Book": "Kniha",
+  "Options": "Volby"
 };

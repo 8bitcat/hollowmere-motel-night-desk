@@ -327,7 +327,6 @@ export default {
   "The Lake Wing · after night 7": "Göl Kanadı · 7. geceden sonra",
   "Gift": "Hediye",
   "Tasks": "Görevler",
-  "Guestbook": "Defter",
   "Shop": "Dükkân",
   "Friends": "Arkadaşlar",
   "Settings": "Ayarlar",
@@ -482,5 +481,7 @@ export default {
   "New: 15 languages": "Yeni: 15 dil",
   "Hollowmere now speaks 15 languages": "Hollowmere artık 15 dil konuşuyor",
   "Change language under Settings → Language": "Dili değiştir: Ayarlar → Dil",
-  "Prize": "Ödül"
+  "Prize": "Ödül",
+  "Book": "Defter",
+  "Options": "Ayarlar"
 };

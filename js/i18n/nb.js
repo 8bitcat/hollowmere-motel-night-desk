@@ -327,7 +327,6 @@ export default {
   "The Lake Wing · after night 7": "Sjøfløyen · etter natt 7",
   "Gift": "Gave",
   "Tasks": "Oppdrag",
-  "Guestbook": "Gjestebok",
   "Shop": "Butikk",
   "Friends": "Venner",
   "Settings": "Innstillinger",
@@ -482,5 +481,7 @@ export default {
   "New: 15 languages": "Nytt: 15 språk",
   "Hollowmere now speaks 15 languages": "Hollowmere snakker nå 15 språk",
   "Change language under Settings → Language": "Bytt språk under Innstillinger → Språk",
-  "Prize": "Premie"
+  "Prize": "Premie",
+  "Book": "Bok",
+  "Options": "Valg"
 };

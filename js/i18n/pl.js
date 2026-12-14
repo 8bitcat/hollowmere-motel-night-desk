@@ -327,7 +327,6 @@ export default {
   "The Lake Wing · after night 7": "Skrzydło Jeziora · po nocy 7",
   "Gift": "Prezent",
   "Tasks": "Zadania",
-  "Guestbook": "Księga Gości",
   "Shop": "Sklep",
   "Friends": "Znajomi",
   "Settings": "Ustawienia",
@@ -482,5 +481,7 @@ export default {
   "New: 15 languages": "Nowość: 15 języków",
   "Hollowmere now speaks 15 languages": "Hollowmere mówi teraz w 15 językach",
   "Change language under Settings → Language": "Zmień język w Ustawienia → Język",
-  "Prize": "Nagroda"
+  "Prize": "Nagroda",
+  "Book": "Księga",
+  "Options": "Opcje"
 };

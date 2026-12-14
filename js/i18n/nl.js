@@ -327,7 +327,6 @@ export default {
   "The Lake Wing · after night 7": "De Meervleugel · na nacht 7",
   "Gift": "Cadeau",
   "Tasks": "Taken",
-  "Guestbook": "Gastenboek",
   "Shop": "Winkel",
   "Friends": "Vrienden",
   "Settings": "Instellingen",
@@ -482,5 +481,7 @@ export default {
   "New: 15 languages": "Nieuw: 15 talen",
   "Hollowmere now speaks 15 languages": "Hollowmere spreekt nu 15 talen",
   "Change language under Settings → Language": "Wissel van taal via Instellingen → Taal",
-  "Prize": "Prijs"
+  "Prize": "Prijs",
+  "Book": "Boek",
+  "Options": "Opties"
 };

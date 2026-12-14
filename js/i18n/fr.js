@@ -327,7 +327,6 @@ export default {
   "The Lake Wing · after night 7": "Aile du lac · après la nuit 7",
   "Gift": "Cadeau",
   "Tasks": "Tâches",
-  "Guestbook": "Livre d'or",
   "Shop": "Boutique",
   "Friends": "Amis",
   "Settings": "Réglages",
@@ -482,5 +481,7 @@ export default {
   "New: 15 languages": "Nouveau : 15 langues",
   "Hollowmere now speaks 15 languages": "Hollowmere parle maintenant 15 langues",
   "Change language under Settings → Language": "Changer de langue : Réglages → Langue",
-  "Prize": "Prix"
+  "Prize": "Prix",
+  "Book": "Livre",
+  "Options": "Options"
 };

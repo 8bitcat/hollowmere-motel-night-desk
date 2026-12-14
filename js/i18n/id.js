@@ -327,7 +327,6 @@ export default {
   "The Lake Wing · after night 7": "Sayap Danau · setelah malam 7",
   "Gift": "Hadiah",
   "Tasks": "Tugas",
-  "Guestbook": "Buku Tamu",
   "Shop": "Toko",
   "Friends": "Teman",
   "Settings": "Pengaturan",
@@ -482,5 +481,7 @@ export default {
   "New: 15 languages": "Baru: 15 bahasa",
   "Hollowmere now speaks 15 languages": "Hollowmere kini tersedia dalam 15 bahasa",
   "Change language under Settings → Language": "Ganti bahasa di Pengaturan → Bahasa",
-  "Prize": "Hadiah"
+  "Prize": "Hadiah",
+  "Book": "Buku",
+  "Options": "Opsi"
 };

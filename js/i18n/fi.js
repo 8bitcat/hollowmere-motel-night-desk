@@ -327,7 +327,6 @@ export default {
   "The Lake Wing · after night 7": "Järvisiipi · yön 7 jälkeen",
   "Gift": "Lahja",
   "Tasks": "Tehtävät",
-  "Guestbook": "Vieraskirja",
   "Shop": "Kauppa",
   "Friends": "Kaverit",
   "Settings": "Asetukset",
@@ -482,5 +481,7 @@ export default {
   "New: 15 languages": "Uutta: 15 kieltä",
   "Hollowmere now speaks 15 languages": "Hollowmere puhuu nyt 15 kieltä",
   "Change language under Settings → Language": "Vaihda kieli: Asetukset → Kieli",
-  "Prize": "Palkinto"
+  "Prize": "Palkinto",
+  "Book": "Kirja",
+  "Options": "Asetus"
 };
