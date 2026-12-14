@@ -178,10 +178,7 @@ export default {
   "Survive {0} nights": "Supera {0} notti",
   "Lake Wing Opening": "Apertura Ala del Lago",
   "Double wages in the Lake Wing, a Lake Wing task every day and an extra gift.": "Paga doppia nell'Ala del Lago, una missione al giorno nell'Ala del Lago e un regalo extra.",
-  "New: the Lake Wing": "Novità: l'Ala del Lago",
   "8 new nights in the Lake Wing, with 6 new rules": "8 nuove notti nell'Ala del Lago, con 6 nuove regole",
-  "The Lake Register: 25 creatures to unmask": "Il Registro del Lago: 25 creature da smascherare",
-  "Lost & Found: 12 things to find at dawn": "Oggetti smarriti: 12 cose da trovare all'alba",
   "Desk decor, daily tasks and Game Center": "Decorazioni, missioni giornaliere e Game Center",
   "…is someone there? It's so wet in here.": "…c'è qualcuno? Qui dentro è tutto bagnato.",
   "Don't give the tall one a key. Please.": "Non dare la chiave a quello alto. Ti prego.",
@@ -482,5 +479,8 @@ export default {
   "I got it right.": "Ho indovinato.",
   "I got it wrong …": "Ho sbagliato…",
   "{0} nights in a row": "{0} notti di fila",
-  "Take the night shift with me at Hollowmere Motel! My porter code: {0}": "Fai il turno di notte con me al Hollowmere Motel! Il mio codice portiere: {0}"
+  "Take the night shift with me at Hollowmere Motel! My porter code: {0}": "Fai il turno di notte con me al Hollowmere Motel! Il mio codice portiere: {0}",
+  "New: 15 languages": "Novità: 15 lingue",
+  "Hollowmere now speaks 15 languages": "Hollowmere ora parla 15 lingue",
+  "Change language under Settings → Language": "Cambia lingua in Opzioni → Lingua"
 };

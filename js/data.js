@@ -156,10 +156,10 @@ export const MISSION_PAY = 25, MISSION_BONUS = 50;
 export const EVENT = { id: 'sjoflygeln', from: '2026-12-20', to: '2027-01-17', name: ['Lake Wing Opening', 'Sjöflygeln öppnar'], text: ['Double wages in the Lake Wing, a Lake Wing task every day and an extra gift.', 'Dubbel lön i Sjöflygeln, ett uppdrag i Sjöflygeln varje dag och en extra gåva.'] };
 
 // ---------- nyheter i versionen (visas en gång efter uppdateringen) ----------
-export const WHATS_NEW = { v: '1.1', title: ['New: the Lake Wing', 'Nytt: Sjöflygeln'], lines: [
+export const WHATS_NEW = { v: '1.2', title: ['New: 15 languages', 'Nytt: 15 språk'], lines: [
+  ['Hollowmere now speaks 15 languages', 'Hollowmere talar nu 15 språk'],
+  ['Change language under Settings → Language', 'Byt språk under Inställningar → Språk'],
   ['8 new nights in the Lake Wing, with 6 new rules', '8 nya nätter i Sjöflygeln, med 6 nya regler'],
-  ['The Lake Register: 25 creatures to unmask', 'Sjöregistret: 25 varelser att avslöja'],
-  ['Lost & Found: 12 things to find at dawn', 'Hittegods: 12 saker att hitta i gryningen'],
   ['Desk decor, daily tasks and Game Center', 'Dekor vid disken, dagens uppdrag och Game Center'],
 ] };
 // det som sägs i telefonen från rum 6 (ett nytt meddelande per natt, inget om man låter bli att svara)

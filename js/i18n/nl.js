@@ -178,10 +178,7 @@ export default {
   "Survive {0} nights": "Overleef {0} nachten",
   "Lake Wing Opening": "Opening Meervleugel",
   "Double wages in the Lake Wing, a Lake Wing task every day and an extra gift.": "Dubbel loon in de Meervleugel, elke dag een Meervleugel-taak en een extra cadeau.",
-  "New: the Lake Wing": "Nieuw: de Meervleugel",
   "8 new nights in the Lake Wing, with 6 new rules": "8 nieuwe nachten in de Meervleugel, met 6 nieuwe regels",
-  "The Lake Register: 25 creatures to unmask": "Het Meerregister: 25 wezens om te ontmaskeren",
-  "Lost & Found: 12 things to find at dawn": "Gevonden voorwerpen: 12 dingen te vinden bij dageraad",
   "Desk decor, daily tasks and Game Center": "Baliedecor, dagtaken en Game Center",
   "…is someone there? It's so wet in here.": "…is daar iemand? Het is hier zo nat.",
   "Don't give the tall one a key. Please.": "Geef de lange geen sleutel. Alsjeblieft.",
@@ -482,5 +479,8 @@ export default {
   "I got it right.": "Ik had het goed.",
   "I got it wrong …": "Ik had het fout …",
   "{0} nights in a row": "{0} nachten op rij",
-  "Take the night shift with me at Hollowmere Motel! My porter code: {0}": "Neem de nachtdienst met me in Hollowmere Motel! Mijn portiercode: {0}"
+  "Take the night shift with me at Hollowmere Motel! My porter code: {0}": "Neem de nachtdienst met me in Hollowmere Motel! Mijn portiercode: {0}",
+  "New: 15 languages": "Nieuw: 15 talen",
+  "Hollowmere now speaks 15 languages": "Hollowmere spreekt nu 15 talen",
+  "Change language under Settings → Language": "Wissel van taal via Instellingen → Taal"
 };

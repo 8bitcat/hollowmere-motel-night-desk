@@ -178,10 +178,7 @@ export default {
   "Survive {0} nights": "Přežij {0} nocí",
   "Lake Wing Opening": "Křídlo se otevírá",
   "Double wages in the Lake Wing, a Lake Wing task every day and an extra gift.": "Dvojitá mzda v Jezerním křídle, úkol z Jezerního křídla každý den a dárek navíc.",
-  "New: the Lake Wing": "Nově: Jezerní křídlo",
   "8 new nights in the Lake Wing, with 6 new rules": "8 nových nocí v Jezerním křídle, 6 nových pravidel",
-  "The Lake Register: 25 creatures to unmask": "Jezerní rejstřík: 25 bytostí k odhalení",
-  "Lost & Found: 12 things to find at dawn": "Ztráty a nálezy: 12 věcí k nalezení za svítání",
   "Desk decor, daily tasks and Game Center": "Výzdoba pultu, denní úkoly a Game Center",
   "…is someone there? It's so wet in here.": "…je tam někdo? Je tu tak mokro.",
   "Don't give the tall one a key. Please.": "Nedávej tomu vysokému klíč. Prosím.",
@@ -482,5 +479,8 @@ export default {
   "I got it right.": "Mám to správně.",
   "I got it wrong …": "Mám to špatně …",
   "{0} nights in a row": "{0} nocí v řadě",
-  "Take the night shift with me at Hollowmere Motel! My porter code: {0}": "Pojď se mnou na noční směnu v Hollowmere Motel! Můj kód vrátného: {0}"
+  "Take the night shift with me at Hollowmere Motel! My porter code: {0}": "Pojď se mnou na noční směnu v Hollowmere Motel! Můj kód vrátného: {0}",
+  "New: 15 languages": "Nově: 15 jazyků",
+  "Hollowmere now speaks 15 languages": "Hollowmere teď mluví 15 jazyky",
+  "Change language under Settings → Language": "Jazyk změníš v Nastavení → Jazyk"
 };

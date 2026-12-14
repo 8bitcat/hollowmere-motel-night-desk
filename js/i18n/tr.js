@@ -178,10 +178,7 @@ export default {
   "Survive {0} nights": "{0} gece hayatta kal",
   "Lake Wing Opening": "Göl Kanadı Açılışı",
   "Double wages in the Lake Wing, a Lake Wing task every day and an extra gift.": "Göl Kanadı'nda çifte maaş, her gün bir Göl Kanadı görevi ve fazladan bir hediye.",
-  "New: the Lake Wing": "Yeni: Göl Kanadı",
   "8 new nights in the Lake Wing, with 6 new rules": "Göl Kanadı'nda 8 yeni gece ve 6 yeni kural",
-  "The Lake Register: 25 creatures to unmask": "Göl Kaydı: maskesini düşüreceğin 25 yaratık",
-  "Lost & Found: 12 things to find at dawn": "Kayıp Eşya: şafakta bulunacak 12 şey",
   "Desk decor, daily tasks and Game Center": "Masa dekoru, günlük görevler ve Game Center",
   "…is someone there? It's so wet in here.": "…orada biri mi var? Burası çok ıslak.",
   "Don't give the tall one a key. Please.": "Uzun olana anahtar verme. Lütfen.",
@@ -482,5 +479,8 @@ export default {
   "I got it right.": "Doğru bildim.",
   "I got it wrong …": "Yanlış bildim …",
   "{0} nights in a row": "Art arda {0} gece",
-  "Take the night shift with me at Hollowmere Motel! My porter code: {0}": "Hollowmere Motel'de gece vardiyasını benimle al! Görevli kodum: {0}"
+  "Take the night shift with me at Hollowmere Motel! My porter code: {0}": "Hollowmere Motel'de gece vardiyasını benimle al! Görevli kodum: {0}",
+  "New: 15 languages": "Yeni: 15 dil",
+  "Hollowmere now speaks 15 languages": "Hollowmere artık 15 dil konuşuyor",
+  "Change language under Settings → Language": "Dili değiştir: Ayarlar → Dil"
 };

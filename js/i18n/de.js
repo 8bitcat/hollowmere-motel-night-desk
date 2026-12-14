@@ -178,10 +178,7 @@ export default {
   "Survive {0} nights": "Überstehe {0} Nächte",
   "Lake Wing Opening": "Eröffnung Seeflügel",
   "Double wages in the Lake Wing, a Lake Wing task every day and an extra gift.": "Doppelter Lohn im Seeflügel, jeden Tag eine Aufgabe im Seeflügel und ein Extra-Geschenk.",
-  "New: the Lake Wing": "Neu: der Seeflügel",
   "8 new nights in the Lake Wing, with 6 new rules": "8 neue Nächte im Seeflügel, mit 6 neuen Regeln",
-  "The Lake Register: 25 creatures to unmask": "Das Seeregister: 25 Wesen zu entlarven",
-  "Lost & Found: 12 things to find at dawn": "Fundbüro: 12 Dinge, die du im Morgengrauen findest",
   "Desk decor, daily tasks and Game Center": "Tresen-Deko, Tagesaufgaben und Game Center",
   "…is someone there? It's so wet in here.": "…ist da jemand? Es ist so nass hier.",
   "Don't give the tall one a key. Please.": "Gib dem Großen keinen Schlüssel. Bitte.",
@@ -483,4 +480,7 @@ export default {
   "I got it wrong …": "Ich lag falsch …",
   "{0} nights in a row": "{0} Nächte in Folge",
   "Take the night shift with me at Hollowmere Motel! My porter code: {0}": "Übernimm mit mir die Nachtschicht im Hollowmere Motel! Mein Portier-Code: {0}",
+  "New: 15 languages": "Neu: 15 Sprachen",
+  "Hollowmere now speaks 15 languages": "Hollowmere spricht jetzt 15 Sprachen",
+  "Change language under Settings → Language": "Sprache wechseln: Optionen → Sprache"
 };

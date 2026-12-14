@@ -178,10 +178,7 @@ export default {
   "Survive {0} nights": "Klar {0} nætter",
   "Lake Wing Opening": "Søfløjen åbner",
   "Double wages in the Lake Wing, a Lake Wing task every day and an extra gift.": "Dobbelt løn i Søfløjen, en opgave i Søfløjen hver dag og en ekstra gave.",
-  "New: the Lake Wing": "Nyt: Søfløjen",
   "8 new nights in the Lake Wing, with 6 new rules": "8 nye nætter i Søfløjen, med 6 nye regler",
-  "The Lake Register: 25 creatures to unmask": "Søregistret: 25 væsner at afsløre",
-  "Lost & Found: 12 things to find at dawn": "Glemt og fundet: 12 ting at finde ved daggry",
   "Desk decor, daily tasks and Game Center": "Dekor ved disken, dagens opgaver og Game Center",
   "…is someone there? It's so wet in here.": "…er der nogen? Her er så vådt.",
   "Don't give the tall one a key. Please.": "Giv ikke den lange en nøgle. Vær nu sød.",
@@ -482,5 +479,8 @@ export default {
   "I got it right.": "Jeg havde ret.",
   "I got it wrong …": "Jeg tog fejl …",
   "{0} nights in a row": "{0} nætter i træk",
-  "Take the night shift with me at Hollowmere Motel! My porter code: {0}": "Tag nattevagten med mig på Hollowmere Motel! Min portierkode: {0}"
+  "Take the night shift with me at Hollowmere Motel! My porter code: {0}": "Tag nattevagten med mig på Hollowmere Motel! Min portierkode: {0}",
+  "New: 15 languages": "Nyt: 15 sprog",
+  "Hollowmere now speaks 15 languages": "Hollowmere taler nu 15 sprog",
+  "Change language under Settings → Language": "Skift sprog under Indstillinger → Sprog"
 };

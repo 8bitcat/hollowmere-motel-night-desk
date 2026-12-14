@@ -178,10 +178,7 @@ export default {
   "Survive {0} nights": "Selviä {0} yöstä",
   "Lake Wing Opening": "Järvisiiven avajaiset",
   "Double wages in the Lake Wing, a Lake Wing task every day and an extra gift.": "Kaksinkertainen palkka Järvisiivessä, päivittäinen Järvisiipi-tehtävä ja lisälahja.",
-  "New: the Lake Wing": "Uutta: Järvisiipi",
   "8 new nights in the Lake Wing, with 6 new rules": "8 uutta yötä Järvisiivessä, 6 uutta sääntöä",
-  "The Lake Register: 25 creatures to unmask": "Järvirekisteri: 25 olentoa paljastettavana",
-  "Lost & Found: 12 things to find at dawn": "Löytötavarat: 12 esinettä aamunkoitteessa",
   "Desk decor, daily tasks and Game Center": "Pöytäkoriste, päivätehtävät ja Game Center",
   "…is someone there? It's so wet in here.": "…onko siellä joku? Täällä on niin märkää.",
   "Don't give the tall one a key. Please.": "Älä anna sille pitkälle avainta. Ole kiltti.",
@@ -482,5 +479,8 @@ export default {
   "I got it right.": "Arvasin oikein.",
   "I got it wrong …": "Arvasin väärin …",
   "{0} nights in a row": "{0} yötä putkeen",
-  "Take the night shift with me at Hollowmere Motel! My porter code: {0}": "Tule kanssani yövuoroon Hollowmere-motelliin! Portieerikoodini: {0}"
+  "Take the night shift with me at Hollowmere Motel! My porter code: {0}": "Tule kanssani yövuoroon Hollowmere-motelliin! Portieerikoodini: {0}",
+  "New: 15 languages": "Uutta: 15 kieltä",
+  "Hollowmere now speaks 15 languages": "Hollowmere puhuu nyt 15 kieltä",
+  "Change language under Settings → Language": "Vaihda kieli: Asetukset → Kieli"
 };

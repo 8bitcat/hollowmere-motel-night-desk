@@ -178,10 +178,7 @@ export default {
   "Survive {0} nights": "Lewati {0} malam",
   "Lake Wing Opening": "Pembukaan Sayap Danau",
   "Double wages in the Lake Wing, a Lake Wing task every day and an extra gift.": "Upah dobel di Sayap Danau, tugas Sayap Danau tiap hari, dan hadiah tambahan.",
-  "New: the Lake Wing": "Baru: Sayap Danau",
   "8 new nights in the Lake Wing, with 6 new rules": "8 malam baru di Sayap Danau, dengan 6 aturan baru",
-  "The Lake Register: 25 creatures to unmask": "Daftar Danau: 25 makhluk untuk diungkap",
-  "Lost & Found: 12 things to find at dawn": "Barang Hilang: 12 benda untuk dicari saat fajar",
   "Desk decor, daily tasks and Game Center": "Dekor meja, tugas harian, dan Game Center",
   "…is someone there? It's so wet in here.": "…ada orang di situ? Basah sekali di sini.",
   "Don't give the tall one a key. Please.": "Jangan beri si jangkung kunci. Kumohon.",
@@ -483,4 +480,7 @@ export default {
   "I got it wrong …": "Aku salah …",
   "{0} nights in a row": "{0} malam berturut-turut",
   "Take the night shift with me at Hollowmere Motel! My porter code: {0}": "Ayo jaga shift malam bersamaku di Hollowmere Motel! Kode penjagaku: {0}",
+  "New: 15 languages": "Baru: 15 bahasa",
+  "Hollowmere now speaks 15 languages": "Hollowmere kini tersedia dalam 15 bahasa",
+  "Change language under Settings → Language": "Ganti bahasa di Pengaturan → Bahasa"
 };

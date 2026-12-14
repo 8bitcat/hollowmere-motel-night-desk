@@ -87,7 +87,7 @@ function boot() {
   // första starten går rakt in i första natten (ingen inloggning, inga frågor), med guiden
   if (isNew && !S.done[1]) { S.seen.wn = WHATS_NEW.v; persist(); startNight(1); }
   // nyheterna i versionen: en gång efter uppdateringen (inte för nya spelare)
-  else if (S.seen.wn !== WHATS_NEW.v) { S.seen.wn = WHATS_NEW.v; persist(); G.st8('nyheter_1_1'); G.show('whatsnew'); }
+  else if (S.seen.wn !== WHATS_NEW.v) { S.seen.wn = WHATS_NEW.v; persist(); G.st8(`nyheter_${WHATS_NEW.v.replace('.', '_')}`); G.show('whatsnew'); }
   gcStart();
   // djuplänkar: hollowmere://v/<kod> lägger till en vän, hollowmere://sjoflygeln (App Store-händelsen) visar Sjöflygeln
   try {

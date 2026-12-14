@@ -178,10 +178,7 @@ export default {
   "Survive {0} nights": "Survis à {0} nuits",
   "Lake Wing Opening": "Ouverture aile du lac",
   "Double wages in the Lake Wing, a Lake Wing task every day and an extra gift.": "Salaire double dans l'aile du lac, une tâche d'aile du lac par jour et un cadeau en plus.",
-  "New: the Lake Wing": "Nouveau : l'aile du lac",
   "8 new nights in the Lake Wing, with 6 new rules": "8 nouvelles nuits dans l'aile du lac, avec 6 nouvelles règles",
-  "The Lake Register: 25 creatures to unmask": "Le Registre du Lac : 25 créatures à démasquer",
-  "Lost & Found: 12 things to find at dawn": "Objets trouvés : 12 choses à trouver à l'aube",
   "Desk decor, daily tasks and Game Center": "Déco du comptoir, tâches et Game Center",
   "…is someone there? It's so wet in here.": "…y a-t-il quelqu'un ? Il fait si humide ici.",
   "Don't give the tall one a key. Please.": "Ne donne pas de clé au grand. S'il te plaît.",
@@ -482,5 +479,8 @@ export default {
   "I got it right.": "Je l'ai bien jugé.",
   "I got it wrong …": "Je me suis trompé …",
   "{0} nights in a row": "{0} nuits de suite",
-  "Take the night shift with me at Hollowmere Motel! My porter code: {0}": "Prends le service de nuit avec moi au Hollowmere Motel ! Mon code de veilleur : {0}"
+  "Take the night shift with me at Hollowmere Motel! My porter code: {0}": "Prends le service de nuit avec moi au Hollowmere Motel ! Mon code de veilleur : {0}",
+  "New: 15 languages": "Nouveau : 15 langues",
+  "Hollowmere now speaks 15 languages": "Hollowmere parle maintenant 15 langues",
+  "Change language under Settings → Language": "Changer de langue : Réglages → Langue"
 };
