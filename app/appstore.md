@@ -39,21 +39,21 @@ Telefonen vid disken ringer från ett rum som ingen hyr. Svara, och pussla ihop 
 EN NY GÄST VARJE DAG
 Dagens gäst är samma för alla. Håll din svit vid liv, dela gästen utan att avslöja något – «Släppte du in honom?» – och se hur det gick för dina vänner med en enkel kompiskod. Inget konto behövs.
 
-Gratis: de sju första nätterna och dagens gäst, för alltid. Frivilliga engångsköp låser upp resten av gästboken (nätterna 8–20 och fem slut), portierns verktygslåda och en hemlig natt. Ingen reklam, inga prenumerationer. Svenska och engelska.
+SJÖFLYGELN
+Efter natt 7 öppnar den frusna Sjöflygeln: åtta svårare nätter, sex nya regler, ett register med 25 varelser att avslöja och borttappade saker att hitta i gryningen.
+
+Gratis: de sju första nätterna, Sjöflygelns första natt och dagens gäst, för alltid. Frivilliga engångsköp låser upp resten av gästboken (nätterna 8–20 och fem slut), portierns verktygslåda, en hemlig natt, Sjöflygeln och ett minnesskåp. Ingen reklam, inga prenumerationer. På 15 språk.
 
 Gjort av 8bitcat.
 ```
 
 **What's New**
 ```
-NYTT: SJÖFLYGELN
-- 8 nya nätter i en frusen flygel av motellet, med 6 nya regler: gröna ringar, saknade stämplar, mjölkvita ögon, ekon, spegelskrift och frostiga fingrar
-- Sjöregistret: avslöja 25 varelser och se dem alla
-- Hittegods: 12 saker att hitta i gryningen, med en belöning för hela samlingen
-- Dekor vid disken: nya klockor och tapeter för lönen
-- Dagens uppdrag: tre nya uppdrag varje dag
-- Prestationer och topplistor i Game Center
-- Sjöflygeln öppnar: dubbel lön i Sjöflygeln och en extra gåva varje dag
+NU PÅ 15 SPRÅK
+Hollowmere talar nu svenska, engelska, tyska, franska, spanska, italienska, portugisiska, nederländska, norska, danska, finska, polska, turkiska, indonesiska och tjeckiska. Välj ditt under Inställningar → Språk.
+- Pixeltypsnittet har lärt sig alla accenter, från ß till ř
+- Sjöflygeln är öppen: åtta nya nätter vid den frusna sjön
+- Små rättningar
 ```
 
 **Keywords**

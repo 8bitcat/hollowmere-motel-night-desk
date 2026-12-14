@@ -7,7 +7,7 @@ import { hit, button, iconButton, scroll, endScroll, resetScroll, block, dot } f
 import { G, say1, talk, talking } from './app.js';
 import { L } from './i18n.js';
 import { play, ambience, music, radio } from './sound.js';
-import { RULES, ROOM6, REGISTER, rulesFor, newRules, nightPlan, NIGHT_DATE, SECRET_NIGHT, LAST_NIGHT, YEAR, isLake, lakeNo } from './data.js';
+import { RULES, ROOM6, REGISTER, rulesFor, newRules, nightPlan, NIGHT_DATE, NIGHT_DAY, SECRET_NIGHT, LAST_NIGHT, YEAR, isLake, lakeNo } from './data.js';
 import { makeNight, makeGuest, guestSprite, photoSprite, handSprite, signature, silhouette, seedOf, GW, GH, MARK, isHuman, rng } from './guests.js';
 import { S, persist, hasGear, owns, today, answerCall, register, missionEvent, decorNow } from './state.js';
 
@@ -491,7 +491,7 @@ function drawStamp(c, x, y) {
   c.restore();
 }
 function drawLedger(c, x, y, w, h, g) {
-  text(c, L(['BOOKINGS · {0}', 'BOKNINGAR · {0}'], L(NIGHT_DATE(N.n))), x + 8, y + 5, { color: PAL.red });
+  text(c, L(['BOOKINGS · {0}', 'BOKNINGAR · {0}'], L(NIGHT_DATE(N.n), NIGHT_DAY(N.n))), x + 8, y + 5, { color: PAL.red });
   const sig = N.rules.includes('signature'), rh = sig ? 14 : 11;
   const off = scroll(c, 'doc', x + 2, y + 17, w - 4, h - 19, N.ledger.length * rh + 6);
   N.ledger.forEach((e, i) => {

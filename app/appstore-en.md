@@ -39,21 +39,21 @@ The phone at the desk rings from a room nobody rents. Answer it, and piece toget
 A NEW GUEST EVERY DAY
 The daily guest is the same for everyone. Keep your streak, share the guest without spoilers – "Did you let them in?" – and see how your friends did with a simple friend code. No account needed.
 
-Free: the first seven nights and the daily guest, forever. Optional one-time purchases unlock the rest of the guestbook (nights 8–20 and five endings), the porter's toolbox and a secret night. No ads, no subscriptions. English and Swedish.
+THE LAKE WING
+After night 7 the frozen Lake Wing opens: eight harder nights, six new rules, a register of 25 creatures to unmask and lost things to find at dawn.
+
+Free: the first seven nights, the first Lake Wing night and the daily guest, forever. Optional one-time purchases unlock the rest of the guestbook (nights 8–20 and five endings), the porter's toolbox, a secret night, the Lake Wing and a keepsake cabinet. No ads, no subscriptions. In 15 languages.
 
 Made by 8bitcat.
 ```
 
 **What's New**
 ```
-NEW: THE LAKE WING
-- 8 new nights in a frozen wing of the motel, with 6 new rules: green rings, missing stamps, milk-white eyes, echoes, mirror writing and frosted fingers
-- The Lake Register: unmask 25 creatures and see them all
-- Lost & Found: 12 things to find at dawn, with a reward for the full set
-- Desk decor: new bells and wallpapers for your wages
-- Today's tasks: three new tasks every day
-- Game Center achievements and leaderboards
-- Lake Wing Opening: double wages in the Lake Wing and an extra daily gift
+NOW IN 15 LANGUAGES
+Hollowmere now speaks English, Swedish, German, French, Spanish, Italian, Portuguese, Dutch, Norwegian, Danish, Finnish, Polish, Turkish, Indonesian and Czech. Pick yours under Settings → Language.
+- The pixel font has learned every accent, from ß to ř
+- The Lake Wing is open: eight new nights by the frozen lake
+- Small fixes
 ```
 
 **Keywords**
@@ -92,7 +92,7 @@ https://8bitcat.github.io/hollowmere-motel-night-desk/
 
 7) Data: we do not track. No ATT, IDFA or ad/analytics SDK. Anonymous usage statistics (a random install id, app version and a few game events) go to our own server stats.8bitcat.io; declared in App Privacy. Game updates (HTML/JS content only) are checked at https://8bitcat.github.io/hollowmere-motel-night-desk/version.json. Apple's rating prompt may appear after a flawless night, at the earliest after 3 days of play.
 
-8) Regional differences: none. English and Swedish, following the device language. Not offered in China mainland. Third-party content: none; all art, characters, names, music and code are original (8bitcat).
+8) Regional differences: none. 15 languages, set by the device (Settings → Language). Not offered in China mainland. Third-party content: none; all art, characters, names, music and code are original (8bitcat).
 
 9) New in 1.1: a Lake Wing button on the start screen (opens after night 7; Lake Wing night 1 is free, nights 2–8 need the purchase The Lake Wing). Six new rules, each explained on a card. The guestbook adds the Lake Register, Lost & Found and Desk decor (bought with in-game wages; Gold bell and Red velvet come with the purchase Keepsake Cabinet). Today's tasks button on the start screen. Game Center: silent sign-in, never blocks play; button in Settings. In-game event: double wages in the Lake Wing until 17 Jan.
 ```

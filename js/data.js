@@ -54,7 +54,8 @@ export function nightPlan(n) {
   if (isLake(n)) { const k = n - LAKE_FIRST; return { guests: Math.min(11, 7 + Math.ceil(k / 2)), odd: Math.min(0.6, 0.42 + k * 0.025), drain: 1.15 + k * 0.05 }; }
   return { guests: Math.min(10, 4 + Math.ceil(n / 2)), odd: Math.min(0.55, 0.3 + n * 0.015), drain: 1 + Math.max(0, n - 12) * 0.05 };
 }
-export const NIGHT_DATE = (n) => n === SECRET_NIGHT ? ['31 OCT 1961', '31 OKT 1961'] : isLake(n) ? [`${n - 21} DEC 1986`, `${n - 21} DEC 1986`] : [`${n + 2} NOV 1986`, `${n + 2} NOV 1986`];
+export const NIGHT_DATE = (n) => n === SECRET_NIGHT ? ['31 OCT 1961', '31 OKT 1961'] : isLake(n) ? ['{0} DEC 1986', '{0} DEC 1986'] : ['{0} NOV 1986', '{0} NOV 1986'];
+export const NIGHT_DAY = (n) => (isLake(n) ? n - 21 : n + 2); // dagen i datumet ovan ({0})
 export const YEAR = 1986;
 
 // ---------- berättelsen: en sida per natt, med en ny fråga på slutet ----------
