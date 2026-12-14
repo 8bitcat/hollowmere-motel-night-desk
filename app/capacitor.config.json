@@ -2,13 +2,13 @@
   "appId": "io.eightbitcat.hollowmere",
   "appName": "Hollowmere",
   "webDir": "www",
-  "backgroundColor": "#12111f",
+  "backgroundColor": "#0f1416",
   "ios": {
     "contentInset": "never",
     "scrollEnabled": false,
     "allowsLinkPreview": false,
     "preferredContentMode": "mobile",
-    "backgroundColor": "#12111f"
+    "backgroundColor": "#0f1416"
   },
   "plugins": {
     "CapacitorUpdater": {
@@ -29,7 +29,7 @@
       ]
     },
     "LocalNotifications": {
-      "iconColor": "#f2b134"
+      "iconColor": "#c8b45a"
     }
   }
 }

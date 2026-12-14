@@ -14,7 +14,7 @@ Mysig skräck med nattskift
 
 **Promotional Text**
 ```
-Dimman rullar in från sjön och det ringer i klockan vid disken. Kolla legitimationen, bokningen och reglerna, och ge en nyckel – eller säg Fullt. Alla gäster är inte människor.
+Dimman rullar in från sjön och det ringer i klockan. Kolla legitimationen, bokningen och reglerna, och ge en nyckel – eller säg Fullt. Alla gäster är inte människor.
 ```
 
 **Description**
