@@ -73,3 +73,5 @@ App Store-händelsens bilder (`python tools/event-bilder.py`): `app/store/event/
 | ![Gästboken](docs/prov-1.2/gastboken.jpg) Gästboken | ![Startskärmen före rättningen](docs/prov-1.2/start-foere.jpg) Ikonraden före rättningen |
 | ![Efter](docs/prov-1.2/start-efter.jpg) Efter (de, tr, fi, en) | ![Butiksbilder](docs/prov-1.2/butiksbilder.jpg) Butiksbilder de, fr, pl, fi |
 | ![Typsnittet](docs/prov-1.2/typsnitt.jpg) Typsnittet med accenterna | |
+
+- 2026-12-14 23:09: 1.2 bygge 4 är VALID, IN_BETA_TESTING, Carl INSTALLED. Inskickskollen gav 0 fel och 1 varning (iPad 13"-bilderna, som redan finns). Språkfilerna ligger i app/www/js/i18n. Version 1.2 skapas och skickas in med AFTER_APPROVAL när 1.1 (858b0bc0) är godkänd. Stegen står i minnet.
