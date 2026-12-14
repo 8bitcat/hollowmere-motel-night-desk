@@ -8,3 +8,4 @@
 - 2026-12-14: Vänservern hollowmere.8bitcat.io: kontot har redan Cloudflares fem gratis cron-utlösare, så kom tillbaka-pushen körs med Durable Objects alarm var 20:e minut. Ingen ny kostnad.
 - 2026-12-14: Påminnelser högst en per dag (Quillmoor hade två), som guiden och integritetssidan säger.
 - 2026-12-14: Bygge 1 går till TestFlight med reservljuden (syntes) medan AI-ljudet väntar i grafikkortskön; inskicket väntar på AI-ljudet (grundregel 3), som för Quillmoor.
+- 2026-12-14 11:45: Carl via Kontrolltornet («jag vill inte att vi stannar på saker»): 1.0 bygge 1 skickas in nu med reservljuden (syntes, spelet fungerar fullt utan AI-ljud). AI-ljudet (hm_kedja.sh, KO gpu:34) och fixarna efter bygge 1 (gryningsrutan, CAM/KAM) släpps som självuppdatering via version.json (tools/slapp.mjs) när ljudet är klart.
