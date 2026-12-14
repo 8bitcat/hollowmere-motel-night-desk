@@ -208,7 +208,9 @@ M.story = (c, d) => {
 
 // gryningen: hur det gick, lönen, berättelsen och utrustningen
 M.dawn = (c, d) => {
-  const r = modal(c, 230, Math.min(V.H - V.top - V.bot - 20, 366), L(['Dawn – 06:00', 'Gryning – 06:00']), null, 'paper');
+  const iw = Math.min(230, V.cw - 8) - 14, st = STORY[d.n];
+  const storyH = st ? (wrap(L(st[0]), iw).length + wrap(L(st[1]), iw).length) * LINE + 9 : 0;
+  const r = modal(c, 230, Math.min(V.H - V.top - V.bot - 20, 13 + 22 + 12 + 30 + 14 + storyH + 6 + 52 + 20), L(['Dawn – 06:00', 'Gryning – 06:00']), null, 'paper');
   let y = r.y;
   for (let k = 0; k < 3; k++) text(c, k < d.stars ? '★' : '☆', r.x + r.w / 2 - 22 + k * 16, y, { color: k < d.stars ? PAL.brass2 : PAL.sage, scale: 2 });
   y += 22;
