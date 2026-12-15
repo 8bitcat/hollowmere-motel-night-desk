@@ -565,23 +565,45 @@ M.settings = (c) => {
   text(c, `Hollowmere ${VERSION}${G.appinfo ? ' · ' + G.appinfo : ''} · 8bitcat`, r.x + r.w / 2, r.y + r.h - 9, { align: 'c', color: PAL.sage });
 };
 
+// «Fler spel»: listan från appar.8bitcat.io via flerspel8.js (bara våra spel som är ute, på spelarens land, utan appen
+// själv, Apples namn och ikoner). Utan nät: den sparade listan, annars reserven MORE med appens egna ikoner.
+const moreReserv = () => MORE.filter((g) => !g.bara || g.bara === LANG).map((g) => ({ id: g.id, namn: g[LANG] || g.en || g.sv, ikon: `img/more/${g.id}.jpg`, url: `https://apps.apple.com/app/id${g.id}?pt=129555837&ct=hollowmere-flerspel&mt=8` }));
+let moreList = null, moreLaddar = false;
+function moreLista() {
+  if (!moreLaddar) {
+    moreLaddar = true;
+    const f = window.flerspel8;
+    if (f?.hamta) f.hamta({ app: 'hollowmere', bundle: 'io.eightbitcat.hollowmere', reserv: moreReserv() }).then((l) => { moreList = l; }, () => { moreList = moreReserv(); });
+    else moreList = moreReserv();
+  }
+  return (moreList || moreReserv()).filter((g) => g && String(g.id) !== APP_STORE_ID);
+}
 const moreIcons = {};
-function moreIcon(id) { if (!(id in moreIcons)) { const i = new Image(); moreIcons[id] = null; i.onload = () => { moreIcons[id] = i; }; i.src = `img/more/${id}.jpg`; } return moreIcons[id]; }
+function moreIcon(g) {
+  const id = g.id;
+  if (!(id in moreIcons)) {
+    const i = new Image(); moreIcons[id] = null; let reserv = false;
+    i.onload = () => { moreIcons[id] = i; };
+    i.onerror = () => { if (!reserv) { reserv = true; i.src = `img/more/${id}.jpg`; } };   // utan nät: appens egen ikon om den finns
+    i.src = g.ikon || `img/more/${id}.jpg`;
+  }
+  return moreIcons[id];
+}
 M.more = (c) => {
   const r = modal(c, 236, 330, L(['More games', 'Fler spel']), G.close, 'metal');
-  const list = MORE.filter((g) => g.id !== APP_STORE_ID && (!g.bara || g.bara === LANG));
+  const list = moreLista();
   const y0 = r.y + para(c, L(['Other games and apps from 8bitcat. A tap opens the App Store.', 'Andra spel och appar från 8bitcat. Ett tryck öppnar App Store.']), r.x, r.y, r.w, { color: PAL.sage2 }) * LINE + 3;
   const rowH = 38, off = scroll(c, 'more', r.x, y0, r.w, r.y + r.h - y0, list.length * rowH);
   list.forEach((g, i) => {
     const yy = y0 + i * rowH - off;
     if (yy < y0 - rowH || yy > r.y + r.h) return;
     panel(c, r.x, yy, r.w - 4, rowH - 3, 'paper');
-    const im = moreIcon(g.id);
+    const im = moreIcon(g);
     rect(c, r.x + 3, yy + 2, 30, 30, PAL.ink);
     if (im) { c.save(); c.imageSmoothingEnabled = true; c.drawImage(im, r.x + 4, yy + 3, 28, 28); c.restore(); }
-    para(c, g[LANG] || g.en || g.sv, r.x + 38, yy + 6, r.w - 64, { color: PAL.ink });
+    para(c, g.namn, r.x + 38, yy + 6, r.w - 64, { color: PAL.ink });
     icon(c, 'play', r.x + r.w - 24, yy + 9, PAL.ink, PAL.brass);
-    hit(r.x, yy, r.w - 4, rowH - 3, () => { G.st8('fler_spel_tryck'); openUrl(`https://apps.apple.com/app/id${g.id}?pt=129555837&ct=hollowmere-flerspel&mt=8`); });
+    hit(r.x, yy, r.w - 4, rowH - 3, () => { G.st8('fler_spel_tryck'); openUrl(g.url || `https://apps.apple.com/app/id${g.id}`); });
   });
   endScroll(c);
 };

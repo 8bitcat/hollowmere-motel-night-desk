@@ -47,8 +47,9 @@ export async function shareDaily(d) {
     return true;
   } catch { return false; }
 }
-export async function shareInvite(link, code) {
+// «Bjud in en vän»: koden står i texten och länken är appens riktiga App Store-sida (flerspel8.dela), aldrig vår server
+// eller en webbsida. Kompisen skriver in koden under Kompisar.
+export async function shareInvite(code) {
   const msg = L(['Take the night shift with me at Hollowmere Motel! My porter code: {0}', 'Ta nattskiftet med mig på Hollowmere Motel! Min portierkod: {0}'], code);
-  const P = window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins : null;
-  try { if (P?.Share) await P.Share.share({ text: msg, url: link }); else if (navigator.share) await navigator.share({ text: msg, url: link }); else await navigator.clipboard?.writeText(msg + ' ' + link); return true; } catch { return false; }
+  try { return (await window.flerspel8.dela({ id: APP_STORE_ID, text: msg, titel: 'Hollowmere Motel: Night Desk' })) !== 'avbruten'; } catch { return false; }
 }

@@ -25,7 +25,7 @@ const visaInfo = () => appinfo().then((i) => { G.appinfo = [i.app && `app ${i.ap
 visaInfo(); vidAppinfo(visaInfo);
 
 G.share = (d) => shareDaily(d);
-G.invite = () => { const k = vanner.kod(); if (!k) { say1(L(['No connection to the server right now.', 'Ingen kontakt med servern just nu.']), 'bad'); return; } shareInvite(vanner.delaLank(), k); G.st8('bjud_in'); };
+G.invite = () => { const k = vanner.kod(); if (!k) { say1(L(['No connection to the server right now.', 'Ingen kontakt med servern just nu.']), 'bad'); return; } shareInvite(k); G.st8('bjud_in'); };
 
 // gryningen: spara, lön, berättelse, erbjudanden och betygsfrågan i ett glatt ögonblick
 G.onDawn = (n) => {
