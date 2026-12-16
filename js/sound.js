@@ -29,7 +29,9 @@ async function loadBuf(path) {
     const r = await fetch(path);
     // iPhone: Capacitors filserver svarar ljudfiler med status 0 (ok = false) fast filen kom (APPLE-FEL.md, Beacon Beat 5c97e93).
     if ((!r.ok && r.status !== 0)) throw 0;
-    const b = await ac.decodeAudioData(await r.arrayBuffer());
+    const ab = await r.arrayBuffer();
+    if (!ab || !ab.byteLength) throw 0; // status 0 utan fil (finns inte i appen) → syntljudet
+    const b = await ac.decodeAudioData(ab);
     bufs.set(path, b);
     return b;
   } catch { missing.add(path); return null; }
