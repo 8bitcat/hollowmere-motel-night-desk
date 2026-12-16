@@ -11,3 +11,8 @@ bygg-*.log
 assets/_preview/
 app/node_modules/
 app/ios/App/App/public/
+
+# Slingor med Sonniss-licens: får inte ligga som lösa filer i det publika repot eller på GitHub Pages / i
+# självuppdateringens paket. De finns bara lokalt och följer med App Store-bygget (app/paket.mjs utesluter dem).
+audio/miljo/hotell_lobby.m4a
+audio/miljo/sjo_kvall.m4a

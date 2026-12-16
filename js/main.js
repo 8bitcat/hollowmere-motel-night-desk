@@ -9,7 +9,7 @@ import { LAST_NIGHT, SECRET_NIGHT, FREE_NIGHTS, LAKE_FIRST, LAKE_LAST, LAKE_FREE
 import { gcStart, gcCheck } from './gamecenter.js';
 import { drawHome, drawBook, drawModal, playNight, goHome } from './screens.js';
 import { N, update, drawNight, startNight, nightClock, lay, _prov, mission } from './night.js';
-import { unlock, music, ambience, play } from './sound.js';
+import { unlock, ambience, play, miljo } from './sound.js';
 import { startShop } from './shop.js';
 import { startNotify, canAsk } from './notify.js';
 import { happyMoment } from './rate.js';
@@ -69,13 +69,14 @@ G.onDaily = (g, give, ok) => {
   if (st.milestone) { play('streak'); G.show('reward', { icon: 'flame', title: L(['{0} days in a row!', '{0} dagar i rad!'], st.milestone), body: L(['The bell rings for you every night now. Keep coming back.', 'Klockan ringer för dig varje natt nu. Fortsätt komma tillbaka.']) }); if (ok) happyMoment('svit', S.days.length); }
 };
 G.onEnding = (d) => { if (d.first) happyMoment('slut', S.days.length); };
-G.onScreen = (s) => { if (s === 'home') { music('meny'); ambience('amb_natt'); } };
+// hemskärmen och menyerna: miljöljudet (lobbyn, sjön, neonen) i stället för menymusiken; natten har sitt eget ljud
+G.onScreen = (s) => { if (s === 'night') miljo(null); else { miljo('home'); if (s === 'home') ambience('amb_natt'); } };
 
 // ---------- start ----------
 let ready = false;
 resize(); initInput(cv);
 window.addEventListener('resize', resize); window.addEventListener('orientationchange', () => setTimeout(resize, 200));
-const firstTouch = () => { unlock(); if (G.screen !== 'night') music('meny'); else if (N) ambience('amb_natt'); window.removeEventListener('pointerdown', firstTouch); };
+const firstTouch = () => { unlock(); if (G.screen !== 'night') miljo('home'); else if (N) ambience('amb_natt'); window.removeEventListener('pointerdown', firstTouch); };
 window.addEventListener('pointerdown', firstTouch);
 
 function boot() {

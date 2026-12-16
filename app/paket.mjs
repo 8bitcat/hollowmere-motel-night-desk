@@ -49,7 +49,12 @@ const WWW = path.join(APP, 'www');
 const alla = [];
 (function ga(dir) { for (const e of fs.readdirSync(dir, { withFileTypes: true })) { const p = path.join(dir, e.name); if (e.isDirectory()) ga(p); else alla.push(p); } })(WWW);
 alla.sort();
-const files = alla.map((p) => ({ name: path.relative(WWW, p).split(path.sep).join('/'), data: fs.readFileSync(p) }));
+// Slingorna med Sonniss-licens får inte spridas som lösa filer (paketet ligger publikt på GitHub Pages). De finns bara i
+// App Store-bygget; js/sound.js klarar sig utan dem (lobbyn tar den egna inspelningen, sjön hoppas över).
+const SONNISS = ['audio/miljo/hotell_lobby.m4a', 'audio/miljo/sjo_kvall.m4a'];
+const files = alla.map((p) => ({ name: path.relative(WWW, p).split(path.sep).join('/'), data: fs.readFileSync(p) }))
+  .filter((f) => !SONNISS.includes(f.name));
+if (files.some((f) => /sonniss/i.test(f.name))) throw new Error('en Sonniss-fil hamnade i paketet');
 if (!files.some((f) => f.name === 'index.html')) throw new Error('index.html saknas i app/www');
 const vfil = files.find((f) => f.name === 'js/config.js')?.data.toString() || '';
 if (!vfil.includes(`VERSION = '${V}'`)) throw new Error(`js/config.js i paketet är inte ${V}`);

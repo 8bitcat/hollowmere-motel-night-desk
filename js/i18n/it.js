@@ -436,6 +436,7 @@ export default {
   "Language": "Lingua",
   "Music": "Musica",
   "Sound": "Suoni",
+  "Ambience": "Suoni ambientali",
   "Reminders": "Promemoria",
   "Show the guide": "Mostra la guida",
   "Sign in to Game Center in the iPhone Settings.": "Accedi a Game Center nelle Impostazioni dell'iPhone.",

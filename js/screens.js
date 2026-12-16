@@ -5,7 +5,7 @@ import { text, para, textW, LINE, wrap } from './font.js';
 import { hit, button, iconButton, modal, scroll, endScroll, dot, scrollTo } from './ui.js';
 import { G, say1 } from './app.js';
 import { L, LANG, LANGS, setLang, langName } from './i18n.js';
-import { play, music, ambience, setMusic, setSfx, musicOn, soundOn, radio } from './sound.js';
+import { play, music, ambience, setMusic, setSfx, setEnv, musicOn, soundOn, envOn, radio } from './sound.js';
 import { RULES, STORY, ENDINGS, ENDING_ORDER, GEAR, GEAR_ORDER, MORE, FREE_NIGHTS, LAST_NIGHT, SECRET_NIGHT, RULE_NIGHT, newRules, LAKE_FIRST, LAKE_LAST, LAKE_FREE, isLake, lakeNo, REGISTER, REGISTER_ORDER, LOST, LOST_ORDER, LOST_REWARD, DECOR, DECOR_ORDER, MISSIONS, MISSION_PAY, MISSION_BONUS, EVENT, WHATS_NEW } from './data.js';
 import { S, persist, canPlay, lockedByPay, owns, ORDER, PRODUCTS, hasGear, buyGear, giftReady, takeGift, GIFTS, streakNow, dailyDone, nick, rollNick, perfectNights, lakeOpen, lakeNight, regCount, lostCount, hasDecor, buyDecor, useDecor, missions, claimMission, missionsReady, eventOn, eventGiftReady, takeEventGift } from './state.js';
 import { buy, restore, priceText, canBuy } from './shop.js';
@@ -325,7 +325,7 @@ M.dawn = (c, d) => {
     button(c, r.x + Math.floor(r.w / 2) + 2, by, Math.ceil(r.w / 2) - 2, 24, isLake(d.n) ? L(['Ice {0}', 'Is {0}'], lakeNo(d.n + 1)) : L(['Night {0}', 'Natt {0}'], d.n + 1), () => { G.close(); playNight(d.n + 1); }, { kind: 'brass', icon: lockedByPay(d.n + 1) ? 'lock' : 'moon' });
   } else button(c, r.x, by, r.w, 24, L(['Lobby', 'Lobbyn']), () => { G.close(); goHome(); }, { kind: 'brass' });
 };
-export function goHome() { quitNight(); G.go('home'); music('meny'); ambience('amb_natt'); }
+export function goHome() { quitNight(); G.go('home'); }   // G.onScreen sätter miljöljudet och amb_natt
 
 M.dark = (c, d) => {
   const r = modal(c, 214, 170, L(['Darkness', 'Mörker']), null, 'metal');
@@ -543,10 +543,11 @@ M.lang = (c) => {
   });
 };
 M.settings = (c) => {
-  const r = modal(c, 232, gcAvailable() ? 385 : 360, L(['Settings', 'Inställningar']), G.close, 'metal');
+  const r = modal(c, 232, gcAvailable() ? 408 : 383, L(['Settings', 'Inställningar']), G.close, 'metal');
   let y = r.y;
   toggle(c, r.x, y, r.w, L(['Music', 'Musik']), musicOn(), () => setMusic(!musicOn()), 'music'); y += 23;
   toggle(c, r.x, y, r.w, L(['Sound', 'Ljud']), soundOn(), () => setSfx(!soundOn()), 'sound'); y += 23;
+  toggle(c, r.x, y, r.w, L(['Ambience', 'Miljöljud']), envOn(), () => setEnv(!envOn()), 'waves'); y += 23;
   toggle(c, r.x, y, r.w, L(['Reminders', 'Påminnelser']), notisOn(), () => setNotis(!notisOn()), 'bell'); y += 23;
   button(c, r.x, y, r.w, 22, `${L(['Language', 'Språk'])}: ${langName()}`, () => { G.modal = 'lang'; }, { kind: 'dark', icon: 'info' }); y += 27;
   const b = (label, ic, fn, kind = 'dark') => { button(c, r.x, y, r.w, 22, label, fn, { kind, icon: ic }); y += 25; };

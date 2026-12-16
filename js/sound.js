@@ -1,11 +1,13 @@
 // Ljudet. Filerna i audio/sfx och audio/music görs av vår lokala AI (ACE-Step + Stable Audio, ai-ljud/hm_kedja.sh).
-// Saknas en fil spelas en enkel syntton i stället, så att varje tryck alltid hörs. Musik och ljud slås av var för sig.
+// Saknas en fil spelas en enkel syntton i stället, så att varje tryck alltid hörs. Musik, ljud och miljöljud slås av var för sig.
 const KEY = 'hollowmere.ljud';
-const S = (() => { try { return { music: true, sfx: true, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { music: true, sfx: true }; } })();
+const S = (() => { try { return { music: true, sfx: true, env: true, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { music: true, sfx: true, env: true }; } })();
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* ok */ } };
-export const soundOn = () => S.sfx, musicOn = () => S.music;
+export const soundOn = () => S.sfx, musicOn = () => S.music, envOn = () => S.env;
+// miljöljudet hörs bara när både «Miljöljud» och «Ljud» är på (Ljud av = tyst spel, som förut med amb_natt)
+const envHors = () => S.env && S.sfx;
 
-let ac = null, master = null, musicGain = null, ambGain = null;
+let ac = null, master = null, musicGain = null, ambGain = null, envGain = null;
 const bufs = new Map(), missing = new Set();
 const SFX = ['klick', 'oppna', 'stang', 'sida', 'fel', 'klocka', 'nyckel', 'fullt', 'lampa', 'dropp', 'telefon', 'lur', 'kamera', 'knack', 'knack_snabb', 'flimmer', 'morker', 'avslojad', 'viskning', 'steg', 'dorr', 'las', 'lugn', 'gryning', 'mynt', 'kop', 'gava', 'streak', 'rost_lag', 'rost_mellan', 'rost_fel', 'amb_natt', 'amb_korridor', 'amb_gryning', 'is_knak', 'hittat', 'uppdrag'];
 const MUSIC = ['radio', 'meny', 'gryning'];
@@ -17,6 +19,7 @@ function ctxOk() {
       master = ac.createGain(); master.gain.value = 0.9; master.connect(ac.destination);
       musicGain = ac.createGain(); musicGain.gain.value = 0; musicGain.connect(ac.destination);
       ambGain = ac.createGain(); ambGain.gain.value = 0; ambGain.connect(ac.destination);
+      envGain = ac.createGain(); envGain.gain.value = envHors() ? 1 : 0; envGain.connect(ac.destination);
     } catch { return false; }
   }
   if (ac.state === 'suspended') ac.resume().catch(() => {});
@@ -116,8 +119,69 @@ export function radio(on) {
 }
 export const ambience = (name) => setLoop('amb', name, `audio/sfx/${name}.m4a`);
 export function setMusic(on) { S.music = !!on; persist(); if (ac) musicGain.gain.setTargetAtTime(on && loops.music.src ? loops.music.vol : 0, ac.currentTime, 0.2); }
-export function setSfx(on) { S.sfx = !!on; persist(); if (ac) ambGain.gain.setTargetAtTime(on && loops.amb.src ? loops.amb.vol : 0, ac.currentTime, 0.2); }
+export function setSfx(on) { S.sfx = !!on; persist(); if (ac) ambGain.gain.setTargetAtTime(on && loops.amb.src ? loops.amb.vol : 0, ac.currentTime, 0.2); envChanged(); }
+export function setEnv(on) { S.env = !!on; persist(); envChanged(); }
+
+// ---------- miljöljud: slingor under allt annat, på en egen kanal (Carls val 16 dec: sorl från en hotellobby i stället
+// för menymusiken på hemskärmen, med neonskylten och sjön ovanpå). Varje lagers gain räknas från filens ljudstyrka
+// (LUFS), så att lagret hamnar på sin nivå under effekterna: lobbyn −12 dB, sjön −16 dB och neonen −18 dB (ENV_V mätt med
+// tools/prov-mix.mjs, BESLUT.md 17 dec). Filer med sonniss: true får inte spridas som lösa filer och finns bara i
+// App Store-bygget (.gitignore, app/paket.mjs). Saknas en fil tar lagret nästa kandidat eller hoppas över.
+export const ENV_V = 0.3;   // gain för ett lager på 0 dB med en fil på −23,1 LUFS
+const ENV = {
+  home: [
+    // lobbyn: den egna inspelningen (CC0) eller Sonniss-lobbyn vid hissen, slumpas varje gång man kommer till hemskärmen
+    { id: 'lobby', db: 0, in: 2, slump: true, val: [{ f: 'hotell-lobby-1', lufs: -23.1 }, { f: 'hotell_lobby', lufs: -18.0, sonniss: true }] },
+    { id: 'sjo', db: -4, in: 2, val: [{ f: 'sjo_kvall', lufs: -18.1, sonniss: true }] },
+    { id: 'neon', db: -6, in: 2, val: [{ f: 'motell_neon', lufs: -18.0 }] },
+  ],
+};
+const envPath = (f) => `audio/miljo/${f}.m4a`;
+const envLayers = new Map();   // id → { src, g, f, v }
+let envName = null, envGen = 0;
+export async function miljo(name) {
+  if (envName === name) return;
+  envName = name;
+  const gen = ++envGen;
+  if (!ctxOk()) return;
+  // tona ut det som spelar (1,5 s) och släpp bufferten (lobbyn är 77 MB avkodad), om nästa läge inte har samma fil
+  const nya = new Set((ENV[name] || []).flatMap((l) => l.val.map((v) => v.f)));
+  for (const [id, L] of envLayers) {
+    const t = ac.currentTime;
+    L.g.gain.cancelScheduledValues(t); L.g.gain.setValueAtTime(L.g.gain.value, t); L.g.gain.linearRampToValueAtTime(0, t + 1.5);
+    setTimeout(() => { try { L.src.stop(); } catch { /* ok */ } if (!nya.has(L.f) && ![...envLayers.values()].some((x) => x.f === L.f)) bufs.delete(envPath(L.f)); }, 1700);
+    envLayers.delete(id);
+  }
+  envChanged();
+  // lagren laddas samtidigt; varje lager startar när dess fil är avkodad
+  await Promise.all((ENV[name] || []).map(async (lager) => {
+    const kand = lager.slump && Math.random() < 0.5 ? [...lager.val].reverse() : lager.val;
+    for (const v of kand) {
+      const b = await loadBuf(envPath(v.f));
+      if (gen !== envGen) return;
+      if (!b) continue;
+      const src = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime + 0.05;
+      const vol = ENV_V * 10 ** ((lager.db - 23.1 - v.lufs) / 20);
+      src.buffer = b; src.loop = true; src.connect(g); g.connect(envGain);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + lager.in);
+      src.start(t, Math.random() * b.duration);   // slumpat ställe i slingan, så att den inte låter likadant varje gång
+      envLayers.set(lager.id, { src, g, f: v.f, v: vol });
+      return;
+    }
+  }));
+}
+// «Miljöljud» eller «Ljud» ändrat: kanalen tonas, och på hemskärmen kommer menymusiken tillbaka när miljöljudet är av
+function envChanged() {
+  if (ac) envGain.gain.setTargetAtTime(envHors() ? 1 : 0, ac.currentTime, 0.2);
+  if (envName === 'home') music(envHors() ? null : 'meny');
+}
 // iOS: ljudet får starta först efter ett tryck
 export function unlock() { if (ctxOk()) preload(); }
 document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend().catch(() => {}); else ac.resume().catch(() => {}); });
-export const _sound = { SFX, MUSIC };
+export const _sound = {
+  SFX, MUSIC, ENV,
+  nodes: () => ({ ac, master, musicGain, ambGain, envGain }),
+  env: () => ({ name: envName, on: envHors(), lager: [...envLayers].map(([id, L]) => ({ id, f: L.f, v: L.v, gain: L.g.gain.value })) }),
+  envNodes: () => Object.fromEntries([...envLayers].map(([id, L]) => [id, L.g])),
+  music: () => loops.music.name,
+};
