@@ -13,6 +13,8 @@
 
 - Lyssna på en riktig iPhone: starta appen, stäng och starta igen (paketet byts vid andra starten). Då ska musik och
   effekter höras, inte bara pip. Provet `node tools/ljud-prov.mjs` gör samma sak som iPhone i webbläsaren.
+- **Carls val på ljudsidan (16 dec, via App Store-läget):** sorl från en hotellobby i stället för musiken. Det görs av
+  en egen session när Carl skickar spelet till fixning. Den här sessionen har inte gjort något med det.
 - Vill vi ha egna filer för is_knak, hittat och uppdrag: kör om ai-ljud för de tre och släpp 1.2.3.
 
 ## Klart (bevis)
