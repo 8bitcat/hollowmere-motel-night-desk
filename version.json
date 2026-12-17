@@ -1,6 +1,6 @@
 {
-  "version": "1.2.2",
-  "title": "Ljudet spelas nu på iPhone",
-  "zip": "app-paket/hollowmere-1.2.2.zip",
-  "sha256": "f94165f492945e8870f4870561c436955ec0d0957daf68c063fd75f61baa60a7"
+  "version": "1.2.3",
+  "title": "Miljöljud",
+  "zip": "app-paket/hollowmere-1.2.3.zip",
+  "sha256": "498d91150d25cf3cd5fd0ffc10c72662d01d18a5e2eaf85cc4b2c58030904ef8"
 }
