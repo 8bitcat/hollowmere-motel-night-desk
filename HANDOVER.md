@@ -25,6 +25,28 @@
   (BESLUT.md 17 dec).
 - Vill vi ha egna filer för is_knak, hittat och uppdrag: kör om ai-ljud för de tre och släpp 1.2.3.
 
+## Inför nästa bygge
+
+**Sonniss-slingorna läses från appens egna filer (beslut från App Store-läget 17 dec, gäller tills Carl säger annat).**
+hotell_lobby och sjo_kvall läggs i app-skalet, utanför capgo-paketet, så att de finns kvar efter varje självuppdatering.
+Spelet laddar dem därifrån och har CC0 som reserv: den egna lobbyn, och utan sjö. Bygg inget nytt bara för det här, utan
+gör det i nästa bygge som ändå görs.
+
+1. **Filerna i skalet:** kopiera `audio/miljo/hotell_lobby.m4a` och `sjo_kvall.m4a` (lokalt, i .gitignore) till
+   `res/miljo/` i `ios-linux/forbered.sh` och lägg `res/miljo` under `resources:` i `ios-linux/mall/xtool.yml`. Se till att
+   de inte ligger i `public/`: build.mjs kopierar i dag hela audio/ till app/www, så filtrera bort dem där (samma lista som
+   SONNISS i app/paket.mjs). Annars ligger de dubbelt.
+2. **Ett litet eget tillägg** (som `ios-linux/mall/GameCenterPlugin.swift`), t.ex. `MiljoPlugin` med jsName `Miljo` och
+   metoden `sokvag()`. Den svarar med `Bundle.main.resourceURL` + `miljo/` (eller per fil `Bundle.main.url(forResource:withExtension:)`).
+   Lägg till det i `XtoolPluginer.swift` och i packageClassList (forbered.sh, som för GameCenterPlugin).
+3. **js/sound.js:** i `miljo()`, för val med `sonniss: true`: finns `Capacitor.Plugins.Miljo`, hämta sökvägen och ladda
+   `Capacitor.convertFileSrc('file://' + sokvag + f + '.m4a')` i stället för `audio/miljo/…`. Saknas tillägget (webben,
+   äldre byggen) eller filen, faller valet igenom till nästa kandidat som i dag, alltså CC0-lobbyn och ingen sjö.
+   loadBuf godtar redan status 0.
+4. **Prov:** lägg ett läge i `tools/miljo-prov.mjs` med ett låtsat `Capacitor.Plugins.Miljo` och kolla att Sonniss-filerna
+   hämtas via den sökvägen och aldrig via `audio/miljo/`. Kolla att paketet fortfarande saknar dem (`unzip -l`), och på
+   TestFlight att lobbyn vid hissen och sjön hörs även efter en självuppdatering (starta två gånger).
+
 ## Klart (bevis)
 
 - 1.2.1: `version.json` på https://8bitcat.github.io/hollowmere-motel-night-desk/ säger 1.2.1, och paketets sha256 stämmer.
