@@ -70,7 +70,7 @@ G.onDaily = (g, give, ok) => {
 };
 G.onEnding = (d) => { if (d.first) happyMoment('slut', S.days.length); };
 // hemskärmen och menyerna: miljöljudet (lobbyn, sjön, neonen) i stället för menymusiken; natten har sitt eget ljud
-G.onScreen = (s) => { if (s === 'night') miljo(null); else { miljo('home'); if (s === 'home') ambience('amb_natt'); } };
+G.onScreen = (s) => miljo(s === 'night' ? null : 'home');
 
 // ---------- start ----------
 let ready = false;

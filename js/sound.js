@@ -127,11 +127,14 @@ export function setEnv(on) { S.env = !!on; persist(); envChanged(); }
 // (LUFS), så att lagret hamnar på sin nivå under effekterna: lobbyn −12 dB, sjön −16 dB och neonen −18 dB (ENV_V mätt med
 // tools/prov-mix.mjs, BESLUT.md 17 dec). Filer med sonniss: true får inte spridas som lösa filer och finns bara i
 // App Store-bygget (.gitignore, app/paket.mjs). Saknas en fil tar lagret nästa kandidat eller hoppas över.
-export const ENV_V = 0.3;   // gain för ett lager på 0 dB med en fil på −23,1 LUFS
+// Gain för ett lager på 0 dB med en fil på −23,1 LUFS. Startvärdet 0,3 gav lobbyn 23 dB under effekterna (spelets
+// effekter är starka, medianen −13 dB i provet), så den höjdes till 1,1 (+11,3 dB) för att nå målet 12 dB.
+export const ENV_V = 1.1;
 const ENV = {
   home: [
-    // lobbyn: den egna inspelningen (CC0) eller Sonniss-lobbyn vid hissen, slumpas varje gång man kommer till hemskärmen
-    { id: 'lobby', db: 0, in: 2, slump: true, val: [{ f: 'hotell-lobby-1', lufs: -23.1 }, { f: 'hotell_lobby', lufs: -18.0, sonniss: true }] },
+    // lobbyn: den egna inspelningen (CC0) eller Sonniss-lobbyn vid hissen, slumpas varje gång man kommer till hemskärmen.
+    // hotell_lobby mäter −18,0 LUFS men lät 1,5 dB starkare i spelet (tätt sorl utan pauser), så den räknas som −16,5.
+    { id: 'lobby', db: 0, in: 2, slump: true, val: [{ f: 'hotell-lobby-1', lufs: -23.1 }, { f: 'hotell_lobby', lufs: -16.5, sonniss: true }] },
     { id: 'sjo', db: -4, in: 2, val: [{ f: 'sjo_kvall', lufs: -18.1, sonniss: true }] },
     { id: 'neon', db: -6, in: 2, val: [{ f: 'motell_neon', lufs: -18.0 }] },
   ],
@@ -170,10 +173,11 @@ export async function miljo(name) {
     }
   }));
 }
-// «Miljöljud» eller «Ljud» ändrat: kanalen tonas, och på hemskärmen kommer menymusiken tillbaka när miljöljudet är av
+// «Miljöljud» eller «Ljud» ändrat: kanalen tonas. På hemskärmen ersätter miljöljudet både menymusiken och natten
+// utanför (amb_natt, som sjön och neonen nu står för); är miljöljudet av kommer båda tillbaka som förut.
 function envChanged() {
   if (ac) envGain.gain.setTargetAtTime(envHors() ? 1 : 0, ac.currentTime, 0.2);
-  if (envName === 'home') music(envHors() ? null : 'meny');
+  if (envName === 'home') { music(envHors() ? null : 'meny'); ambience(envHors() ? null : 'amb_natt'); }
 }
 // iOS: ljudet får starta först efter ett tryck
 export function unlock() { if (ctxOk()) preload(); }
@@ -184,4 +188,5 @@ export const _sound = {
   env: () => ({ name: envName, on: envHors(), lager: [...envLayers].map(([id, L]) => ({ id, f: L.f, v: L.v, gain: L.g.gain.value })) }),
   envNodes: () => Object.fromEntries([...envLayers].map(([id, L]) => [id, L.g])),
   music: () => loops.music.name,
+  amb: () => loops.amb.name,
 };

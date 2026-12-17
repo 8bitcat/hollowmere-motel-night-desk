@@ -44,25 +44,26 @@ async function lage(namn, utanSonniss) {
   const ids = e.lager.map((l) => l.id).sort().join(',');
   koll(ids === (utanSonniss ? 'lobby,neon' : 'lobby,neon,sjo'), `lagren: ${e.lager.map((l) => `${l.id}=${l.f} (gain ${l.v.toFixed(3)})`).join(', ')}`);
   koll(e.lager.every((l) => l.gain > l.v * 0.9), `alla lager har tonat in till sin nivå (${e.lager.map((l) => `${l.id} ${l.gain.toFixed(3)}/${l.v.toFixed(3)}`).join(', ')})`);
-  koll((await mus()) === null, 'ingen menymusik under lobbyn');
+  const amb = () => pg.evaluate(() => window.__snd._sound.amb());
+  koll((await mus()) === null && (await amb()) === null, 'ingen menymusik och ingen amb_natt under lobbyn');
   // lobbyn slumpas: tio varv natt → hem
   const lobby = new Set([e.lager.find((l) => l.id === 'lobby')?.f]);
   let tyst = true;
   for (let i = 0; i < 10; i++) {
     await pg.evaluate(() => window.__hm.startNight(3)); await vanta(pg, 250);
-    const n = await env(); if (n.name !== null || n.lager.length) tyst = false;
+    const n = await env(); if (n.name !== null || n.lager.length || (await amb()) !== 'amb_natt') tyst = false;
     await pg.evaluate(() => { window.__hm.G.modal = null; window.__hm.goHome(); }); await klara(1);
     lobby.add((await env()).lager.find((l) => l.id === 'lobby')?.f);
   }
-  koll(tyst, 'natten stänger av miljöljudet');
+  koll(tyst, 'natten stänger av miljöljudet och har amb_natt som förut');
   koll(utanSonniss ? lobby.size === 1 && lobby.has('hotell-lobby-1') : lobby.size === 2, `lobbyn slumpas: ${[...lobby].join(', ')}`);
   // reglagen
   await pg.evaluate(async () => (await import('/js/sound.js')).setEnv(false)); await vanta(pg, 600);
   e = await env(); let n = await pg.evaluate(async () => (await import('/js/sound.js'))._sound.nodes().envGain.gain.value);
-  koll(!e.on && n < 0.1 && (await mus()) === 'meny', `Miljöljud av: kanalen tyst (${n.toFixed(3)}) och menymusiken tillbaka`);
+  koll(!e.on && n < 0.1 && (await mus()) === 'meny' && (await amb()) === 'amb_natt', `Miljöljud av: kanalen tyst (${n.toFixed(3)}), menymusiken och amb_natt tillbaka`);
   await pg.evaluate(async () => (await import('/js/sound.js')).setEnv(true)); await vanta(pg, 600);
   n = await pg.evaluate(async () => (await import('/js/sound.js'))._sound.nodes().envGain.gain.value);
-  koll(n > 0.9 && (await mus()) === null, 'Miljöljud på: kanalen hörs och menymusiken tystnar');
+  koll(n > 0.9 && (await mus()) === null && (await amb()) === null, 'Miljöljud på: kanalen hörs, menymusiken och amb_natt tystnar');
   await pg.evaluate(async () => (await import('/js/sound.js')).setSfx(false)); await vanta(pg, 600);
   e = await env();
   koll(!e.on && (await mus()) === 'meny', 'Ljud av tystar miljöljudet också');
