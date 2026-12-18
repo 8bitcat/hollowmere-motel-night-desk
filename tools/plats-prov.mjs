@@ -1,0 +1,26 @@
+// Kollar att korta texter får plats på alla 15 språk: verktygsetiketter, lobbyns mål-panel, telefonlappen och knackrubriken.
+// node tools/plats-prov.mjs
+import path from 'path'; import { fileURLToPath } from 'url'; import { createRequire } from 'module';
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const { chromium } = createRequire(ROOT + '/')('playwright');
+const { startServer } = await import('file:///' + ROOT.replace(/\\/g, '/') + '/tools/serve.mjs');
+const PORT = 9950 + Math.floor(Math.random() * 40); const srv = await startServer(PORT);
+const br = await chromium.launch(); const pg = await br.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 });
+await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
+await pg.goto(`http://127.0.0.1:${PORT}/?lang=en&notch=1`); await pg.waitForFunction(() => window.__hm?.ready, null, { timeout: 30000 });
+const res = await pg.evaluate(async () => {
+  const i = await import('/js/i18n.js'), f = await import('/js/font.js'), V = window.__hm.V, ut = [];
+  const P = window.__hm.lay(); const cw = V.cw;
+  for (const [id] of i.LANGS) {
+    await i.setLang(id, false);
+    const lab = [['TRY', 'PROVA'], ['LAMP', 'LAMPA'], ['WAIT', 'VÄNTA']].map((p) => i.L(p));
+    for (const l of lab) if (f.textW(l) > 38) ut.push(`${id} verktyg «${l}» ${f.textW(l)}px > 38`);
+    const goal = [i.L(['{0} free nights left · nights 8–20 are in the Full Guestbook', '{0} gratis nätter kvar · natt 8–20 finns i Hela gästboken'], 3), i.L(['Last free night · nights 8–20 are in the Full Guestbook', 'Sista gratis natten · natt 8–20 finns i Hela gästboken'])];
+    for (const g of goal) { const n = f.wrap(g, cw - 28).length; if (n > 2) ut.push(`${id} mål ${n} rader: «${g}»`); }
+    for (const t of [['Room 6 is calling!', 'Rum 6 ringer!'], ['Tap the phone', 'Tryck på telefonen']]) { const s = i.L(t); if (f.textW(s) > 150) ut.push(`${id} telefonlapp «${s}» ${f.textW(s)}px`); }
+    for (const t of [['Listen! Someone is knocking …', 'Lyssna! Det knackar …'], ['ONCE MORE – WATCH THE DOORS', 'EN GÅNG TILL – TITTA PÅ DÖRRARNA']]) { const s = i.L(t); if (f.textW(s) > cw - 16) ut.push(`${id} knackrubrik «${s}» ${f.textW(s)}px > ${cw - 16}`); }
+  }
+  return ut;
+});
+console.log(res.length ? res.join('\n') : 'allt får plats');
+await br.close(); srv.close?.(); process.exit(res.length ? 1 : 0);
