@@ -87,7 +87,7 @@ function decide(give) {
       mission('refuse');
       if (register(g.rule)) { N.newReg.push(g.rule); setTimeout(() => say1(L(['New in the Lake Register: {0}', 'Nytt i Sjöregistret: {0}'], L(REGISTER[g.rule])), 'good'), 700); }
     }
-    else { N.mistakes++; N.pay -= 5; speak(g, ['But I booked … I have nowhere to go.', 'Men jag har ju bokat … Jag har ingenstans att ta vägen.'], 2.2); note('bad', L(['A real guest', 'En riktig gäst']), L(['{0} broke no rule. A complaint will be filed.', '{0} bröt inte mot någon regel. Det blir ett klagomål.'], g.name), L(['−5 wages', '−5 i lön'])); N.leave = { give: false, t: G.t + 1.4 }; setPhase('leave'); }
+    else { N.mistakes++; N.pay -= 5; speak(g, ['But I booked … I have nowhere to go.', 'Men jag har ju bokat … Jag har ingenstans att ta vägen.'], 2.2); note('bad', L(['A real guest', 'En riktig gäst']), L(['{0} broke no rule. A complaint will be filed.', '{0} bröt inte mot någon regel. Det blir ett klagomål.'], g.name), L(['-5 wages', '-5 i lön'])); N.leave = { give: false, t: G.t + 1.4 }; setPhase('leave'); }
   }
 }
 // lappen efter beslutet (2,5 s): vad som var rätt eller fel och vilken regel det gällde

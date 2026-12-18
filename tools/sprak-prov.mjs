@@ -59,7 +59,11 @@ for (const lang of SPRAK) {
   await pg.waitForFunction(() => window.__hm.N?.phase === 'desk', null, { timeout: 20000 }).catch(() => errs.push('natten kom aldrig till disken'));
   await ev(() => { const N = window.__hm.N; N.tubeNext = 1e9; N.darkUntil = 0; });
   for (const doc of ['id', 'book', 'rules']) { await ev((d) => { window.__hm.N.doc = d; }, doc); await frame(); if (doc === 'id') await shot('natten'); }
+  // guidens fem steg (1.2.4: spelaren trycker på det utpekade)
+  for (let g = 0; g < 5; g++) { await ev((x) => { window.__hm.N.guide = x; }, g); await frame(); }
+  await ev(() => { window.__hm.N.guide = null; });
   await ev(() => window.__hm.prov.decide(false)); await pg.waitForTimeout(1200);
+  await ev(() => window.__hm.prov.force(null)); await ev(() => window.__hm.prov.phase('desk')); await ev(() => window.__hm.prov.decide(false)); await pg.waitForTimeout(600);
   const ovf = await ev(() => [...globalThis.__ovf]);
   rapport[lang] = { ovf, errs };
   console.log(`${lang}: ${ovf.length} utanför, ${errs.length} fel`);
