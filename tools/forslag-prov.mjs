@@ -328,6 +328,35 @@ if (med('anim')) {
   await p2.context().close();
 }
 
+// ---------- s1: oändligt nattskift ----------
+if (med('oandlig')) {
+  const pg = await sida(LANG_SAVE, '&dag=2026-12-18', { own: { guestbook: 1 } });
+  await stang(pg); await vent(pg, 300); await bild(pg, 's1-lobbyn');
+  await ev(pg, async () => (await import('/js/screens.js')).playEndless()); await vent(pg, 300); await stang(pg);
+  await pg.waitForFunction(() => window.__hm.N?.phase === 'desk', null, { timeout: 15000 });
+  const st = await ev(pg, () => ({ e: window.__hm.N.endless, rules: window.__hm.N.rules.length, n: window.__hm.N.guests.length, call: window.__hm.N.call }));
+  kolla(st.e && st.rules >= 8 && st.call === -1, `skiftet startar: ${JSON.stringify(st)}`);
+  await bild(pg, 's1-disken');
+  // en rätt gäst på sista platsen: nästa omgång gäster läggs till
+  await ev(pg, () => { const N = window.__hm.N; N.gi = N.guests.length - 1; window.__hm.prov.force(null); window.__hm.prov.decide(true); });
+  await pg.waitForFunction(() => window.__hm.N?.phase === 'desk' || window.__hm.N?.phase === 'arrive', null, { timeout: 15000 });
+  const n2 = await ev(pg, () => ({ n: window.__hm.N.guests.length, gi: window.__hm.N.gi, b: window.__hm.N.batch }));
+  kolla(n2.n > 8 && n2.b === 1, `nästa omgång gäster: ${JSON.stringify(n2)}`);
+  // tre fel: rutan visas
+  for (let k = 0; k < 3; k++) {
+    await pg.waitForFunction(() => window.__hm.N?.phase === 'desk', null, { timeout: 15000 });
+    await ev(pg, () => { window.__hm.prov.force('fingers'); window.__hm.prov.decide(true); });
+    await vent(pg, 200);
+  }
+  await pg.waitForFunction(() => window.__hm.G.modal === 'endless', null, { timeout: 20000 });
+  await vent(pg, 300); await bild(pg, 's1-slut');
+  const sp = await ev(pg, () => ({ e: window.__hm.S.endless, st: window.__st8.filter((h) => /oandlig/.test(h)) }));
+  kolla(sp.e && sp.e.best === 1 && sp.st.includes('oandlig_slut'), `rekord sparas och mäts: ${JSON.stringify(sp)}`);
+  await ev(pg, () => window.__hm.G.go('book')); await stang(pg); await ev(pg, () => window.__hm.scrollTo('book', 900)); await vent(pg, 300); await bild(pg, 's1-gastboken');
+  const o = await ovf(pg); kolla(!o.length, `ingen text utanför: ${o.join(' | ')}`);
+  await pg.context().close();
+}
+
 // ---------- m10: «1 dag i rad» ----------
 if (med('svit')) {
   const pg = await sida(LANG_SAVE, '&dag=2026-12-18');

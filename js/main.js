@@ -53,6 +53,16 @@ G.onDawn = (n) => {
   // betygsfrågan: bara efter en felfri natt eller en ny regel klarad, aldrig för en ny spelare
   if (n.stars === 3 && fr.first && n.n >= 3) happyMoment('felfri', S.days.length);
 };
+// s1: oändligt nattskift slut – rekord, lön (2 per rätt gäst) och topplistan
+G.onEndless = (n) => {
+  const score = n.results.filter((r) => r.ok).length, e = S.endless || (S.endless = { best: 0 });
+  const record = score > (e.best || 0); if (record) e.best = score;
+  if (e.day !== today()) { e.day = today(); e.tonight = 0; } e.tonight = Math.max(e.tonight || 0, score);
+  const pay = score * 2; S.pay += pay; persist();
+  G.st8('oandlig_slut'); if (record) G.st8('oandlig_rekord');
+  gcCheck();
+  G.show('endless', { score, record, pay });
+};
 G.onDark = (n) => {
   if (n.daily) { G.onDaily(n.guests[0], false, false); return; }
   const fails = failNight();

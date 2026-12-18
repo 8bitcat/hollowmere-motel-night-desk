@@ -88,6 +88,11 @@
    "Registre du Lac",
    " créatures",
    " créature"
+  ],
+  "lb.endless": [
+   "Service sans fin",
+   " clients",
+   " client"
   ]
  },
  "push": {

@@ -88,6 +88,11 @@
    "Seeregister",
    " Wesen",
    " Wesen"
+  ],
+  "lb.endless": [
+   "Endlose Schicht",
+   " Gäste",
+   " Gast"
   ]
  },
  "push": {

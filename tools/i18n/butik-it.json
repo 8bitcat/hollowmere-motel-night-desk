@@ -88,6 +88,11 @@
    "Registro del Lago",
    " creature",
    " creatura"
+  ],
+  "lb.endless": [
+   "Turno infinito",
+   " ospiti",
+   " ospite"
   ]
  },
  "push": {

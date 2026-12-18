@@ -88,6 +88,11 @@
    "Søregistret",
    " væsner",
    " væsen"
+  ],
+  "lb.endless": [
+   "Endeløst nattevagt",
+   " gæster",
+   " gæst"
   ]
  },
  "push": {

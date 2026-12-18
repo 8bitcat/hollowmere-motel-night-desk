@@ -34,6 +34,7 @@ export function gcState() {
   score[T('perfect_nights')] = perfectNights();
   score[T('lake_stars')] = lakeStars;
   score[T('register')] = regCount();
+  score[T('endless')] = S.endless?.best || 0;
   void lostCount;
   return { done, score };
 }

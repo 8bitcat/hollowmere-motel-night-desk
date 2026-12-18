@@ -88,6 +88,11 @@
    "Registro do Lago",
    " criaturas",
    " criatura"
+  ],
+  "lb.endless": [
+   "Turno sem fim",
+   " hóspedes",
+   " hóspede"
   ]
  },
  "push": {

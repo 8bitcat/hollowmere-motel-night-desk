@@ -7,7 +7,7 @@ import { G, say1 } from './app.js';
 import { L, LANG, LANGS, setLang, langName, dagar } from './i18n.js';
 import { play, music, ambience, setMusic, setSfx, setEnv, musicOn, soundOn, envOn, radio } from './sound.js';
 import { RULES, STORY, ENDINGS, ENDING_ORDER, GEAR, GEAR_ORDER, MORE, FREE_NIGHTS, LAST_NIGHT, SECRET_NIGHT, RULE_NIGHT, newRules, LAKE_FIRST, LAKE_LAST, LAKE_FREE, isLake, lakeNo, REGISTER, REGISTER_ORDER, LOST, LOST_ORDER, LOST_REWARD, DECOR, DECOR_ORDER, MISSIONS, MISSION_PAY, MISSION_BONUS, EVENT, WHATS_NEW } from './data.js';
-import { S, persist, canPlay, lockedByPay, owns, ORDER, PRODUCTS, hasGear, buyGear, giftReady, takeGift, GIFTS, streakNow, dailyDone, nick, rollNick, perfectNights, lakeOpen, lakeNight, regCount, lostCount, hasDecor, buyDecor, useDecor, missions, claimMission, missionsReady, eventOn, eventGiftReady, takeEventGift } from './state.js';
+import { S, persist, canPlay, lockedByPay, owns, ORDER, PRODUCTS, hasGear, buyGear, giftReady, takeGift, GIFTS, streakNow, dailyDone, nick, rollNick, perfectNights, lakeOpen, lakeNight, regCount, lostCount, hasDecor, buyDecor, useDecor, missions, claimMission, missionsReady, eventOn, eventGiftReady, takeEventGift, today } from './state.js';
 import { buy, restore, priceText, canBuy } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { vanner } from './vanner.js';
@@ -36,6 +36,12 @@ export function playNight(n) {
 }
 export function playCurrent() { playNight(Math.min(S.night, LAST_NIGHT)); }
 export function playLake() { if (!S.seen.lakeVisit) { S.seen.lakeVisit = 1; persist(); } if (!lakeOpen()) { G.show('lakeopen', { locked: true }); return; } playNight(lakeNight()); }
+// s1: oändligt nattskift – öppnar när natt 7 är klar, reglerna från den längsta natten man nått
+export const endlessOpen = () => !!S.done[FREE_NIGHTS];
+export function playEndless() {
+  if (!endlessOpen()) { say1(L(['The endless shift opens after night 7.', 'Oändligt nattskift öppnar efter natt 7.'])); return; }
+  G.st8('oandlig_start'); startNight(Math.min(Math.max(...Object.keys(S.done).map(Number).filter((k) => k <= LAST_NIGHT), 7), LAST_NIGHT), { endless: true });
+}
 export function playDaily() { if (dailyDone()) { G.show('dailydone'); return; } startNight(0, { daily: true }); }
 
 // ---------- startskärmen: motellet i dimman ----------
@@ -164,6 +170,12 @@ function homeCards() {
     if (missionsReady()) dot(c, x + w - 5, y - 2);
     hit(x, y, w, 26, () => G.show('missions'));
   });
+  if (endlessOpen()) out.push((c, x, y, w) => {
+    panel(c, x, y, w, 26, 'metal'); icon(c, 'moon', x + 4, y + 5, PAL.brass0, PAL.brass3);
+    text(c, L(['Endless shift', 'Oändligt nattskift']), x + 24, y + 4, { color: PAL.brass0 });
+    text(c, fit(S.endless?.day === today() ? L(['Tonight: {0} · best {1}', 'I kväll: {0} · bäst {1}'], S.endless.tonight || 0, S.endless.best || 0) : L(['Guests until three mistakes · new order tonight', 'Gäster tills tre fel · ny ordning i kväll']), w - 30), x + 24, y + 15, { color: PAL.sage2 });
+    hit(x, y, w, 26, () => playEndless());
+  });
   if (lakeOpen() && !S.done[LAKE_FIRST]) out.push((c, x, y, w) => {
     panel(c, x, y, w, 26, 'paper');
     icon(c, 'moon', x + 4, y + 5, PAL.ink, PAL.pale2);
@@ -188,7 +200,7 @@ export function drawBook(c) {
   const y0 = V.top + 36, h = V.H - V.bot - y0 - 4;
   const cols = 4, cwid = Math.floor((cw - 16) / cols), ch = 44;
   const rowsN = Math.ceil(LAST_NIGHT / cols);
-  const extraH = 160 + 24 + 2 * ch + 24 + 5 * 50 + 24 + 2 * 40 + 70;
+  const extraH = 192 + 24 + 2 * ch + 24 + 5 * 50 + 24 + 2 * 40 + 70;
   const off = scroll(c, 'book', cx, y0, cw, h, rowsN * ch + extraH);
   for (let n = 1; n <= LAST_NIGHT; n++) {
     const i = n - 1, x = cx + 8 + (i % cols) * cwid, y = y0 + Math.floor(i / cols) * ch - off;
@@ -226,6 +238,8 @@ export function drawBook(c) {
   });
   y += 46 * erows + 2;
   button(c, cx + 8, y, cw - 16, 26, L(['The Secret Night', 'Hemliga natten']), () => playNight(SECRET_NIGHT), { kind: owns('secret') ? 'crt' : 'dark', icon: owns('secret') ? 'moon' : 'lock' });
+  y += 32;
+  button(c, cx + 8, y, cw - 16, 26, endlessOpen() ? L(['Endless shift · best {0}', 'Oändligt skift · bäst {0}'], S.endless?.best || 0) : L(['Endless shift · after night 7', 'Oändligt skift · efter natt 7']), () => playEndless(), { kind: endlessOpen() ? 'brass' : 'dark', icon: endlessOpen() ? 'moon' : 'lock' });
   y += 32;
   text(c, L(['Perfect nights: {0} · Calls answered: {1}', 'Felfria nätter: {0} · Besvarade samtal: {1}'], perfectNights(), S.calls), V.W / 2, y, { align: 'c', color: PAL.sage });
   y += 18;
@@ -391,6 +405,17 @@ M.dawn = (c, d) => {
 };
 export function goHome() { quitNight(); G.go('home'); }   // G.onScreen sätter miljöljudet och amb_natt
 
+M.endless = (c, d) => {
+  const r = modal(c, 214, 118, L(['Endless shift', 'Oändligt nattskift']), null, 'paper');
+  let y = r.y + 2;
+  text(c, String(d.score), r.x + r.w / 2, y, { align: 'c', color: PAL.ink, scale: 2 }); y += 20;
+  text(c, L(['guests right before the third mistake', 'rätt gäster före tredje felet']), r.x + r.w / 2, y, { align: 'c', color: PAL.moss }); y += 14;
+  text(c, d.record ? L(['New best!', 'Nytt rekord!']) : L(['Best: {0}', 'Bäst: {0}'], S.endless?.best || 0), r.x + r.w / 2, y, { align: 'c', color: d.record ? PAL.red : PAL.brass3 }); y += 12;
+  if (d.pay) text(c, L(['Wages: +{0}', 'Lön: +{0}'], d.pay), r.x + r.w / 2, y, { align: 'c', color: PAL.brass3 });
+  const by = r.y + r.h - 26;
+  button(c, r.x, by, Math.floor(r.w / 2) - 2, 24, L(['Lobby', 'Lobbyn']), () => { G.close(); goHome(); }, { kind: 'dark' });
+  button(c, r.x + Math.floor(r.w / 2) + 2, by, Math.ceil(r.w / 2) - 2, 24, L(['Again', 'Igen']), () => { G.close(); playEndless(); }, { kind: 'brass', icon: 'moon' });
+};
 M.dark = (c, d) => {
   const r = modal(c, 214, 170, L(['Darkness', 'Mörker']), null, 'metal');
   para(c, L(['The lights went out at {0}. You hid under the desk until dawn and listened to the knocking.', 'Ljuset slocknade kl. {0}. Du gömde dig under disken till gryningen och lyssnade på knackningarna.'], d.clock), r.x, r.y + 2, r.w, { color: PAL.pale });

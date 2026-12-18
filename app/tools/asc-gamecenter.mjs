@@ -66,6 +66,7 @@ export const TOPPLISTOR = [
   { id: 'hollowmere.lb.perfect_nights', ref: 'Felfria nätter', text: { en: ['Perfect Nights', ' nights', ' night'], sv: ['Felfria nätter', ' nätter', ' natt'] } },
   { id: 'hollowmere.lb.lake_stars', ref: 'Stjärnor i Sjöflygeln', text: { en: ['Lake Wing Stars', ' stars', ' star'], sv: ['Stjärnor i Sjöflygeln', ' stjärnor', ' stjärna'] } },
   { id: 'hollowmere.lb.register', ref: 'Sjöregistret', text: { en: ['Lake Register', ' creatures', ' creature'], sv: ['Sjöregistret', ' varelser', ' varelse'] } },
+  { id: 'hollowmere.lb.endless', ref: 'Oändligt nattskift (s1)', text: { en: ['Endless Shift', ' guests', ' guest'], sv: ['Oändligt nattskift', ' gäster', ' gäst'] } },
 ];
 
 // 1.2: titlar och texter på de övriga 13 språken ur tools/i18n/butik-<id>.json (gc: id utan prefix, lb.<id> för topplistorna)

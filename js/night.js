@@ -19,10 +19,10 @@ const LAMP_S = 16;           // sekunder ljus per streck
 
 // ---------- start ----------
 export function startNight(n, opts = {}) {
-  const daily = !!opts.daily;
+  const daily = !!opts.daily, endless = !!opts.endless;   // s1: oändligt nattskift – gäster tills tre fel, samma ordning hela kvällen
   const rules = daily ? rulesFor(7) : n === SECRET_NIGHT ? rulesFor(18) : rulesFor(n);
-  const plan = daily ? { guests: 1, odd: 0.55, drain: 1 } : nightPlan(n);
-  const seed = daily ? seedOf('hollowmere-dag-' + today()) : seedOf(`natt-${n}-${S.done[n] || 0}-${Date.now() >> 16}`);
+  const plan = daily ? { guests: 1, odd: 0.55, drain: 1 } : endless ? { guests: 8, odd: 0.45, drain: 0 } : nightPlan(n);
+  const seed = daily ? seedOf('hollowmere-dag-' + today()) : endless ? seedOf('hollowmere-oandlig-' + today()) : seedOf(`natt-${n}-${S.done[n] || 0}-${Date.now() >> 16}`);
   const tutorial = n === 1 && !daily && !S.done[1];
   const { guests, ledger } = makeNight(seed, n, rules, plan, { tutorial, daily });
   const segs = 4 + (hasGear('battery') ? 1 : 0);
@@ -35,7 +35,9 @@ export function startNight(n, opts = {}) {
     call: daily ? -1 : Math.max(1, Math.floor(guests.length / 2)) + (r.chance(0.5) ? 0 : -1), answered: false,
     guide: opts.guide || (tutorial && !S.seen.guide) ? 0 : null, bubble: null, reveal: null, leave: null, knock: null,
     bellSwing: 0, puddle: 0, tubeNext: 6, firstTap: true, lake: isLake(n) && !daily, newReg: [],
+    endless, seed, batch: 0,
   };
+  if (endless) { N.call = -1; N.coffee = false; }
   G.go('night');
   G.talkY = null;
   ambience('amb_natt');
@@ -45,14 +47,14 @@ export function startNight(n, opts = {}) {
   const fresh = daily ? [] : newRules(n);
   G.st8(daily ? 'dagens_start' : n === 1 ? 'natt1_start' : 'natt_start');
   if (tutorial && !S.seen.intro) { S.seen.intro = 1; persist(); talk([{ who: 'vale', name: ['Hollowmere, 22:00', 'Hollowmere, 22:00'], text: ['The night porter, Edwin, left yesterday without a word. Tonight it is you at the desk.', 'Nattportiern Edwin slutade i går utan förklaring. I natt är det du som står i receptionen.'], voice: 'lag' }]); }
-  if (fresh.length && N.guide == null) G.show('rulecard', { rules: fresh, n });
+  if (fresh.length && N.guide == null && !endless) G.show('rulecard', { rules: fresh, n });
   else if (n === SECRET_NIGHT) G.show('story', { n, intro: true });
   return N;
 }
 const clockText = (m) => { const t = (22 * 60 + Math.floor(m)) % (24 * 60); return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; };
 export const nightClock = () => clockText(N ? N.clock : 0);
 const cur = () => (N && N.gi >= 0 && N.gi < N.guests.length ? N.guests[N.gi] : null);
-const slot = (i) => ((i + 1) / (N.guests.length + 1)) * 480;
+const slot = (i) => (N.endless ? Math.min(470, (i + 1) * 18) : ((i + 1) / (N.guests.length + 1)) * 480);
 
 // ---------- flödet ----------
 function setPhase(p) { N.phase = p; N.t0 = G.t; }
@@ -61,6 +63,10 @@ export function mission(k, add = 1) { const d = missionEvent(k, add); if (d.leng
 function nextGuest() {
   N.gi++;
   resetScroll('doc');
+  if (N.endless && N.gi >= N.guests.length) {   // s1: nästa omgång gäster, med en ny bokningsliggare
+    N.batch++; const b = makeNight(N.seed + N.batch * 7919, N.n, N.rules, N.plan, {});
+    b.guests.forEach((g) => { N.guests.push(g); }); N.ledger = b.ledger;
+  }
   if (N.gi >= N.guests.length) { dawn(); return; }
   const g = cur();
   N.doc = 'id'; N.uvOn = false; N.cam2 = false; N.puddle = 0; N.tapGuest = 0;
@@ -120,9 +126,14 @@ function drawNote(c, P) {
   lb.forEach((l) => { text(c, l, x + 8, yy, { color: red ? PAL.red : PAL.moss }); yy += LINE; });
 }
 function between() {
+  if (N.endless) { N.pending = 0; if (N.mistakes >= 3) { endEndless(); return; } }
   if (N.pending > 0) { N.pending--; startKnock(); return; }
   if (N.gi === N.call && !N.called) { N.called = true; setPhase('phone'); play('telefon'); return; }
   setPhase('pause');
+}
+function endEndless() {
+  setPhase('dawn'); N.clock = 480; ambience('amb_gryning'); radio(false); music('gryning'); play('gryning');
+  setTimeout(() => G.onEndless?.(N), 1400);
 }
 function dawn() {
   setPhase('dawn');
@@ -228,8 +239,9 @@ export function drawNight(c) {
 function drawHud(c, P) {
   const y = P.sy - 17;
   rect(c, 0, 0, V.W, P.sy - 2, PAL.ink);
-  const title = N.daily ? L(['DAILY GUEST', 'DAGENS GÄST']) : N.n === SECRET_NIGHT ? L(['SECRET NIGHT', 'HEMLIGA NATTEN']) : N.lake ? L(['LAKE WING {0}/8', 'SJÖFLYGELN {0}/8'], lakeNo(N.n)) : L(['NIGHT {0}', 'NATT {0}'], N.n);
+  const title = N.endless ? L(['ENDLESS · {0}', 'OÄNDLIGT · {0}'], N.results.filter((r) => r.ok).length) : N.daily ? L(['DAILY GUEST', 'DAGENS GÄST']) : N.n === SECRET_NIGHT ? L(['SECRET NIGHT', 'HEMLIGA NATTEN']) : N.lake ? L(['LAKE WING {0}/8', 'SJÖFLYGELN {0}/8'], lakeNo(N.n)) : L(['NIGHT {0}', 'NATT {0}'], N.n);
   text(c, title, P.cx + 6, y + 3, { color: PAL.red0 });
+  if (N.endless) for (let k = 0; k < 3; k++) { const tx = P.cx + 10 + textW(title) + k * 7; rect(c, tx, y + 3, 5, 5, k < N.mistakes ? PAL.red0 : PAL.d3); }
   text(c, nightClock(), P.cx + P.cw / 2 - 4, y + 3, { align: 'c', color: PAL.crt0 });
   // lampans streck
   const segs = N.lampMax / SEG, bx = P.cx + P.cw - 34 - segs * 6;
