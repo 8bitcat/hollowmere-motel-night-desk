@@ -516,5 +516,17 @@ export default {
   "New on night {0}:": "Nyt nat {0}:",
   "Nights 8–20, all five endings and 11 new rules are in the Full Guestbook.": "Nat 8–20, alle fem slutninger og 11 nye regler findes i Den fulde gæstebog.",
   "1 day in a row: +{1}% wages on gifts. A missed day only resets the bonus.": "1 dag i træk: +{1} % løn på gaver. En mistet dag nulstiller kun bonussen.",
-  "1 day in a row": "1 dag i træk"
+  "1 day in a row": "1 dag i træk",
+  "ENDLESS · {0}": "ENDELØS · {0}",
+  "The endless shift opens after night 7.": "Den endeløse nattevagt åbner efter nat 7.",
+  "Endless shift": "Endeløs nattevagt",
+  "Tonight: {0} · best {1}": "I aften: {0} · bedst {1}",
+  "Guests until three mistakes · new order tonight": "Gæster indtil tre fejl · ny rækkefølge i aften",
+  "Endless shift · best {0}": "Endeløs vagt · bedst {0}",
+  "Endless shift · after night 7": "Endeløs vagt · efter nat 7",
+  "guests right before the third mistake": "rigtige gæster før tredje fejl",
+  "New best!": "Ny rekord!",
+  "Best: {0}": "Bedst: {0}",
+  "Wages: +{0}": "Løn: +{0}",
+  "Again": "Igen"
 };

@@ -516,5 +516,17 @@ export default {
   "New on night {0}:": "Neu in Nacht {0}:",
   "Nights 8–20, all five endings and 11 new rules are in the Full Guestbook.": "Nacht 8–20, alle fünf Enden und 11 neue Regeln gibt es im vollen Gästebuch.",
   "1 day in a row: +{1}% wages on gifts. A missed day only resets the bonus.": "1 Tag in Folge: +{1} % Lohn auf Geschenke. Ein verpasster Tag setzt nur den Bonus zurück.",
-  "1 day in a row": "1 Tag in Folge"
+  "1 day in a row": "1 Tag in Folge",
+  "ENDLESS · {0}": "ENDLOS · {0}",
+  "The endless shift opens after night 7.": "Die endlose Schicht öffnet nach Nacht 7.",
+  "Endless shift": "Endlose Schicht",
+  "Tonight: {0} · best {1}": "Heute: {0} · beste {1}",
+  "Guests until three mistakes · new order tonight": "Gäste bis zu drei Fehlern · heute neue Reihenfolge",
+  "Endless shift · best {0}": "Endlose Schicht · beste {0}",
+  "Endless shift · after night 7": "Endlose Schicht · nach Nacht 7",
+  "guests right before the third mistake": "richtige Gäste vor dem dritten Fehler",
+  "New best!": "Neuer Rekord!",
+  "Best: {0}": "Beste: {0}",
+  "Wages: +{0}": "Lohn: +{0}",
+  "Again": "Nochmal"
 };

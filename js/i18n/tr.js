@@ -516,5 +516,17 @@ export default {
   "New on night {0}:": "{0}. gecede yeni:",
   "Nights 8–20, all five endings and 11 new rules are in the Full Guestbook.": "8–20. geceler, beş sonun hepsi ve 11 yeni kural Tam Misafir Defterinde.",
   "1 day in a row: +{1}% wages on gifts. A missed day only resets the bonus.": "Art arda 1 gün: hediyelerde +%{1} maaş. Kaçırılan gün sadece bonusu sıfırlar.",
-  "1 day in a row": "Art arda 1 gün"
+  "1 day in a row": "Art arda 1 gün",
+  "ENDLESS · {0}": "BİTMEYEN · {0}",
+  "The endless shift opens after night 7.": "Bitmeyen vardiya 7. geceden sonra açılır.",
+  "Endless shift": "Bitmeyen vardiya",
+  "Tonight: {0} · best {1}": "Bu gece: {0} · en iyi {1}",
+  "Guests until three mistakes · new order tonight": "Üç hataya kadar misafir · bu gece yeni sıra",
+  "Endless shift · best {0}": "Bitmeyen vardiya · en iyi {0}",
+  "Endless shift · after night 7": "Bitmeyen vardiya · 7. geceden sonra",
+  "guests right before the third mistake": "üçüncü hatadan önce doğru misafir",
+  "New best!": "Yeni rekor!",
+  "Best: {0}": "En iyi: {0}",
+  "Wages: +{0}": "Maaş: +{0}",
+  "Again": "Tekrar"
 };

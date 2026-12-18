@@ -18,6 +18,9 @@ const res = await pg.evaluate(async () => {
     const goal = [i.L(['{0} free nights left · nights 8–20 are in the Full Guestbook', '{0} gratis nätter kvar · natt 8–20 finns i Hela gästboken'], 3), i.L(['Last free night · nights 8–20 are in the Full Guestbook', 'Sista gratis natten · natt 8–20 finns i Hela gästboken'])];
     for (const g of goal) { const n = f.wrap(g, cw - 28).length; if (n > 2) ut.push(`${id} mål ${n} rader: «${g}»`); }
     for (const t of [['Room 6 is calling!', 'Rum 6 ringer!'], ['Tap the phone', 'Tryck på telefonen']]) { const s = i.L(t); if (f.textW(s) > 150) ut.push(`${id} telefonlapp «${s}» ${f.textW(s)}px`); }
+    { const s = i.L(['ENDLESS · {0}', 'OÄNDLIGT · {0}'], 99); if (f.textW(s) + 25 > P.cw / 2 - 18) ut.push(`${id} skiftets rubrik «${s}» ${f.textW(s) + 25}px > ${P.cw / 2 - 18}`); }
+    for (const t of [['Endless shift · best {0}', 'Oändligt skift · bäst {0}'], ['Endless shift · after night 7', 'Oändligt skift · efter natt 7']]) { const s = i.L(t, 99); if (f.textW(s) > cw - 60) ut.push(`${id} gästboksknapp «${s}» ${f.textW(s)}px`); }
+    for (const t of [['guests right before the third mistake', 'rätt gäster före tredje felet']]) { const s = i.L(t); if (f.textW(s) > 200) ut.push(`${id} skiftets ruta «${s}» ${f.textW(s)}px`); }
     for (const t of [['Listen! Someone is knocking …', 'Lyssna! Det knackar …'], ['ONCE MORE – WATCH THE DOORS', 'EN GÅNG TILL – TITTA PÅ DÖRRARNA']]) { const s = i.L(t); if (f.textW(s) > cw - 16) ut.push(`${id} knackrubrik «${s}» ${f.textW(s)}px > ${cw - 16}`); }
   }
   return ut;

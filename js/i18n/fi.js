@@ -516,5 +516,17 @@ export default {
   "New on night {0}:": "Uutta yönä {0}:",
   "Nights 8–20, all five endings and 11 new rules are in the Full Guestbook.": "Yöt 8–20, kaikki viisi loppua ja 11 uutta sääntöä ovat Täydessä vieraskirjassa.",
   "1 day in a row: +{1}% wages on gifts. A missed day only resets the bonus.": "1 päivä putkeen: +{1} % palkkaa lahjoihin. Väliin jäänyt päivä nollaa vain bonuksen.",
-  "1 day in a row": "1 päivä putkeen"
+  "1 day in a row": "1 päivä putkeen",
+  "ENDLESS · {0}": "LOPUTON · {0}",
+  "The endless shift opens after night 7.": "Loputon yövuoro aukeaa yön 7 jälkeen.",
+  "Endless shift": "Loputon yövuoro",
+  "Tonight: {0} · best {1}": "Tänään: {0} · paras {1}",
+  "Guests until three mistakes · new order tonight": "Vieraita kolmeen virheeseen · uusi järjestys tänään",
+  "Endless shift · best {0}": "Loputon vuoro · paras {0}",
+  "Endless shift · after night 7": "Loputon vuoro · yön 7 jälkeen",
+  "guests right before the third mistake": "oikeaa vierasta ennen kolmatta virhettä",
+  "New best!": "Uusi ennätys!",
+  "Best: {0}": "Paras: {0}",
+  "Wages: +{0}": "Palkka: +{0}",
+  "Again": "Uudestaan"
 };

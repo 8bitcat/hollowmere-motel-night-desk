@@ -516,5 +516,17 @@ export default {
   "New on night {0}:": "Baru di malam {0}:",
   "Nights 8–20, all five endings and 11 new rules are in the Full Guestbook.": "Malam 8–20, kelima akhir, dan 11 aturan baru ada di Buku Tamu Lengkap.",
   "1 day in a row: +{1}% wages on gifts. A missed day only resets the bonus.": "1 hari berturut-turut: +{1}% upah pada hadiah. Hari yang terlewat hanya mengatur ulang bonus.",
-  "1 day in a row": "1 hari berturut-turut"
+  "1 day in a row": "1 hari berturut-turut",
+  "ENDLESS · {0}": "TANPA AKHIR · {0}",
+  "The endless shift opens after night 7.": "Shift tanpa akhir terbuka setelah malam 7.",
+  "Endless shift": "Shift tanpa akhir",
+  "Tonight: {0} · best {1}": "Malam ini: {0} · terbaik {1}",
+  "Guests until three mistakes · new order tonight": "Tamu sampai tiga salah · urutan baru malam ini",
+  "Endless shift · best {0}": "Shift tanpa akhir · terbaik {0}",
+  "Endless shift · after night 7": "Shift tanpa akhir · setelah malam 7",
+  "guests right before the third mistake": "tamu benar sebelum salah ketiga",
+  "New best!": "Rekor baru!",
+  "Best: {0}": "Terbaik: {0}",
+  "Wages: +{0}": "Upah: +{0}",
+  "Again": "Lagi"
 };

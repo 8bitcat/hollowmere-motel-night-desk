@@ -516,5 +516,17 @@ export default {
   "New on night {0}:": "Nové v noci {0}:",
   "Nights 8–20, all five endings and 11 new rules are in the Full Guestbook.": "Noci 8–20, všech pět konců a 11 nových pravidel je v Knize hostů.",
   "1 day in a row: +{1}% wages on gifts. A missed day only resets the bonus.": "1 den v řadě: +{1} % mzdy z dárků. Zmeškaný den vynuluje jen bonus.",
-  "1 day in a row": "1 den v řadě"
+  "1 day in a row": "1 den v řadě",
+  "ENDLESS · {0}": "NEKONEČNÁ · {0}",
+  "The endless shift opens after night 7.": "Nekonečná směna se otevře po noci 7.",
+  "Endless shift": "Nekonečná směna",
+  "Tonight: {0} · best {1}": "Dnes: {0} · nejlépe {1}",
+  "Guests until three mistakes · new order tonight": "Hosté až do tří chyb · dnes nové pořadí",
+  "Endless shift · best {0}": "Nekonečná směna · nejlépe {0}",
+  "Endless shift · after night 7": "Nekonečná směna · po noci 7",
+  "guests right before the third mistake": "správných hostů před třetí chybou",
+  "New best!": "Nový rekord!",
+  "Best: {0}": "Nejlépe: {0}",
+  "Wages: +{0}": "Mzda: +{0}",
+  "Again": "Znovu"
 };

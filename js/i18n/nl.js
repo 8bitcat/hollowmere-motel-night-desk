@@ -516,5 +516,17 @@ export default {
   "New on night {0}:": "Nieuw in nacht {0}:",
   "Nights 8–20, all five endings and 11 new rules are in the Full Guestbook.": "Nacht 8–20, alle vijf de eindes en 11 nieuwe regels staan in het Volledige Gastenboek.",
   "1 day in a row: +{1}% wages on gifts. A missed day only resets the bonus.": "1 dag op rij: +{1}% loon op cadeaus. Een gemiste dag zet alleen de bonus terug.",
-  "1 day in a row": "1 dag op rij"
+  "1 day in a row": "1 dag op rij",
+  "ENDLESS · {0}": "EINDELOOS · {0}",
+  "The endless shift opens after night 7.": "De eindeloze dienst opent na nacht 7.",
+  "Endless shift": "Eindeloze dienst",
+  "Tonight: {0} · best {1}": "Vanavond: {0} · beste {1}",
+  "Guests until three mistakes · new order tonight": "Gasten tot drie fouten · nieuwe volgorde vanavond",
+  "Endless shift · best {0}": "Eindeloze dienst · beste {0}",
+  "Endless shift · after night 7": "Eindeloze dienst · na nacht 7",
+  "guests right before the third mistake": "goede gasten voor de derde fout",
+  "New best!": "Nieuw record!",
+  "Best: {0}": "Beste: {0}",
+  "Wages: +{0}": "Loon: +{0}",
+  "Again": "Opnieuw"
 };
