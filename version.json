@@ -1,6 +1,6 @@
 {
-  "version": "1.2.4",
-  "title": "Tydligare guide och lapp efter varje beslut",
-  "zip": "app-paket/hollowmere-1.2.4.zip",
-  "sha256": "a0f7b5450807b95886c3847789df2a4ce5c9b021f0d1290bca8b0f38ceea99c5"
+  "version": "1.2.5",
+  "title": "Inledning, telefonen syns, knackningarna förvarnas, regelkort med bild, prova UV-lampan och mätning av butiken",
+  "zip": "app-paket/hollowmere-1.2.5.zip",
+  "sha256": "3cfeea5edcb7b80a0b244eaad0441b135625b85344f6ce9b3136d86cfb2b7f7e"
 }
