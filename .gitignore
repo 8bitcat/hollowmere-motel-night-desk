@@ -16,3 +16,4 @@ app/ios/App/App/public/
 # självuppdateringens paket. De finns bara lokalt och följer med App Store-bygget (app/paket.mjs utesluter dem).
 audio/miljo/hotell_lobby.m4a
 audio/miljo/sjo_kvall.m4a
+bygglogg/

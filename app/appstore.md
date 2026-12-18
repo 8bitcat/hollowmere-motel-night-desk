@@ -49,11 +49,13 @@ Gjort av 8bitcat.
 
 **What's New**
 ```
-NU PÅ 15 SPRÅK
-Hollowmere talar nu svenska, engelska, tyska, franska, spanska, italienska, portugisiska, nederländska, norska, danska, finska, polska, turkiska, indonesiska och tjeckiska. Välj ditt under Inställningar → Språk.
-- Pixeltypsnittet har lärt sig alla accenter, från ß till ř
-- Sjöflygeln är öppen: åtta nya nätter vid den frusna sjön
-- Små rättningar
+OÄNDLIGT NATTSKIFT
+Efter natt 7 stänger disken aldrig: gäster tills ditt tredje fel, ny ordning varje kväll och en topplista i Game Center.
+- Varje varelse avslöjas på sitt eget sätt: den drunknade smälter till en pöl, lyktögonen lyser i mörkret
+- Hela motellet: alla fem tillägg i ett köp, en tredjedel billigare
+- Prova UV-lampan gratis natt 3
+- Tydligare guide, en lapp efter varje beslut och större knappar
+- Telefonen, knackningarna och gryningen syns bättre
 ```
 
 **Keywords**

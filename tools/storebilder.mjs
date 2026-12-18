@@ -2,6 +2,8 @@
 //   node tools/storebilder.mjs [en|sv] [iphone69|iphone65|ipad]
 //   → app/store/skarmbilder/<en|sv>/iphone69-N.png (1320×2868), iphone65-N.png (1242×2688), ipad-N.png (2064×2752)
 //   node tools/storebilder.mjs iap  → app/store/iap/granskning.jpg (butiken, 1242×2208)
+//   PPO=avslojanden node tools/storebilder.mjs [en|sv] iphone69  → app/store/ppo-avslojanden/<en|sv>/ (p4: varianten där
+//   avslöjandena, nyckeln, stämpeln, gryningen och oändligt nattskift kommer först; app/tools/asc-ppo.mjs laddar upp)
 // Laddas upp med: node app/tools/asc-app.mjs bilder [--om]
 import { chromium } from 'playwright';
 import fs from 'node:fs';
@@ -10,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { startServer } from './serve.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = 9100 + Math.floor(Math.random() * 300);
-const IAP = process.argv[2] === 'iap';
+const IAP = process.argv[2] === 'iap', PPO = process.env.PPO || '';
 const SPRAK = IAP ? ['en'] : process.argv[2] ? [process.argv[2]] : ['en', 'sv'];
 const ENHET = { iphone69: { vp: [440, 956], dpr: 3 }, iphone65: { vp: [414, 896], dpr: 3 }, ipad: { vp: [1032, 1376], dpr: 2 }, iap: { vp: [414, 736], dpr: 3 } };
 const ENHETER = IAP ? ['iap'] : process.argv[3] ? [process.argv[3]] : ['iphone69', 'iphone65', 'ipad'];
@@ -33,7 +35,7 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
   await pg.waitForFunction(() => window.__hm?.ready, null, { timeout: 20000 });
   const ev = (f, a) => pg.evaluate(f, a);
   const tap = async (lx, ly) => { const p = await ev(([x, y]) => { const v = window.__hm.V, r = document.getElementById('game').getBoundingClientRect(); return [x * r.width / v.W, y * r.height / v.H]; }, [lx, ly]); await pg.mouse.click(p[0], p[1]); await pg.waitForTimeout(120); };
-  const mapp = IAP ? path.join(ROOT, 'app', 'store', 'iap') : path.join(ROOT, 'app', 'store', 'skarmbilder', lang);
+  const mapp = IAP ? path.join(ROOT, 'app', 'store', 'iap') : PPO ? path.join(ROOT, 'app', 'store', 'ppo-' + PPO, lang) : path.join(ROOT, 'app', 'store', 'skarmbilder', lang);
   fs.mkdirSync(mapp, { recursive: true });
   let n = 0;
   const bild = async () => { await ev(() => { const N = window.__hm.N; if (N) { N.tubeNext = 1e9; N.darkUntil = 0; } }); await pg.waitForTimeout(400); await pg.screenshot({ path: path.join(mapp, `${enh}-${++n}.png`) }); };
@@ -52,6 +54,22 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
     return k;
   };
   const natt = async (nr) => { await ev((nr) => { const h = window.__hm; h.G.go('home'); h.startNight(nr); h.G.modal = null; h.G.queue = []; }, nr); await pg.waitForTimeout(1600); await stang(); };
+  if (PPO === 'avslojanden') {
+    const avslojar = async (rule, f) => { await gast(0, 'human'); await ev(([rule, f]) => { const h = window.__hm; h.prov.force(rule); h.prov.decide(false); h.N.revealHold = f; h.N.t0 = h.G.t + 99; h.N.note = null; }, [rule, f]); await pg.waitForTimeout(3700); await ev(() => { window.__hm.N.note = null; }); await bild(); await ev(() => { const N = window.__hm.N; N.revealHold = undefined; N.t0 = window.__hm.G.t - 9; }); await pg.waitForTimeout(1600); };
+    await natt(12);
+    await avslojar('drip', 0.4);        // 1. den droppande smälter till en pöl
+    await avslojar('glow', 0.5);        // 2. ögonen lyser i mörkret
+    await avslojar('fingers', 0.55);    // 3. sexfingrade handen sträcks ut
+    // 4. FULLT stämplas på papperet
+    await gast(0, 'human'); await ev(() => { const h = window.__hm; h.prov.force(null); h.prov.decide(false); h.N.stamp = h.G.t + 99; h.N.note = null; h.N.bubble = null; }); await pg.waitForTimeout(400);
+    await ev(() => { window.__hm.N.stamp = window.__hm.G.t - 0.3; }); await bild();
+    // 5. gryningen i fönstret
+    await ev(() => { const h = window.__hm, N = h.N; N.stamp = 0; N.gi = N.guests.length - 1; N.leave = { give: true, t: -9 }; h.prov.phase('dawn'); N.t0 = h.G.t - 1.2; }); await pg.waitForTimeout(300); await bild();
+    // 6. oändligt nattskift
+    await ev(async () => { const h = window.__hm; h.G.go('home'); (await import('/js/screens.js')).playEndless(); }); await pg.waitForTimeout(1600); await stang(); await gast(2, 'monster');
+    await ev(() => { const N = window.__hm.N; N.results = Array.from({ length: 23 }, (_, i) => ({ ok: true, g: N.guests[0] })); N.mistakes = 1; }); await bild();
+    await pg.close(); console.log(`✓ PPO ${PPO} ${lang} ${enh}: ${n} bilder`); continue;
+  }
   // 1. natt 12: en gäst vid disken, legitimationen framme
   await natt(12); await gast(2, 'monster'); await bild();
   // 2. lampan tänd mot väggen (skuggregeln), samma natt
