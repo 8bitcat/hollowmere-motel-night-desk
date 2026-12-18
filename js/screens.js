@@ -285,7 +285,18 @@ export function lostSprite(k) {
 
 // ---------- rutorna ----------
 export const M = {};
-export function drawModal(c) { (M[G.modal] || (() => G.close()))(c, G.mdata || (G.mdata = {})); }
+// a4: rutorna fälls ner från emaljskylten på 0,15 s
+let lastM = null, lastD = null, openT = 0;
+export function drawModal(c) {
+  const d = G.mdata || (G.mdata = {});
+  if (G.modal !== lastM || d !== lastD) { lastM = G.modal; lastD = d; openT = G.t; }
+  const p = Math.min(1, (G.t - openT) / 0.15), off = -Math.round((1 - p) * (1 - p) * 18);
+  if (p >= 1) { (M[G.modal] || (() => G.close()))(c, d); return; }
+  c.save(); c.globalAlpha = 0.35 + 0.65 * p; c.translate(0, off);
+  (M[G.modal] || (() => G.close()))(c, d);
+  c.restore();
+  if (off < 0) { c.save(); c.globalAlpha = 0.35 + 0.65 * p; rect(c, 0, V.H + off, V.W, -off, 'rgba(8,12,12,0.78)'); c.restore(); }
+}
 
 // p3: natt 8 syns i gästboken med sin regel från natt 5, innan de gratis nätterna tar slut
 const peek = (n) => n === FREE_NIGHTS + 1 && !owns('guestbook') && S.night >= 5 && !opened(n);
@@ -337,7 +348,15 @@ M.dawn = (c, d) => {
   const extra = (d.found ? 26 : 0) + (d.bonus ? 12 : 0);
   const r = modal(c, 230, Math.min(V.H - V.top - V.bot - 20, 13 + 22 + 12 + 30 + 14 + storyH + 6 + 52 + 20 + extra), L(['Dawn – 06:00', 'Gryning – 06:00']), null, 'paper');
   let y = r.y;
-  for (let k = 0; k < 3; k++) text(c, k < d.stars ? '★' : '☆', r.x + r.w / 2 - 22 + k * 16, y, { color: k < d.stars ? PAL.brass2 : PAL.sage, scale: 2 });
+  // a5: stjärnorna kommer en i taget, gästerna vänds en och en och lönen räknas upp (tryck för att hoppa fram)
+  if (d.t0 == null) { d.t0 = G.t; d.sp = 0; }
+  const age = G.t - d.t0, starT = (k) => 0.35 + k * 0.4, flipT = (i) => starT(d.stars) + 0.1 + i * 0.09, payT = flipT(d.results.length) + 0.1;
+  if (age < payT + 0.8) hit(r.x, r.y, r.w, r.h - 30, () => { d.t0 = G.t - 99; d.sp = d.stars; }, { quiet: true });
+  for (let k = 0; k < 3; k++) {
+    const on = k < d.stars && age >= starT(k), pop = on ? Math.max(0, 1 - (age - starT(k)) * 5) : 0;
+    if (on && d.sp <= k) { d.sp = k + 1; play('mynt', 0.6); }
+    text(c, on ? '★' : '☆', r.x + r.w / 2 - 22 + k * 16, y - Math.round(pop * 3), { color: on ? PAL.brass2 : PAL.sage, scale: 2 });
+  }
   y += 22;
   const ok = d.results.filter((x) => x.ok).length;
   text(c, L(['{0} of {1} guests right · {2} wrong', '{0} av {1} gäster rätt · {2} fel'], ok, d.results.length, d.results.length - ok), r.x + r.w / 2, y, { align: 'c', color: PAL.ink }); y += 12;
@@ -345,12 +364,14 @@ M.dawn = (c, d) => {
   const per = Math.min(10, d.results.length), sw = Math.floor(r.w / per);
   d.results.forEach((x, i) => {
     const gx = r.x + i * sw + Math.floor((sw - 14) / 2);
+    if (age < flipT(i)) { rect(c, gx - 1, y - 1, 16, 18, PAL.d2); rect(c, gx + 2, y + 2, 10, 12, PAL.d3); return; }
     rect(c, gx - 1, y - 1, 16, 18, x.ok ? PAL.crt2 : PAL.red);
     blit(c, photoSprite(x.g), gx, y, 1);
     text(c, x.g.rule ? '✗' : '✓', gx + 7, y + 18, { align: 'c', color: x.g.rule ? PAL.red : PAL.moss });
   });
   y += 30;
-  text(c, L(['Wages tonight: {0}   ·   Saved: {1}', 'Lön i natt: {0}   ·   Sparat: {1}'], Math.max(0, d.pay) + (d.bonus || 0), S.pay), r.x + r.w / 2, y, { align: 'c', color: PAL.brass3 }); y += 14;
+  const lon = Math.max(0, d.pay) + (d.bonus || 0), f = Math.max(0, Math.min(1, (age - payT) / 0.8)), nu = Math.round(lon * f);
+  text(c, L(['Wages tonight: {0}   ·   Saved: {1}', 'Lön i natt: {0}   ·   Sparat: {1}'], nu, S.pay - lon + nu), r.x + r.w / 2, y, { align: 'c', color: PAL.brass3 }); y += 14;
   if (d.bonus) { text(c, L(['Lake Wing Opening: +{0} wages', 'Sjöflygeln öppnar: +{0} i lön'], d.bonus), r.x + r.w / 2, y - 2, { align: 'c', color: PAL.red }); y += 12; }
   if (d.found) {
     panel(c, r.x, y - 2, r.w, 24, 'brass'); blit(c, lostSprite(d.found), r.x + 3, y, 2);

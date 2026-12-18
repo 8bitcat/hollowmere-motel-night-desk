@@ -283,6 +283,51 @@ if (med('prova')) {
   await p5.context().close();
 }
 
+// ---------- a2–a7: animationerna (bilder i shots/forslag/anim-*) ----------
+if (med('anim')) {
+  const pg = await sida(LANG_SAVE, '&dag=2026-12-18', { own: { guestbook: 1, toolbox: 1 } });
+  await ev(pg, () => window.__hm.playNight(9)); await vent(pg, 300); await stang(pg);
+  await pg.waitForFunction(() => window.__hm.N?.phase === 'desk', null, { timeout: 15000 });
+  const fram = async () => { await ev(pg, () => { const N = window.__hm.N; N.knock = null; N.pending = 0; N.called = true; N.note = null; N.stamp = 0; N.bubble = null; N.gi = 0; N.leave = null; window.__hm.prov.phase('desk'); window.__hm.G.queue.length = 0; if (window.__hm.G.modal) window.__hm.G.close(); }); await vent(pg, 50); };
+  const RULES = (await ev(pg, async () => Object.keys((await import('/js/data.js')).RULES)));
+  const klipp = async (namn) => { const P = await ev(pg, () => window.__hm.lay()); const k = await kPt(pg); await pg.screenshot({ path: path.join(OUT, namn + '.png'), clip: { x: 0, y: P.sy * k, width: W, height: (P.deskY - P.sy + 40) * k } }); };
+  let n = 0;
+  for (const r of RULES) {
+    await fram(); await ev(pg, (r) => window.__hm.prov.force(r), r); await vent(pg, 100);
+    await ev(pg, () => window.__hm.prov.decide(false));
+    for (const f of [0.35, 0.75]) { await ev(pg, (f) => { const N = window.__hm.N, G = window.__hm.G; N.t0 = G.t + 9; N.revealHold = f; N.note = null; }, f); await vent(pg, 60); await klipp(`anim-a7-${r}-${Math.round(f * 100)}`); }
+    const ph = await fas(pg); if (ph === 'reveal') n++;
+    await ev(pg, () => { const N = window.__hm.N; N.revealHold = undefined; N.t0 = window.__hm.G.t - 2; });
+    await pg.waitForFunction(() => window.__hm.N?.phase !== 'reveal', null, { timeout: 5000 });
+    await vent(pg, 300); const syns = await ev(pg, () => window.__hm.N.phase === 'leave');
+    if (syns) await klipp(`anim-a7-${r}-ut`);
+  }
+  kolla(n === RULES.length, `a7: alla ${RULES.length} regler går till avslöjandet (${n})`);
+  // a6: nyckeln och stämpeln
+  await fram(); await ev(pg, () => window.__hm.prov.force(null)); await ev(pg, () => window.__hm.prov.decide(true));
+  await ev(pg, () => { const N = window.__hm.N; N.leave.t = window.__hm.G.t - 0.1; N.t0 = window.__hm.G.t; }); await pg.screenshot({ path: path.join(OUT, 'anim-a6-nyckel.png') });
+  await fram(); await ev(pg, () => window.__hm.prov.force(null)); await ev(pg, () => window.__hm.prov.decide(false));
+  await ev(pg, () => { window.__hm.N.stamp = window.__hm.G.t - 0.3; window.__hm.N.note = null; }); await vent(pg, 30); await bild(pg, 'anim-a6-fullt');
+  // a2: mörkret
+  await fram(); await ev(pg, () => { const N = window.__hm.N; N.lamp = 0.001; N.lampOn = true; });
+  await pg.waitForFunction(() => window.__hm.N?.phase === 'dark', null, { timeout: 8000 });
+  await ev(pg, () => { window.__hm.N.t0 = window.__hm.G.t - 0.4; }); await vent(pg, 30); await klipp('anim-a2-mitt');
+  const bub = await ev(pg, () => window.__hm.N.bubble); kolla(!bub, 'a2: pratbubblan försvinner när ljuset går');
+  await pg.context().close();
+  // a3 + a5: gryningen
+  const p2 = await sida(LANG_SAVE, '&dag=2026-12-18', { own: { guestbook: 1 } });
+  await ev(p2, () => window.__hm.playNight(9)); await vent(p2, 300); await stang(p2);
+  await p2.waitForFunction(() => window.__hm.N?.phase === 'desk', null, { timeout: 15000 });
+  await ev(p2, () => { const N = window.__hm.N; N.results = N.guests.map((g, i) => ({ g, give: !g.rule, ok: i !== 2 })); N.gi = N.guests.length - 1; N.pay = 60; N.knock = null; N.pending = 0; N.called = true; N.leave = { give: true, t: -9 }; window.__hm.prov.phase('leave'); });
+  await p2.waitForFunction(() => window.__hm.N?.phase === 'dawn', null, { timeout: 8000 });
+  await vent(p2, 700); await bild(p2, 'anim-a3-gryning');
+  await p2.waitForFunction(() => window.__hm.G.modal === 'dawn', null, { timeout: 8000 });
+  await vent(p2, 500); await bild(p2, 'anim-a5-halvvags');
+  await vent(p2, 2500); await bild(p2, 'anim-a5-klar');
+  await visa(p2, 'pause'); await ev(p2, () => {}); await vent(p2, 60);
+  await p2.context().close();
+}
+
 // ---------- m10: «1 dag i rad» ----------
 if (med('svit')) {
   const pg = await sida(LANG_SAVE, '&dag=2026-12-18');
