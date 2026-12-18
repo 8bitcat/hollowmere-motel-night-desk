@@ -1,4 +1,28 @@
-# Överlämning Hollowmere – 1.2 ute, 1.2.3 släppt med miljöljudet (2026-12-17 01:30)
+# Överlämning Hollowmere – 1.3 inskickad, rapportens 32 förslag byggda (2026-12-18)
+
+## Läget nu
+
+| | Läge |
+|---|---|
+| App Store | **1.2** ute. **1.3** (bygge 5) + paketköpet `motel` ($9.99) inskickade 18 dec, inskick 86390226-3916-44a4-b3e1-5cfc346c4899, WAITING_FOR_REVIEW. Släpps AFTER_APPROVAL |
+| Självuppdatering | **1.3.6** ute 18 dec (Pages, sha256 52ad4d41…). 1.3.1 rummen (s5), 1.3.2 korridorkameran (s2), 1.3.3 svara rum 6 + dolt slut (s3), 1.3.4 stormnatten (s6), 1.3.5 arkivet (s7), 1.3.6 skicka en gäst till en vän (s4) |
+| Servern | hollowmere.8bitcat.io, version b1927f7b: `/gast`, `/gaster`, `/gast/svar` (s4). Servertestet 65/65 |
+| App Store-händelse | «Stormnatten 2027» (6849164475): publiceras 23 jan, pågår 6–20 feb, inskickad a7105f5a-7c68-4ac3-9f04-eb9b90f8646a, WAITING_FOR_REVIEW |
+| Rapporten | https://kingensdator.taildec823.ts.net/rapport/hollowmere-motel-night-desk/ – 31/32 klara, p6 hoppad, p4 väntar |
+
+## Kvar
+
+- **p4 PPO-testet (avslöjandena som produktsidebilder):** när 1.3 står READY_FOR_SALE:
+  `node app/tools/asc-ppo.mjs skapa`, `node app/tools/asc-ppo.mjs bilder avslojanden`, `node app/tools/asc-ppo.mjs skicka 1.3`, `node app/tools/asc-ppo.mjs starta 1.3`.
+  Sedan `framsteg.mjs --rapport hollowmere-motel-night-desk --klar p4`.
+- **p6 hoppades** (BESLUT.md): det hade ändrat priset på ett köp som redan är ute.
+- Kolla granskningen: `node app/tools/asc-app.mjs inskick` och `node app/tools/asc-event.mjs lage`. Avslås något: rätta och skicka igen utan att fråga.
+- Proven: `node tools/forslag-prov.mjs` (103 rätt), `node tools/sprak-prov.mjs alla`, `node tools/plats-prov.mjs`, `node server/test.mjs`.
+
+---
+
+## Tidigare överlämning (17 dec)
+
 
 ## Läget nu
 
