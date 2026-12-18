@@ -26,9 +26,10 @@ export function startNight(n, opts = {}) {
   const { guests, ledger } = makeNight(seed, n, rules, plan, { tutorial, daily });
   const segs = 4 + (hasGear('battery') ? 1 : 0);
   const r = rng(seed ^ 0x5a5a);
+  const uvTrial = n === 3 && !daily && !owns('toolbox') && !S.seen.uvProv;   // p2: prova UV-lampan en gång
   N = {
     n, daily, rules, plan, guests, ledger, gi: -1, phase: 'start', t0: G.t, clock: 0,
-    lamp: segs * SEG, lampMax: segs * SEG, lampOn: false, uvLeft: owns('toolbox') ? 3 : 0, uvOn: false, cam2: false, breather: owns('toolbox'),
+    lamp: segs * SEG, lampMax: segs * SEG, lampOn: false, uvLeft: owns('toolbox') ? 3 : uvTrial ? 1 : 0, uvTrial, uvUsed: false, uvOn: false, cam2: false, breather: owns('toolbox'),
     coffee: hasGear('coffee'), doc: 'id', results: [], pay: 0, mistakes: 0, pending: 0, flick: 0, darkUntil: 0,
     call: daily ? -1 : Math.max(1, Math.floor(guests.length / 2)) + (r.chance(0.5) ? 0 : -1), answered: false,
     guide: opts.guide || (tutorial && !S.seen.guide) ? 0 : null, bubble: null, reveal: null, leave: null, knock: null,
@@ -167,7 +168,7 @@ export function update(dt) {
   if (G.t > N.tubeNext) { N.darkUntil = G.t + 0.45 + Math.random() * 0.3; N.tubeNext = G.t + 5 + Math.random() * 4; if (N.n >= 10 || N.rules.includes('glow')) play('flimmer', 0.35); }
   switch (N.phase) {
     case 'start': if (age > 0.8) nextGuest(); break;
-    case 'arrive': if (age > 0.9) { setPhase('desk'); if (N.daily && !S.seen.dailyHelp) { S.seen.dailyHelp = 1; persist(); } speak(g, g.hello, 3.4); } break;
+    case 'arrive': if (age > 0.9) { setPhase('desk'); if (N.uvTrial && !N.uvHint && N.uvLeft > 0) { N.uvHint = 1; say1(L(['Try it free tonight: the UV lamp shows what is wrong. One use.', 'Prova gratis i natt: UV-lampan visar vad som är fel. En gång.']), 'good'); } if (N.daily && !S.seen.dailyHelp) { S.seen.dailyHelp = 1; persist(); } speak(g, g.hello, 3.4); } break;
     case 'reveal': if (age > 1.4) { N.leave = { give: false, t: G.t }; setPhase('leave'); } break;
     case 'leave': if (G.t - (N.leave?.t || 0) > 1.0 && (!N.note || G.t - N.note.t > 2.3)) { N.leave = null; N.reveal = null; if (N.daily) { setPhase('done'); break; } between(); } break;
     case 'pause': if (age > 0.6) nextGuest(); break;
@@ -480,8 +481,16 @@ function drawDocs(c, P, g) {
     hit(tx, ty + 20, tw, 14, fn, { quiet: true });
   };
   tool(0, 'lamp', L(['LAMP', 'LAMPA']), toggleLamp, { on: N.lampOn, col: N.lampOn ? PAL.brass0 : PAL.pale });
+  if ((owns('toolbox') || N.uvTrial) && !N.daily) {
+    const prova = N.uvTrial && N.uvLeft > 0 && !N.uvOn;
+    tool(1, 'uv', prova ? L(['TRY', 'PROVA']) : 'UV', () => {
+      if (N.phase !== 'desk') return; if (N.uvOn) { N.uvOn = false; return; }
+      if (N.uvLeft <= 0) { say1(N.uvTrial ? L(['The trial is used. The porter\'s toolbox has three every night.', 'Provet är använt. Portierns verktygslåda har tre varje natt.']) : L(['The UV battery is empty tonight.', 'UV-batteriet är slut i natt.'])); return; }
+      N.uvLeft--; N.uvOn = true; play('lampa');
+      if (N.uvTrial) { N.uvUsed = true; S.seen.uvProv = 1; persist(); G.st8('uv_prova'); }
+    }, { on: N.uvOn || (prova && Math.sin(G.t * 6) > 0), badge: N.uvLeft });
+  }
   if (owns('toolbox') && !N.daily) {
-    tool(1, 'uv', 'UV', () => { if (N.phase !== 'desk') return; if (N.uvOn) { N.uvOn = false; return; } if (N.uvLeft <= 0) { say1(L(['The UV battery is empty tonight.', 'UV-batteriet är slut i natt.'])); return; } N.uvLeft--; N.uvOn = true; play('lampa'); }, { on: N.uvOn, badge: N.uvLeft });
     tool(2, 'door', L(['WAIT', 'VÄNTA']), () => {
       if (N.phase !== 'desk' || !N.breather) return;
       N.breather = false; N.bubble = null;

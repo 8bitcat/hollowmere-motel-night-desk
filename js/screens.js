@@ -135,7 +135,10 @@ export function drawHome(c) {
     hit(cx + 8, y, cw - 16, 26, () => G.show('event'));
   } else if (y + 26 < V.H - V.bot - 14) {
     panel(c, cx + 8, y, cw - 16, 26, 'metal');
+    const left = FREE_NIGHTS - S.night + 1, tease = !owns('guestbook') && S.night >= 5 && left >= 1;   // p3
+    if (tease) hit(cx + 8, y, cw - 16, 26, () => G.show('shop', { mark: 'guestbook', from: 'lobby_mal' }));
     const goal = S.night > FREE_NIGHTS && !owns('guestbook') ? L(['Next: the guestbook continues after night 7', 'Nästa: gästboken fortsätter efter natt 7'])
+      : tease ? (left === 1 ? L(['Last free night · nights 8–20 are in the Full Guestbook', 'Sista gratis natten · natt 8–20 finns i Hela gästboken']) : L(['{0} free nights left · nights 8–20 are in the Full Guestbook', '{0} gratis nätter kvar · natt 8–20 finns i Hela gästboken'], left))
       : fresh.length ? L(['Next: night {0} – new rule: {1}', 'Nästa: natt {0} – ny regel: {1}'], nx, L(RULES[fresh[0]].short)) : L(['Next: night {0}', 'Nästa: natt {0}'], nx);
     para(c, goal, cx + 14, y + 4, cw - 28, { color: PAL.pale2 });
   }
@@ -198,9 +201,11 @@ export function drawBook(c) {
       if (paid) icon(c, 'lock', x + (cwid - 4) / 2 - 8, y + 24, PAL.red, PAL.pale);
     } else {
       // nästa natts sida syns med suddig rubrik
-      const blur = n === S.night + 1;
-      text(c, blur ? (Math.floor(G.t * 3) % 2 ? L(['N▒GHT ', 'N▒TT ']) : L(['NI▒HT ', 'NA▒T '])) + n : '· · ·', x + (cwid - 4) / 2, y + 12, { align: 'c', color: blur ? PAL.sage : PAL.moss });
+      const blur = n === S.night + 1 && !peek(n);
+      if (peek(n)) text(c, L(['NIGHT {0}', 'NATT {0}'], n), x + (cwid - 4) / 2, y + 5, { align: 'c', color: PAL.pale2 });
+      else text(c, blur ? (Math.floor(G.t * 3) % 2 ? L(['N▒GHT ', 'N▒TT ']) : L(['NI▒HT ', 'NA▒T '])) + n : '· · ·', x + (cwid - 4) / 2, y + 12, { align: 'c', color: blur ? PAL.sage : PAL.moss });
       if (paid) icon(c, 'lock', x + (cwid - 4) / 2 - 8, y + 22, PAL.red0, PAL.d2);
+      if (peek(n)) dot(c, x + cwid - 10, y - 2);
     }
     if (next && open) dot(c, x + cwid - 10, y - 2);
     hit(x, y, cwid - 4, ch - 4, () => G.show('nightinfo', { n }));
@@ -282,8 +287,11 @@ export function lostSprite(k) {
 export const M = {};
 export function drawModal(c) { (M[G.modal] || (() => G.close()))(c, G.mdata || (G.mdata = {})); }
 
+// p3: natt 8 syns i gästboken med sin regel från natt 5, innan de gratis nätterna tar slut
+const peek = (n) => n === FREE_NIGHTS + 1 && !owns('guestbook') && S.night >= 5 && !opened(n);
 M.nightinfo = (c, d) => {
-  const n = d.n, r = modal(c, 220, 190, isLake(n) ? L(['Lake Wing {0}', 'Sjöflygeln {0}'], lakeNo(n)) : L(['Night {0}', 'Natt {0}'], n), G.close, 'paper');
+  const pk = peek(d.n), art = pk ? newRules(d.n).filter(hasArt).length * (ART_H + 4) : 0;
+  const n = d.n, r = modal(c, 220, pk ? 112 + art : 190, isLake(n) ? L(['Lake Wing {0}', 'Sjöflygeln {0}'], lakeNo(n)) : L(['Night {0}', 'Natt {0}'], n), G.close, 'paper');
   const fresh = newRules(n);
   let y = r.y + 2;
   if (opened(n)) {
@@ -292,6 +300,10 @@ M.nightinfo = (c, d) => {
     if (!fresh.length) { y += para(c, L(['More guests, less light.', 'Fler gäster, mindre ljus.']), r.x, y, r.w, { color: PAL.ink }) * LINE; }
     y += 4;
     if (S.done[n]) { y += para(c, '«' + L(STORY[n][1]) + '»', r.x, y, r.w, { color: PAL.red2 }) * LINE; }
+  } else if (pk) {
+    para(c, L(['New on night {0}:', 'Nytt natt {0}:'], n), r.x, y, r.w, { color: PAL.moss }); y += LINE;
+    fresh.forEach((k) => { y += para(c, '• ' + L(RULES[k].short), r.x, y, r.w, { color: PAL.ink }) * LINE; if (hasArt(k)) { y += 2; y += ruleArt(c, k, r.x, y, r.w) + 2; } });
+    y += 2; para(c, L(['Nights 8–20, all five endings and 11 new rules are in the Full Guestbook.', 'Natt 8–20, alla fem slut och 11 nya regler finns i Hela gästboken.']), r.x, y, r.w, { color: PAL.red2 });
   } else para(c, isLake(n) && !lakeOpen() ? L(['The Lake Wing opens after night 7.', 'Sjöflygeln öppnar efter natt 7.']) : L(['The heading is too blurred to read. Survive the night before first.', 'Rubriken är för suddig att läsa. Klara natten före först.']), r.x, y, r.w, { color: PAL.moss });
   const can = opened(n);
   button(c, r.x, r.y + r.h - 26, r.w, 24, lockedByPay(n) ? (isLake(n) ? L(['Unlock the Lake Wing', 'Lås upp Sjöflygeln']) : L(['Unlock the guestbook', 'Lås upp gästboken'])) : L(['Take the shift', 'Ta skiftet']), () => { G.close(); playNight(n); }, { kind: lockedByPay(n) ? 'red' : 'brass', icon: lockedByPay(n) ? 'lock' : 'moon', disabled: !can && !lockedByPay(n) });

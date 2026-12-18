@@ -249,6 +249,40 @@ if (med('matt')) {
   await pg.context().close();
 }
 
+// ---------- p2: prova UV-lampan natt 3 · p3: gästboken innan den tar slut ----------
+if (med('prova')) {
+  const S3 = { ...LANG_SAVE, night: 3, done: { 1: 1, 2: 1 }, best: { 1: 3, 2: 2 }, lake: 0, reg: {}, lost: {} };
+  const pg = await sida(S3, '&dag=2026-12-18', null);
+  await ev(pg, () => window.__hm.playNight(3)); await vent(pg, 300); await stang(pg);
+  await pg.waitForFunction(() => window.__hm.N?.phase === 'desk', null, { timeout: 15000 });
+  await vent(pg, 300); await bild(pg, 'p2-prova');
+  const uvLab = await ev(pg, () => ({ trial: window.__hm.N.uvTrial, left: window.__hm.N.uvLeft }));
+  kolla(uvLab.trial && uvLab.left === 1, `natt 3 ger ett prov av UV-lampan: ${JSON.stringify(uvLab)}`);
+  await ev(pg, (r) => window.__hm.prov.force(r), 'fingers'); await vent(pg, 200);
+  // tryck på UV-verktyget: den andra av verktygsytorna till höger
+  const P = await ev(pg, () => window.__hm.lay());
+  const verktyg = (await hits(pg)).filter((h) => h.x > P.cx + P.cw - 45 && h.h >= 20 && h.y >= P.docY - 10).sort((a, b) => a.y - b.y);
+  await tap(pg, ...mitt(verktyg[1])); await vent(pg, 300);
+  await bild(pg, 'p2-uv-pa');
+  const efter = await ev(pg, () => ({ on: window.__hm.N.uvOn, used: window.__hm.N.uvUsed, seen: window.__hm.S.seen.uvProv, st: window.__st8.includes('uv_prova') }));
+  kolla(efter.on && efter.used && efter.seen && efter.st, `UV-provet används och mäts: ${JSON.stringify(efter)}`);
+  // gryningen: köpet visas
+  await ev(pg, () => { const N = window.__hm.N; N.gi = N.guests.length; window.__hm.G.queue.length = 0; window.__hm.G.onDawn(N); });
+  await vent(pg, 300);
+  const q = await ev(pg, () => [window.__hm.G.modal, ...window.__hm.G.queue.map((x) => x[0] + ':' + (x[1]?.from || ''))]);
+  kolla(q.includes('shop:prova'), `gryningen visar verktygslådan efter provet: ${q.join(', ')}`);
+  await pg.context().close();
+  const S5 = { ...LANG_SAVE, night: 5, done: { 1: 1, 2: 1, 3: 1, 4: 1 }, best: { 1: 3, 2: 2, 3: 3, 4: 2 }, lake: 0 };
+  const p5 = await sida(S5, '&dag=2026-12-18', null);
+  await stang(p5); await vent(p5, 300); await bild(p5, 'p3-lobbyn');
+  const txt = await ev(p5, () => (window.__hm.hits || []).length);
+  kolla(txt > 0, 'lobbyn ritas med natt 5');
+  await ev(p5, () => window.__hm.G.go('book')); await vent(p5, 300); await bild(p5, 'p3-gastboken');
+  await visa(p5, 'nightinfo', { n: 8 }); await bild(p5, 'p3-natt8');
+  const o = await ovf(p5); kolla(!o.length, `ingen text utanför: ${o.join(' | ')}`);
+  await p5.context().close();
+}
+
 // ---------- m10: «1 dag i rad» ----------
 if (med('svit')) {
   const pg = await sida(LANG_SAVE, '&dag=2026-12-18');
