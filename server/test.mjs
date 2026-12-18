@@ -91,6 +91,23 @@ try {
   check(d5.push?.[0]?.text === 'Copper Hare klarade natt 1 vid disken. Håller du till gryningen?', `svensk text till F: «${d5.push?.[0]?.text}»`);
   check((await post('/dag', { id: G.id, dag: idag, stjarnor: 3, tips: 1, ledtradar: 2 })).ok, '/dag utan testnyckel svarar { ok }');
 
+  // ---- s4: en gäst till en vän ----
+  const g1 = await post('/gast', { id: A.id, kod: B.kod, seed: 12345, regel: 'fingers', nyckel, torr: true });
+  check(g1.ok && g1.gid > 0 && /Foggy Owl/.test(g1.push?.text || ''), `/gast till en vän: gid ${g1.gid}, push «${g1.push?.text}»`);
+  const g2 = await post('/gast', { id: A.id, kod: B.kod, seed: 99, regel: '', nyckel, torr: true });
+  check(g2.ok && !g2.push, '… en gäst till samma dag ger ingen ny push');
+  check((await post('/gast', { id: A.id, kod: G.kod, seed: 1, regel: '' })).fel === 'van', '/gast till någon som inte är vän → fel van');
+  check((await post('/gast', { id: A.id, kod: B.kod, seed: 1, regel: 'DROP TABLE' })).fel === 'regel', '/gast med trasig regel → fel regel');
+  await post('/gast', { id: A.id, kod: B.kod, seed: 7, regel: 'drip' });
+  check((await post('/gast', { id: A.id, kod: B.kod, seed: 8, regel: 'drip' })).fel === 'full', 'högst 3 obesvarade gäster per vän → fel full');
+  const inB = await get(`/gaster?id=${B.id}`);
+  check(inB.in?.length === 3 && inB.in[0].regel === 'fingers' && inB.in[0].seed === 12345 && inB.in[0].fran.namn === 'Foggy Owl', `/gaster: B har 3 gäster från A (${inB.in?.map((x) => x.regel || 'människa').join(', ')})`);
+  check((await post('/gast/svar', { id: B.id, gid: g1.gid, svar: 'ut' })).ok, '/gast/svar svarar ok');
+  check((await post('/gast/svar', { id: A.id, gid: g1.gid, svar: 'in' })).fel === 'gid', '… avsändaren kan inte svara på sin egen gäst');
+  const utA = await get(`/gaster?id=${A.id}`);
+  const s1 = utA.ut?.find((x) => x.gid === g1.gid);
+  check(s1?.svar === 'ut' && s1.till.kod === B.kod && (await get(`/gaster?id=${B.id}`)).in.length === 2, `A ser svaret (${s1?.svar}) och B har 2 kvar`);
+
   // ---- ta bort en kompis ----
   check((await post('/van/bort', { id: A.id, kod: B.kod })).ok, '/van/bort svarar ok');
   check(!(await get(`/vanner?id=${A.id}`)).vanner.some((x) => x.kod === B.kod) && !(await get(`/vanner?id=${B.id}`)).vanner.some((x) => x.kod === A.kod), '… och relationen är borta åt båda håll');

@@ -7,6 +7,9 @@
 //   GET  /vanner?id=&dag=                                                   → {kod, vanner:[{kod, namn, rang, streak, idag, inne}]}
 //   POST /dag       {id, dag, stjarnor, tips, ledtradar, streak, rang}      → {ok}   (+ push till kompisarna)
 //   POST /bort      {id}                                                    → {ok}   (tar bort allt om installationen)
+//   POST /gast      {id, kod, seed, regel}  en gäst till en vän (s4)        → {ok, gid} | {ok:false, fel:'van'|'full'|'regel'}
+//   GET  /gaster?id=                        väntande gäster till mig + svaren på mina → {in:[…], ut:[…]}
+//   POST /gast/svar {id, gid, svar:'in'|'ut'}                               → {ok}
 //   GET  /v/<kod>   landningssida för en delad kompislänk          GET /   → en rad text
 //   POST /test/skicka {nyckel, token} · POST /test/tillbaka {nyckel, nu, koder:[]}   (bara med TEST_NYCKEL)
 // Lagras: id, kod, smeknamn, språk, tidszon, pushkod, rang, streak, dagens resultat och när appen senast hördes av.
@@ -29,6 +32,7 @@ const TOKEN_RE = /^[0-9a-f]{64,200}$/i;
 const DAG_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MIN = 60e3, H = 3600e3, DAG = 24 * H;
 const MAX_VANNER = 30, INNE = 5 * MIN;
+const REGEL_RE = /^[a-z0-9]{0,16}$/, MAX_GASTER = 3, GAST_GLOM = 30 * DAG;   // s4: högst 3 obesvarade gäster per par
 const TB1 = 3 * DAG, TB2 = 7 * DAG, GLOM = 180 * DAG;
 const PER_VARV = 40; // gratisnivån: högst 50 utgående anrop per körning
 
@@ -37,6 +41,10 @@ const TEXT = {
   van: {
     en: (n, t) => `${n} survived night ${t} at the desk. Will you last until dawn?`,
     sv: (n, t) => `${n} klarade natt ${t} vid disken. Håller du till gryningen?`,
+  },
+  gast: {
+    en: (n) => `${n} sent a guest to your desk. Can you tell if they are human?`,
+    sv: (n) => `${n} skickade en gäst till din disk. Ser du om den är en människa?`,
   },
   tillbaka: {
     en: () => 'The bell rings at the desk. A new guest is waiting in the fog.',
@@ -179,7 +187,7 @@ async function apnsJwt(env) {
   jwt = `${h}.${k}.${b64u(sig)}`; jwtT = s;
   return jwt;
 }
-async function skickaPush(env, token, body, typ) {
+async function skickaPush(env, token, body, typ, djup = 'dagens') {
   if (!env.APNS_KEY) return { status: 0, reason: 'ingen APNS_KEY' };
   try {
     const r = await fetch(`https://api.push.apple.com/3/device/${token}`, {
@@ -188,7 +196,7 @@ async function skickaPush(env, token, body, typ) {
         authorization: `bearer ${await apnsJwt(env)}`, 'apns-topic': env.TOPIC, 'apns-push-type': 'alert', 'apns-priority': '5',
         'apns-expiration': String(Math.floor(Date.now() / 1000) + 6 * 3600), 'apns-collapse-id': typ, 'content-type': 'application/json',
       },
-      body: JSON.stringify({ aps: { alert: { title: TITEL, body }, sound: 'default' }, djup: 'dagens', typ }),
+      body: JSON.stringify({ aps: { alert: { title: TITEL, body }, sound: 'default' }, djup, typ }),
     });
     if (r.status === 200) return { status: 200 };
     const f = await r.json().catch(() => ({}));
@@ -261,6 +269,11 @@ export default {
         if (!ID_RE.test(id)) return svar({ ok: false, fel: 'id', kod: null, vanner: [] }, 400);
         return svar(await hub.vanner(id, dagOk(dag, nu) ? dag : null, nu));
       }
+      if (sok === '/gaster') {
+        const id = url.searchParams.get('id') || '';
+        if (!ID_RE.test(id)) return svar({ ok: false, fel: 'id', in: [], ut: [] }, 400);
+        return svar(await hub.gaster(id, nu));
+      }
       return svar({ ok: false, fel: 'okänd adress' }, 404);
     }
     if (req.method !== 'POST') return svar({ ok: false, fel: 'metod' }, 405);
@@ -331,6 +344,22 @@ export default {
       if (r.push.length) ctx.waitUntil(kompisPush(env, r.namn, p.tips, r.push));
       return svar({ ok: true });
     }
+    // s4: en gäst till en vän. regel = '' (människa) eller en regelnyckel ur spelet; seed = utseendet
+    if (sok === '/gast') {
+      const kod = String(d.kod ?? '').replace(/\D/g, ''), regel = String(d.regel ?? '');
+      if (!KOD_RE.test(kod)) return svar({ ok: false, fel: 'kod' });
+      if (!REGEL_RE.test(regel)) return svar({ ok: false, fel: 'regel' });
+      const r = await hub.gast(id, kod, heltal(d.seed, 0, 2 ** 31 - 1), regel, nu);
+      if (!r.ok) return svar(r);
+      if (test && d.torr) return svar({ ok: true, gid: r.gid, push: r.push ? { kod, text: text('gast', r.push.sprak, r.namn) } : null });
+      if (r.push) ctx.waitUntil(skickaPush(env, r.push.token, text('gast', r.push.sprak, r.namn), 'gast', 'gast').then((x) => (borta(x) ? hub.glomToken([r.push.token]) : null)));
+      return svar({ ok: true, gid: r.gid });
+    }
+    if (sok === '/gast/svar') {
+      const svaret = String(d.svar || '');
+      if (svaret !== 'in' && svaret !== 'ut') return svar({ ok: false, fel: 'svar' });
+      return svar(await hub.gastSvar(id, heltal(d.gid, 0, 2 ** 31 - 1), svaret, nu));
+    }
     if (sok === '/bort') return svar(await hub.bort(id));
     return svar({ ok: false, fel: 'okänd adress' }, 404);
   },
@@ -351,7 +380,13 @@ export class Hub extends DurableObject {
         vpush TEXT, tb INTEGER NOT NULL DEFAULT 0, tb_t INTEGER);
       CREATE INDEX IF NOT EXISTS spelare_sedd ON spelare (sedd);
       CREATE INDEX IF NOT EXISTS spelare_token ON spelare (token);
-      CREATE TABLE IF NOT EXISTS vanner (a TEXT NOT NULL, b TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (a, b));`);
+      CREATE TABLE IF NOT EXISTS vanner (a TEXT NOT NULL, b TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (a, b));
+      CREATE TABLE IF NOT EXISTS gaster (gid INTEGER PRIMARY KEY AUTOINCREMENT, fran TEXT NOT NULL, till TEXT NOT NULL, seed INTEGER NOT NULL, regel TEXT NOT NULL,
+        t INTEGER NOT NULL, svar TEXT, svar_t INTEGER);
+      CREATE INDEX IF NOT EXISTS gaster_till ON gaster (till);
+      CREATE INDEX IF NOT EXISTS gaster_fran ON gaster (fran);`);
+    // gpush = mottagarens lokala datum för senaste «en vän skickade en gäst»-push (s4, högst en per dag)
+    try { this.sql.exec('ALTER TABLE spelare ADD COLUMN gpush TEXT'); } catch { /* finns redan */ }
     // nv = 1 när «Sjöflygeln har öppnat» skickats (1.1)
     try { this.sql.exec('ALTER TABLE spelare ADD COLUMN nv INTEGER NOT NULL DEFAULT 0'); } catch { /* finns redan */ }
   }
@@ -423,6 +458,7 @@ export class Hub extends DurableObject {
     const jag = this.jag(id, nu);
     if (!jag) return { ok: false, fel: 'id' };
     this.sql.exec('DELETE FROM vanner WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)', jag.kod, kod, kod, jag.kod);
+    this.sql.exec('DELETE FROM gaster WHERE (fran = ? AND till = ?) OR (fran = ? AND till = ?)', jag.kod, kod, kod, jag.kod);
     return { ok: true };
   }
   // sparar dagens resultat (första gången per dag) och svarar med vilka kompisar som ska få push
@@ -444,9 +480,42 @@ export class Hub extends DurableObject {
     }
     return { ok: true, namn: jag.namn, push };
   }
+  // s4: gäster mellan vänner
+  gast(id, kod, seed, regel, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id' };
+    if (!this.rad('SELECT 1 AS x FROM vanner WHERE a = ? AND b = ?', jag.kod, kod)) return { ok: false, fel: 'van' };
+    if (this.rad('SELECT COUNT(*) AS n FROM gaster WHERE fran = ? AND till = ? AND svar IS NULL', jag.kod, kod).n >= MAX_GASTER) return { ok: false, fel: 'full' };
+    this.sql.exec('INSERT INTO gaster (fran, till, seed, regel, t) VALUES (?, ?, ?, ?, ?)', jag.kod, kod, seed, regel, nu);
+    const gid = this.rad('SELECT last_insert_rowid() AS g').g;
+    let push = null;
+    const f = this.rad('SELECT id, token, sprak, tz, gpush FROM spelare WHERE kod = ?', kod);
+    if (f && f.token) {
+      const l = lokal(nu, f.tz);
+      if (l.h >= 8 && l.h < 22 && f.gpush !== l.dag) { this.sql.exec('UPDATE spelare SET gpush = ? WHERE id = ?', l.dag, f.id); push = { token: f.token, sprak: f.sprak }; }
+    }
+    return { ok: true, gid, namn: jag.namn, push };
+  }
+  gaster(id, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id', in: [], ut: [] };
+    const inn = this.rader(`SELECT g.gid, g.seed, g.regel, g.t, s.kod, s.namn FROM gaster g LEFT JOIN spelare s ON s.kod = g.fran
+      WHERE g.till = ? AND g.svar IS NULL ORDER BY g.gid LIMIT 10`, jag.kod).map((g) => ({ gid: g.gid, seed: g.seed, regel: g.regel, t: g.t, fran: { kod: g.kod, namn: g.namn || '?' } }));
+    const ut = this.rader(`SELECT g.gid, g.regel, g.t, g.svar, g.svar_t, s.kod, s.namn FROM gaster g LEFT JOIN spelare s ON s.kod = g.till
+      WHERE g.fran = ? ORDER BY g.gid DESC LIMIT 20`, jag.kod).map((g) => ({ gid: g.gid, regel: g.regel, t: g.t, svar: g.svar || null, svar_t: g.svar_t || null, till: { kod: g.kod, namn: g.namn || '?' } }));
+    return { ok: true, in: inn, ut };
+  }
+  gastSvar(id, gid, svar, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id' };
+    const g = this.rad('SELECT gid, svar FROM gaster WHERE gid = ? AND till = ?', gid, jag.kod);
+    if (!g) return { ok: false, fel: 'gid' };
+    if (!g.svar) this.sql.exec('UPDATE gaster SET svar = ?, svar_t = ? WHERE gid = ?', svar, nu, gid);
+    return { ok: true };
+  }
   bort(id) {
     const r = this.rad('SELECT kod FROM spelare WHERE id = ?', id);
-    if (r) { this.sql.exec('DELETE FROM vanner WHERE a = ? OR b = ?', r.kod, r.kod); this.sql.exec('DELETE FROM spelare WHERE id = ?', id); }
+    if (r) { this.sql.exec('DELETE FROM gaster WHERE fran = ? OR till = ?', r.kod, r.kod); this.sql.exec('DELETE FROM vanner WHERE a = ? OR b = ?', r.kod, r.kod); this.sql.exec('DELETE FROM spelare WHERE id = ?', id); }
     return { ok: true };
   }
   glomToken(tokens) { for (const t of tokens) this.sql.exec('UPDATE spelare SET token = NULL WHERE token = ?', t); }
@@ -454,6 +523,7 @@ export class Hub extends DurableObject {
   rensa(nu) {
     this.sql.exec('DELETE FROM vanner WHERE a IN (SELECT kod FROM spelare WHERE sedd < ?) OR b IN (SELECT kod FROM spelare WHERE sedd < ?)', nu - GLOM, nu - GLOM);
     this.sql.exec('DELETE FROM spelare WHERE sedd < ?', nu - GLOM);
+    this.sql.exec('DELETE FROM gaster WHERE t < ?', nu - GAST_GLOM);
   }
   // kom tillbaka: steg 1 efter 3 dagar utan besök, steg 2 efter 7, sedan tyst. Bara 17–20 i mottagarens egen tid.
   plan(nu, bara) {
