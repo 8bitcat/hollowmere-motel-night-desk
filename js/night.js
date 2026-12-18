@@ -19,12 +19,15 @@ const LAMP_S = 16;           // sekunder ljus per streck
 
 // ---------- start ----------
 export function startNight(n, opts = {}) {
+  // s4: en väns gäst spelas som dagens gäst (en gäst, natt 7:s regler) men med vännens utseende och regel
+  const friend = opts.friend || null; if (friend) opts.daily = true;
   const daily = !!opts.daily, endless = !!opts.endless, storm = !!opts.storm;   // s6: stormnatten – strömavbrott, lampan är enda ljuset   // s1: oändligt nattskift – gäster tills tre fel, samma ordning hela kvällen
   const rules = daily ? rulesFor(7) : n === SECRET_NIGHT ? rulesFor(18) : rulesFor(n);
   const plan = daily ? { guests: 1, odd: 0.55, drain: 1 } : endless ? { guests: 8, odd: 0.45, drain: 0 } : storm ? { guests: 6, odd: 0.5, drain: 1 } : nightPlan(n);
-  const seed = daily ? seedOf('hollowmere-dag-' + today()) : endless ? seedOf('hollowmere-oandlig-' + today()) : seedOf(`natt-${n}-${S.done[n] || 0}-${Date.now() >> 16}`);
+  if (friend && friend.regel && !rules.includes(friend.regel)) friend.regel = '';
+  const seed = friend ? friend.seed >>> 0 : daily ? seedOf('hollowmere-dag-' + today()) : endless ? seedOf('hollowmere-oandlig-' + today()) : seedOf(`natt-${n}-${S.done[n] || 0}-${Date.now() >> 16}`);
   const tutorial = n === 1 && !daily && !S.done[1];
-  const { guests, ledger } = makeNight(seed, n, rules, plan, { tutorial, daily });
+  const { guests, ledger } = makeNight(seed, n, rules, plan, { tutorial, daily, friend: friend && { rule: friend.regel } });
   const segs = 4 + (hasGear('battery') ? 1 : 0) + (storm ? 1 : 0);
   const r = rng(seed ^ 0x5a5a);
   const uvTrial = n === 3 && !daily && !owns('toolbox') && !S.seen.uvProv;   // p2: prova UV-lampan en gång
@@ -35,7 +38,7 @@ export function startNight(n, opts = {}) {
     call: daily ? -1 : Math.max(1, Math.floor(guests.length / 2)) + (r.chance(0.5) ? 0 : -1), answered: false,
     guide: opts.guide || (tutorial && !S.seen.guide) ? 0 : null, bubble: null, reveal: null, leave: null, knock: null,
     bellSwing: 0, puddle: 0, tubeNext: 6, firstTap: true, lake: isLake(n) && !daily, newReg: [],
-    endless, seed, batch: 0, cam: null, cammed: false, storm, bolt: -9, boltNext: 3,
+    endless, seed, friend, batch: 0, cam: null, cammed: false, storm, bolt: -9, boltNext: 3,
   };
   // s2: korridorkameran en gång per natt från natt 3 – en gäst före eller efter samtalet från rum 6
   N.camAt = !daily && !endless && !storm && n >= 3 && n !== SECRET_NIGHT && guests.length >= 4 ? (N.call >= 2 ? N.call - 1 : N.call + 1) : -1;
@@ -47,7 +50,7 @@ export function startNight(n, opts = {}) {
   if (hasGear('radio')) radio(true); else music(null);
   resetScroll('doc');
   const fresh = daily ? [] : newRules(n);
-  G.st8(daily ? 'dagens_start' : n === 1 ? 'natt1_start' : 'natt_start');
+  G.st8(friend ? 'van_gast_start' : daily ? 'dagens_start' : n === 1 ? 'natt1_start' : 'natt_start');
   if (tutorial && !S.seen.intro) { S.seen.intro = 1; persist(); talk([{ who: 'vale', name: ['Hollowmere, 22:00', 'Hollowmere, 22:00'], text: ['The night porter, Edwin, left yesterday without a word. Tonight it is you at the desk.', 'Nattportiern Edwin slutade i går utan förklaring. I natt är det du som står i receptionen.'], voice: 'lag' }]); }
   if (storm) { G.st8('storm_start'); setTimeout(() => play('morker', 0.5), 600); }
   if (fresh.length && N.guide == null && !endless && !storm) G.show('rulecard', { rules: fresh, n });
@@ -86,7 +89,7 @@ function decide(give) {
   if (!give) N.stamp = G.t;   // a6: stämpeln FULLT
   N.bubble = null;
   if (!give && !human) { N.reveal = G.t; N.revealG = g; if (g.rule === 'bell') { N.bellSwing = G.t; play('klocka', 0.7); } }   // a7
-  if (N.daily) { if (!give && !human) register(g.rule); setPhase(give ? 'leave' : human ? 'leave' : 'reveal'); N.leave = { give, t: G.t }; if (give) play('nyckel'); else play('fullt'); if (!give && !human) play('avslojad'); setTimeout(() => G.onDaily?.(g, give, ok), give || human ? 900 : 1500); return; }
+  if (N.daily) { if (!give && !human) register(g.rule); setPhase(give ? 'leave' : human ? 'leave' : 'reveal'); N.leave = { give, t: G.t }; if (give) play('nyckel'); else play('fullt'); if (!give && !human) play('avslojad'); setTimeout(() => (N.friend ? G.onFriendGuest : G.onDaily)?.(g, give, ok), give || human ? 900 : 1500); return; }
   if (give) {
     play('nyckel');
     if (human) { N.pay += 10; play('lugn', 0.7); mission('keys'); } else { N.mistakes++; N.pending++; N.flick = G.t; setTimeout(() => play('flimmer'), 500); note('bad', L(['Wrong key', 'Fel nyckel']), L(['{0} was not human.', '{0} var inte människa.'], g.name), L(['The rule: {0}', 'Regeln: {0}'], L(RULES[g.rule].short))); }
@@ -290,7 +293,7 @@ export function drawNight(c) {
 function drawHud(c, P) {
   const y = P.sy - 17;
   rect(c, 0, 0, V.W, P.sy - 2, PAL.ink);
-  const title = N.endless ? L(['ENDLESS · {0}', 'OÄNDLIGT · {0}'], N.results.filter((r) => r.ok).length) : N.storm ? L(['STORM NIGHT', 'STORMNATTEN']) : N.daily ? L(['DAILY GUEST', 'DAGENS GÄST']) : N.n === SECRET_NIGHT ? L(['SECRET NIGHT', 'HEMLIGA NATTEN']) : N.lake ? L(['LAKE WING {0}/8', 'SJÖFLYGELN {0}/8'], lakeNo(N.n)) : L(['NIGHT {0}', 'NATT {0}'], N.n);
+  const title = N.endless ? L(['ENDLESS · {0}', 'OÄNDLIGT · {0}'], N.results.filter((r) => r.ok).length) : N.storm ? L(['STORM NIGHT', 'STORMNATTEN']) : N.friend ? L(["FRIEND'S GUEST", 'VÄNS GÄST']) : N.daily ? L(['DAILY GUEST', 'DAGENS GÄST']) : N.n === SECRET_NIGHT ? L(['SECRET NIGHT', 'HEMLIGA NATTEN']) : N.lake ? L(['LAKE WING {0}/8', 'SJÖFLYGELN {0}/8'], lakeNo(N.n)) : L(['NIGHT {0}', 'NATT {0}'], N.n);
   text(c, title, P.cx + 6, y + 3, { color: PAL.red0 });
   if (N.endless) for (let k = 0; k < 3; k++) { const tx = P.cx + 10 + textW(title) + k * 7; rect(c, tx, y + 3, 5, 5, k < N.mistakes ? PAL.red0 : PAL.d3); }
   text(c, nightClock(), P.cx + P.cw / 2 - 4, y + 3, { align: 'c', color: PAL.crt0 });

@@ -537,6 +537,44 @@ if (med('arkiv')) {
   await pg.context().close();
 }
 
+// ---------- s4: skicka en gäst till en vän ----------
+if (med('gast')) {
+  const pg = await sida({ ...LANG_SAVE, pay: 100 }, '&dag=2026-12-18', { own: { guestbook: 1 } });
+  await pg.route('**/hollowmere.8bitcat.io/**', async (r) => {
+    const u = new URL(r.request().url()), body = r.request().postData();
+    if (body) await pg.evaluate(([p, b]) => { (window.__srv ||= []).push([p, JSON.parse(b)]); }, [u.pathname, body]).catch(() => {});
+    const j = u.pathname === '/vanner' ? { kod: '482915', vanner: [{ kod: '111222', namn: 'Foggy Owl', rang: 5, streak: 3, idag: null, inne: true }, { kod: '333444', namn: 'Amber Fox', rang: 2, streak: 0, idag: null, inne: false }] }
+      : u.pathname === '/gaster' ? { ok: true, in: [{ gid: 7, seed: 12345, regel: 'drip', t: 1, fran: { kod: '111222', namn: 'Foggy Owl' } }], ut: [{ gid: 3, regel: 'fingers', svar: 'in', till: { kod: '111222', namn: 'Foggy Owl' } }] }
+      : u.pathname === '/gast' ? { ok: true, gid: 9 } : u.pathname === '/gast/svar' ? { ok: true } : { kod: '482915' };
+    r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(j) });
+  });
+  await stang(pg); await visa(pg, 'friends'); await vent(pg, 600); await visa(pg, 'friends'); await vent(pg, 300); await bild(pg, 's4-vanner');
+  const inn = await ev(pg, async () => (await import('/js/screens.js')).gastIn().length);
+  kolla(inn === 1, `inkorgen visar en gäst från en vän (${inn})`);
+  await visa(pg, 'sendguest', { kod: '333444', namn: 'Amber Fox' }); await bild(pg, 's4-skicka');
+  const h = await hits(pg), skicka = h[h.length - 1];
+  await tap(pg, skicka.x + skicka.w / 2, skicka.y + skicka.h / 2); await vent(pg, 500);
+  const srv = await ev(pg, () => window.__srv || []), g1 = srv.find((x) => x[0] === '/gast');
+  kolla(g1 && g1[1].kod === '333444' && g1[1].regel === 'booking' && g1[1].seed > 0 && !(await ev(pg, () => window.__hm.G.modal)), `skickad: ${JSON.stringify(g1?.[1] || null)}`);
+  // samma gäst hos mottagaren som i förhandsvisningen
+  const lika = await ev(pg, async () => { const gu = await import('/js/guests.js'), d = await import('/js/data.js'); const a = gu.makeNight(12345, 0, d.rulesFor(7), { guests: 1, odd: 0.55, drain: 1 }, { daily: true, friend: { rule: 'drip' } }).guests[0]; return a.name + '|' + a.rule; });
+  await ev(pg, async () => { const s = await import('/js/screens.js'); s.playFriendGuest(s.gastIn()[0]); }); await vent(pg, 300); await stang(pg);
+  await pg.waitForFunction(() => window.__hm.N?.phase === 'desk', null, { timeout: 15000 });
+  const n = await ev(pg, () => ({ f: !!window.__hm.N.friend, g: window.__hm.N.guests.length, namn: window.__hm.N.guests[0].name + '|' + window.__hm.N.guests[0].rule }));
+  kolla(n.f && n.g === 1 && n.namn === lika, `vännens gäst vid disken: ${n.namn} (förhandsvisningen ${lika})`);
+  await vent(pg, 1200); await bild(pg, 's4-disken');
+  const fore = await ev(pg, () => window.__hm.S.pay);
+  await ev(pg, () => window.__hm.prov.decide(false)); await vent(pg, 2200);
+  const res = await ev(pg, () => ({ m: window.__hm.G.modal, pay: window.__hm.S.pay, srv: (window.__srv || []).filter((x) => x[0] === '/gast/svar') }));
+  kolla(res.m === 'friendres' && res.pay === fore + 5 && res.srv[0]?.[1].gid === 7 && res.srv[0][1].svar === 'ut', `svaret går till vännen och ger +5: ${JSON.stringify(res)}`);
+  await bild(pg, 's4-svaret');
+  const st = await ev(pg, () => window.__st8.filter((x) => /van_gast/.test(x)));
+  kolla(st.includes('van_gast_skickad_regel') && st.includes('van_gast_start') && st.includes('van_gast_ratt'), `mäts: ${st.join(',')}`);
+  for (const l of ['de', 'fr']) { await ev(pg, async (l) => (await import('/js/i18n.js')).setLang(l, false), l); await visa(pg, 'sendguest', { kod: '333444', namn: 'Amber Fox' }); await bild(pg, `s4-skicka-${l}`); }
+  const o = await ovf(pg); kolla(!o.length, `ingen text utanför: ${o.join(' | ')}`);
+  await pg.context().close();
+}
+
 // ---------- 1.3: «Nytt på Hollowmere» ----------
 if (med('nytt')) {
   const pg = await sida({ ...LANG_SAVE, seen: { wn: '1.2' } }, '&dag=2026-12-18');

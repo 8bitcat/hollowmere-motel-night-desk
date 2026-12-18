@@ -16,6 +16,11 @@
 //   await vanner.rapportera({ dag, stjarnor, tips, ledtradar, streak, rang }) → { ok }
 //                                    (utan nät sparas resultatet och skickas vid nästa reg())
 //   vanner.delaLank()                https://hollowmere.8bitcat.io/v/<kod>, eller null utan kod
+//   await vanner.skickaGast(kod, seed, regel)  (s4) → { ok:true } | { ok:false, fel:'van'|'full'|'nat'|… }
+//   await vanner.gaster()            (s4) → { in:[{ gid, seed, regel, t, fran:{kod,namn} }], ut:[{ gid, regel, svar, till:{kod,namn} }] } | null
+//                                    (utan nät: senast hämtade, eller null)
+//   vanner.gasterCachad()            samma ur localStorage
+//   await vanner.svaraGast(gid, svar) (s4) svar 'in' | 'ut' → { ok }. Utan nät sparas svaret och skickas vid nästa gaster().
 //   vanner.kodUrLank(text)           sex siffror ur «hollowmere://v/123456», en https-länk eller inskriven text, annars null
 export const SERVER = 'https://hollowmere.8bitcat.io';
 const P = 'hollowmere.', TID = 4000;
@@ -151,6 +156,37 @@ export const vanner = {
       const v0 = lasJson('vantar');
       if (v0 && v0.dag <= v.dag) ta('vantar');
       return j.ok ? { ok: true } : { ok: false, fel: String(j.fel || 'dag') };
+    } catch { return { ok: false, fel: 'nat' }; }
+  },
+
+  // ---------- s4: gäster mellan vänner ----------
+  async skickaGast(kod, seed, regel) {
+    try {
+      kod = siffror(kod);
+      let j = await anrop('POST', '/gast', { id: this.id(), kod, seed: seed >>> 0 & 0x7fffffff, regel: regel || '' });
+      if (j && j.fel === 'id' && (await this.reg())) j = await anrop('POST', '/gast', { id: this.id(), kod, seed: seed >>> 0 & 0x7fffffff, regel: regel || '' });
+      if (!j) return { ok: false, fel: 'nat' };
+      return j.ok ? { ok: true, gid: j.gid } : { ok: false, fel: String(j.fel || 'van') };
+    } catch { return { ok: false, fel: 'nat' }; }
+  },
+  async gaster() {
+    try {
+      // svar som inte gick fram förra gången skickas först
+      const v = lasJson('gsvar') || {};
+      for (const [gid, svar] of Object.entries(v)) { const j = await anrop('POST', '/gast/svar', { id: this.id(), gid: +gid, svar }); if (j) { delete v[gid]; skriv('gsvar', JSON.stringify(v)); } }
+      const j = await anrop('GET', `/gaster?id=${encodeURIComponent(this.id())}`);
+      if (j && Array.isArray(j.in)) { const l = { in: j.in.filter((g) => !v[g.gid]), ut: Array.isArray(j.ut) ? j.ut : [], t: Date.now() }; skriv('gaster', JSON.stringify(l)); return l; }
+      return this.gasterCachad();
+    } catch { return this.gasterCachad(); }
+  },
+  gasterCachad() { const c = lasJson('gaster'); return c && Array.isArray(c.in) ? c : null; },
+  async svaraGast(gid, svar) {
+    try {
+      const c = lasJson('gaster');
+      if (c && Array.isArray(c.in)) { c.in = c.in.filter((g) => g.gid !== gid); skriv('gaster', JSON.stringify(c)); }
+      const j = await anrop('POST', '/gast/svar', { id: this.id(), gid, svar });
+      if (!j) { const v = lasJson('gsvar') || {}; v[gid] = svar; skriv('gsvar', JSON.stringify(v)); return { ok: false, fel: 'nat' }; }
+      return { ok: !!j.ok };
     } catch { return { ok: false, fel: 'nat' }; }
   },
 

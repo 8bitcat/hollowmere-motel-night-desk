@@ -38,17 +38,21 @@ export function makeNight(seed, n, rules, plan, opts = {}) {
   if (!order.some(Boolean)) order[1 + r.int(order.length - 1)] = true;    // minst en per natt
   if (order[0] && !opts.daily) order[0] = false;                         // första gästen är alltid en människa
   if (opts.daily) order = [r.chance(0.55)];
+  if (opts.friend) order = [!!opts.friend.rule];                         // s4: vännens gäst har den regel vännen valde
   const fresh = rules.filter((k) => RULE_NIGHT[k] === n);
   let firstOdd = true;
   order.forEach((odd, i) => {
     let rule = null;
-    if (odd) {
+    if (opts.friend) rule = opts.friend.rule || null;
+    else if (odd) {
       if (opts.tutorial) rule = i === 1 ? 'booking' : 'fingers';
       else if (firstOdd && fresh.length) rule = r.pick(fresh);
       else rule = r.chance(0.35) && fresh.length ? r.pick(fresh) : r.pick(rules);
       firstOdd = false;
     }
     const g = makeGuest(r, n, rules, rule, used, i);
+    // s4: samma utseende med en annan regel ska inte dela bild i bildcachen (nyckeln är g.seed)
+    if (opts.friend && rule) g.seed = (g.seed + 7919 * (rule.length * 31 + rule.charCodeAt(0))) % 1e9;
     // ekot: säger exakt samma sak som förra gästen. Riktiga gäster säger aldrig samma sak som den före.
     const prev = guests[i - 1];
     if (prev && rules.includes('echo')) {

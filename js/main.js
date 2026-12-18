@@ -66,6 +66,7 @@ G.onEndless = (n) => {
   G.show('endless', { score, record, pay });
 };
 G.onDark = (n) => {
+  if (n.friend) { G.onFriendGuest(n.guests[0], false, false); return; }
   if (n.daily) { G.onDaily(n.guests[0], false, false); return; }
   const fails = failNight();
   G.st8('morker');
@@ -82,6 +83,15 @@ G.onDaily = (g, give, ok) => {
   G.show('daily', { g, give, ok });
   if (st.milestone) { play('streak'); G.show('reward', { icon: 'flame', title: dagar(st.milestone, ['{0} days in a row!', '{0} dagar i rad!'], ['1 day in a row!', '1 dag i rad!']), body: L(['The bell rings for you every night now. Keep coming back.', 'Klockan ringer för dig varje natt nu. Fortsätt komma tillbaka.']) }); if (ok) happyMoment('svit', S.days.length); }
 };
+// s4: en väns gäst – svaret går till vännen, rätt svar ger +5 i lön
+G.onFriendGuest = (g, give, ok) => {
+  const f = N?.friend; if (!f || f.klar) return;
+  f.klar = 1;
+  vanner.svaraGast(f.gid, give ? 'in' : 'ut');
+  if (ok) { S.pay += 5; persist(); }
+  G.st8(ok ? 'van_gast_ratt' : 'van_gast_fel');
+  G.show('friendres', { g, give, ok, namn: f.namn });
+};
 G.onEnding = (d) => { if (d.first) happyMoment('slut', S.days.length); };
 // hemskärmen och menyerna: miljöljudet (lobbyn, sjön, neonen) i stället för menymusiken; natten har sitt eget ljud
 G.onScreen = (s) => miljo(s === 'night' ? null : 'home');
@@ -97,7 +107,7 @@ function boot() {
   ready = true;
   markDay();
   startShop((k) => { if (k) G.show('reward', { icon: 'check', title: productName(k), body: L(['Thank you! It is yours now.', 'Tack! Nu är den din.']) }); });
-  startNotify(() => { if (G.screen !== 'night' && !talking()) G.go('home'); });
+  startNotify((djup) => { if (G.screen !== 'night' && !talking()) { G.go('home'); if (djup === 'gast') G.show('friends'); } });
   ambience('amb_natt');
   // första starten går rakt in i första natten (ingen inloggning, inga frågor), med guiden
   if (isNew && !S.done[1]) { S.seen.wn = WHATS_NEW.v; persist(); startNight(1); }

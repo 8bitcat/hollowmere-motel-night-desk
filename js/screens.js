@@ -6,13 +6,13 @@ import { hit, button, iconButton, modal, scroll, endScroll, dot, scrollTo } from
 import { G, say1 } from './app.js';
 import { L, LANG, LANGS, setLang, langName, dagar } from './i18n.js';
 import { play, music, ambience, setMusic, setSfx, setEnv, musicOn, soundOn, envOn, radio } from './sound.js';
-import { ARCHIVE, ARCHIVE_ORDER, RULES, STORY, ENDINGS, ENDING_ORDER, BOOK_ENDINGS, R6_CHOICES, R6_KIND_NEED, GEAR, GEAR_ORDER, MORE, FREE_NIGHTS, LAST_NIGHT, SECRET_NIGHT, RULE_NIGHT, newRules, LAKE_FIRST, LAKE_LAST, LAKE_FREE, isLake, lakeNo, REGISTER, REGISTER_ORDER, LOST, LOST_ORDER, LOST_REWARD, DECOR, DECOR_ORDER, ROOMS, ROOM_RENT, STORM, MISSIONS, MISSION_PAY, MISSION_BONUS, EVENT, WHATS_NEW } from './data.js';
+import { ARCHIVE, ARCHIVE_ORDER, rulesFor, RULES, STORY, ENDINGS, ENDING_ORDER, BOOK_ENDINGS, R6_CHOICES, R6_KIND_NEED, GEAR, GEAR_ORDER, MORE, FREE_NIGHTS, LAST_NIGHT, SECRET_NIGHT, RULE_NIGHT, newRules, LAKE_FIRST, LAKE_LAST, LAKE_FREE, isLake, lakeNo, REGISTER, REGISTER_ORDER, LOST, LOST_ORDER, LOST_REWARD, DECOR, DECOR_ORDER, ROOMS, ROOM_RENT, STORM, MISSIONS, MISSION_PAY, MISSION_BONUS, EVENT, WHATS_NEW } from './data.js';
 import { S, persist, canPlay, lockedByPay, owns, ORDER, shopOrder, PRODUCTS, hasGear, buyGear, roomsDone, nextRoom, roomDone, rent, buyRoom, giftReady, takeGift, GIFTS, streakNow, dailyDone, nick, rollNick, perfectNights, lakeOpen, lakeNight, regCount, lostCount, hasDecor, buyDecor, useDecor, missions, claimMission, missionsReady, eventOn, eventGiftReady, takeEventGift, stormOn, stormBonusReady, today } from './state.js';
 import { buy, restore, priceText, canBuy, priceKnown } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { vanner } from './vanner.js';
 import { startNight, N, quitNight, replyCall } from './night.js';
-import { guestSprite, photoSprite, GW, makeGuest, rng, seedOf, silhouette } from './guests.js';
+import { guestSprite, photoSprite, GW, makeGuest, makeNight, rng, seedOf, silhouette } from './guests.js';
 import { gcAvailable, gcShow } from './gamecenter.js';
 import { VERSION, APP_STORE_ID, WEB } from './config.js';
 import { ruleArt, hasArt, ART_H } from './ruleart.js';
@@ -131,7 +131,7 @@ export function drawHome(c) {
     ['tasks', L(['Tasks', 'Uppdrag']), () => G.show('missions'), missionsReady() || !S.seen.missions],
     ['book', L(['Book', 'Gästbok']), () => G.go('book'), false],
     ['shop', L(['Shop', 'Butik']), () => G.show('shop', { from: 'lobbyn' }), shopNews()],
-    ['friends', L(['Friends', 'Vänner']), () => G.show('friends'), false],
+    ['friends', L(['Friends', 'Vänner']), () => G.show('friends'), gastIn().length > 0],
     ['gear', L(['Options', 'Inställn.']), () => G.show('settings'), false],
   ];
   const iw = Math.floor((cw - 16) / items.length);
@@ -660,8 +660,18 @@ M.ending = (c, d) => {
 
 // kompisar: sexsiffrig kod, vem som klarat en natt i dag
 let fr = { list: null, t: 0, code: '' };
+// s4: gäster mellan vänner. Inkorgen hämtas när vänrutan är öppen (var 20:e s) och från lobbyn (var 2:a minut).
+let gs = { g: null, t: -999 };
+const hamtaGaster = () => { gs.t = G.t; vanner.gaster().then((g) => { if (g) gs.g = g; }).catch(() => {}); if (!gs.g) gs.g = vanner.gasterCachad(); };
+export const gastIn = () => { if (G.screen === 'home' && G.t - gs.t > 120) hamtaGaster(); return gs.g?.in || []; };
+const GAST_REGLER = ['', ...rulesFor(7)];
+const gastAv = (seed, regel) => makeNight(seed >>> 0, 0, rulesFor(7), { guests: 1, odd: 0.55, drain: 1 }, { daily: true, friend: { rule: regel } }).guests[0];
+export function playFriendGuest(g) {
+  G.close();
+  startNight(0, { daily: true, friend: { gid: g.gid, seed: g.seed, regel: g.regel, namn: g.fran?.namn || '?' } });
+}
 M.friends = (c) => {
-  if (G.t - fr.t > 20 || !fr.list) { fr.t = G.t; vanner.lista().then((l) => { fr.list = l; }).catch(() => {}); if (!fr.list) fr.list = vanner.cachad() || { vanner: [] }; }
+  if (G.t - fr.t > 20 || !fr.list) { fr.t = G.t; vanner.lista().then((l) => { fr.list = l; }).catch(() => {}); if (!fr.list) fr.list = vanner.cachad() || { vanner: [] }; hamtaGaster(); }
   const r = modal(c, 230, 332, L(['Friends', 'Vänner']), () => { fr.code = ''; G.close(); }, 'metal');
   const kod = vanner.kod();
   text(c, L(['Your code: {0}', 'Din kod: {0}'], kod ? kod.slice(0, 3) + ' ' + kod.slice(3) : '…'), r.x, r.y + 2, { color: PAL.brass0 });
@@ -683,18 +693,74 @@ M.friends = (c) => {
     }, { kind: ch === '+' ? 'crt' : 'dark', quiet: false });
   });
   y += 54;
+  const inn = gs.g?.in || [];
+  if (inn.length) {
+    button(c, r.x, y, r.w, 22, L(['A guest from {0} is waiting', 'En gäst från {0} väntar'], inn[0].fran?.namn || '?'), () => playFriendGuest(inn[0]), { kind: 'crt', icon: 'bell', dot: true });
+    y += 26;
+  }
   const list = fr.list?.vanner || [];
+  const sent = (kod) => (gs.g?.ut || []).find((u) => u.till?.kod === kod);
   if (!list.length) para(c, L(['No friends yet. Share your code – you will see who survived a night today.', 'Inga vänner än. Dela din kod – du ser vem som klarat en natt i dag.']), r.x, y, r.w, { color: PAL.sage });
-  const off = scroll(c, 'friends', r.x, y, r.w, r.y + r.h - y, list.length * 26);
+  const off = scroll(c, 'friends', r.x, y, r.w, r.y + r.h - y, list.length * 26 + (list.length ? 14 : 0));
+  if (list.length) text(c, L(['Tap a friend to send them a guest.', 'Tryck på en vän för att skicka en gäst.']), r.x + r.w / 2, y + list.length * 26 + 2 - off, { align: 'c', color: PAL.sage });
   list.forEach((f, i) => {
     const yy = y + i * 26 - off;
     panel(c, r.x, yy, r.w - 4, 23, 'paper');
     if (f.inne) rect(c, r.x + 5, yy + 9, 4, 4, PAL.crt1);
     text(c, f.namn || '?', r.x + 13, yy + 3, { color: PAL.ink });
-    text(c, f.idag ? L(['Night {0} today, {1} mistakes', 'Natt {0} i dag, {1} fel'], f.idag.tips, f.idag.ledtradar) : L(['Up to night {0}', 'Upp till natt {0}'], f.rang || 1), r.x + 13, yy + 12, { color: PAL.moss });
-    if (f.streak > 1) text(c, `${f.streak}`, r.x + r.w - 14, yy + 7, { align: 'r', color: PAL.red });
+    const u = sent(f.kod);
+    text(c, u ? (u.svar === 'in' ? (u.regel ? L(['Your guest got a key!', 'Din gäst fick en nyckel!']) : L(['Your guest got a room', 'Din gäst fick ett rum'])) : u.svar === 'ut' ? (u.regel ? L(['Saw through your guest', 'Såg igenom din gäst']) : L(['Turned your guest away', 'Visade bort din gäst'])) : L(['Your guest is on the way', 'Din gäst är på väg']))
+      : f.idag ? L(['Night {0} today, {1} mistakes', 'Natt {0} i dag, {1} fel'], f.idag.tips, f.idag.ledtradar) : L(['Up to night {0}', 'Upp till natt {0}'], f.rang || 1), r.x + 13, yy + 12, { color: u?.svar === 'in' && u.regel ? PAL.red : PAL.moss });
+    if (f.streak > 1) text(c, `${f.streak}`, r.x + r.w - 30, yy + 7, { align: 'r', color: PAL.red });
+    icon(c, 'bell', r.x + r.w - 24, yy + 3, PAL.ink);   // s4: tryck på en vän för att skicka en gäst
+    hit(r.x, yy, r.w - 4, 23, () => G.show('sendguest', { kod: f.kod, namn: f.namn || '?' }));
   });
   endScroll(c);
+};
+
+// s4: sätt ihop en gäst och skicka den till en vän. Utseendet slumpas, regeln väljs (eller en riktig människa).
+let sg = { seed: 0, ri: 0, busy: false };
+M.sendguest = (c, d) => {
+  if (!sg.seed || sg.kod !== d.kod) sg = { seed: (Math.random() * 2 ** 31) >>> 0, ri: 1, busy: false, kod: d.kod };
+  const regel = GAST_REGLER[sg.ri], g = gastAv(sg.seed, regel);
+  const r = modal(c, 230, 270, L(['Send a guest', 'Skicka en gäst']), () => G.close(), 'paper');
+  para(c, L(['To {0}. Will they let your guest in?', 'Till {0}. Släpper vännen in din gäst?'], d.namn), r.x, r.y + 2, r.w, { color: PAL.ink, align: 'c' });
+  let y = r.y + 26;
+  rect(c, r.x + r.w / 2 - 37, y, 74, 84, PAL.ink); rect(c, r.x + r.w / 2 - 36, y + 1, 72, 82, PAL.d1);
+  c.save(); c.beginPath(); c.rect(r.x + r.w / 2 - 36, y + 1, 72, 82); c.clip(); blit(c, guestSprite(g, {}), r.x + r.w / 2 - 40, y - 4, 2); c.restore();
+  text(c, g.name, r.x + r.w / 2, y + 88, { align: 'c', color: PAL.ink });
+  y += 102;
+  button(c, r.x + 20, y, r.w - 40, 22, L(['New look', 'Nytt utseende']), () => { sg.seed = (Math.random() * 2 ** 31) >>> 0; }, { kind: 'dark' });
+  y += 30;
+  text(c, L(['Which rule does the guest break?', 'Vilken regel bryter gästen?']), r.x + r.w / 2, y, { align: 'c', color: PAL.moss });
+  y += 13;
+  button(c, r.x, y, 26, 34, '<', () => { sg.ri = (sg.ri + GAST_REGLER.length - 1) % GAST_REGLER.length; }, { kind: 'dark' });
+  button(c, r.x + r.w - 26, y, 26, 34, '>', () => { sg.ri = (sg.ri + 1) % GAST_REGLER.length; }, { kind: 'dark' });
+  panel(c, r.x + 30, y, r.w - 60, 34, 'crt');
+  const rt = regel ? L(RULES[regel].short) : L(['Nothing – a real human', 'Inget – en riktig människa']);
+  const n = wrap(rt, r.w - 72).length;
+  para(c, rt, r.x + 36, y + 17 - n * LINE / 2 + 1, r.w - 72, { color: PAL.crt0, align: 'c' });
+  hit(r.x + 30, y, r.w - 60, 34, () => { sg.ri = (sg.ri + 1) % GAST_REGLER.length; });
+  button(c, r.x, r.y + r.h - 26, r.w, 24, sg.busy ? '…' : L(['Send the guest', 'Skicka gästen']), async () => {
+    if (sg.busy) return; sg.busy = true;
+    const res = await vanner.skickaGast(d.kod, sg.seed, regel);
+    sg.busy = false;
+    if (res.ok) { G.st8(regel ? 'van_gast_skickad_regel' : 'van_gast_skickad_manniska'); say1(L(['Your guest is on the way to {0}.', 'Din gäst är på väg till {0}.'], d.namn), 'good'); sg.seed = 0; hamtaGaster(); G.close(); }
+    else say1(res.fel === 'full' ? L(['{0} already has three of your guests waiting.', '{0} har redan tre av dina gäster som väntar.'], d.namn) : res.fel === 'nat' ? L(['No connection right now.', 'Ingen kontakt just nu.']) : L(['Could not send the guest.', 'Det gick inte att skicka gästen.']), 'bad');
+  }, { kind: 'brass', icon: 'bell' });
+};
+// s4: svaret på en väns gäst
+M.friendres = (c, d) => {
+  const r = modal(c, 222, 214, L(["Friend's guest", 'Väns gäst']), null, 'paper');
+  const human = !d.g.rule;
+  rect(c, r.x + r.w / 2 - 29, r.y + 1, 58, 50, PAL.ink);
+  c.save(); c.beginPath(); c.rect(r.x + r.w / 2 - 28, r.y + 2, 56, 48); c.clip(); blit(c, guestSprite(d.g, {}), r.x + r.w / 2 - 40, r.y - 10, 2); c.restore();
+  let y = r.y + 56;
+  text(c, d.ok ? L(['Right!', 'Rätt!']) : L(['Wrong …', 'Fel …']), r.x + r.w / 2, y, { align: 'c', color: d.ok ? PAL.moss : PAL.red, scale: 2 }); y += 22;
+  y += para(c, human ? L(['{0} sent a real guest.', '{0} skickade en riktig gäst.'], d.namn) : L(['{0} sent something that was not human. The rule: {1}', '{0} skickade något som inte var människa. Regeln: {1}'], d.namn, L(RULES[d.g.rule].short)), r.x, y, r.w, { color: PAL.ink, align: 'c' }) * LINE + 4;
+  if (d.ok) text(c, L(['+{0} wages', '+{0} lön'], 5), r.x + r.w / 2, y, { align: 'c', color: PAL.moss });
+  button(c, r.x, r.y + r.h - 52, r.w, 22, L(['Send one back', 'Skicka en tillbaka']), () => { G.close(); goHome(); G.show('friends'); }, { kind: 'crt', icon: 'bell' });
+  button(c, r.x, r.y + r.h - 26, r.w, 24, L(['Back to the lobby', 'Tillbaka till lobbyn']), () => { G.close(); goHome(); }, { kind: 'brass' });
 };
 
 const toggle = (c, x, y, w, label, on, fn, ic) => {
