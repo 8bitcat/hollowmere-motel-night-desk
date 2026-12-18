@@ -596,5 +596,14 @@ export default {
   "A hidden ending. Room 6 remembers how you answer.": "Akhir tersembunyi. Kamar 6 ingat cara kamu menjawab.",
   "Answer the phone one last time": "Angkat telepon untuk terakhir kali",
   "Be kind to room 6 on {0} nights": "Bersikap baik pada kamar 6 selama {0} malam",
-  "Answer room 6": "Jawab kamar 6"
+  "Answer room 6": "Jawab kamar 6",
+  "Storm Night": "Malam Badai",
+  "The power is out. Your lamp is the only light, and the lightning shows the rest. Double wages on your first storm night each day.": "Listrik padam. Lampumu satu-satunya cahaya, dan kilat menunjukkan sisanya. Upah ganda untuk malam badai pertamamu setiap hari.",
+  "STORM NIGHT": "MALAM BADAI",
+  "The storm comes on {0}.": "Badai datang pada {0}.",
+  "Double wages tonight": "Upah ganda malam ini",
+  "Double wages again tomorrow": "Upah ganda lagi besok",
+  "Storm Night: double wages +{0}": "Malam Badai: upah ganda +{0}",
+  "Take the storm night": "Ambil malam badai",
+  "The storm comes on {0}": "Badai datang pada {0}"
 };

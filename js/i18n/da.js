@@ -596,5 +596,14 @@ export default {
   "A hidden ending. Room 6 remembers how you answer.": "En skjult slutning. Værelse 6 husker, hvordan du svarer.",
   "Answer the phone one last time": "Tag telefonen en sidste gang",
   "Be kind to room 6 on {0} nights": "Vær venlig mod værelse 6 i {0} nætter",
-  "Answer room 6": "Svar værelse 6"
+  "Answer room 6": "Svar værelse 6",
+  "Storm Night": "Stormnatten",
+  "The power is out. Your lamp is the only light, and the lightning shows the rest. Double wages on your first storm night each day.": "Strømmen er gået. Lampen er det eneste lys, og lynene viser resten. Dobbelt løn for den første stormnat hver dag.",
+  "STORM NIGHT": "STORMNATTEN",
+  "The storm comes on {0}.": "Stormen kommer den {0}.",
+  "Double wages tonight": "Dobbelt løn i nat",
+  "Double wages again tomorrow": "Dobbelt løn igen i morgen",
+  "Storm Night: double wages +{0}": "Stormnatten: dobbelt løn +{0}",
+  "Take the storm night": "Tag stormnatten",
+  "The storm comes on {0}": "Stormen kommer den {0}"
 };

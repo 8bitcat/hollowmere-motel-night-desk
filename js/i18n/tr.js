@@ -596,5 +596,14 @@ export default {
   "A hidden ending. Room 6 remembers how you answer.": "Gizli bir son. 6 Numara nasıl cevap verdiğini hatırlıyor.",
   "Answer the phone one last time": "Telefonu son bir kez aç",
   "Be kind to room 6 on {0} nights": "{0} gece boyunca 6 Numara'ya nazik ol",
-  "Answer room 6": "6 Numara'ya cevap ver"
+  "Answer room 6": "6 Numara'ya cevap ver",
+  "Storm Night": "Fırtına Gecesi",
+  "The power is out. Your lamp is the only light, and the lightning shows the rest. Double wages on your first storm night each day.": "Elektrikler kesildi. Tek ışık lamban, gerisini şimşekler gösteriyor. Her gün ilk fırtına gecene çift maaş.",
+  "STORM NIGHT": "FIRTINA GECESİ",
+  "The storm comes on {0}.": "Fırtına {0} tarihinde geliyor.",
+  "Double wages tonight": "Bu gece çift maaş",
+  "Double wages again tomorrow": "Yarın yine çift maaş",
+  "Storm Night: double wages +{0}": "Fırtına Gecesi: çift maaş +{0}",
+  "Take the storm night": "Fırtına gecesini al",
+  "The storm comes on {0}": "Fırtına {0} tarihinde geliyor"
 };

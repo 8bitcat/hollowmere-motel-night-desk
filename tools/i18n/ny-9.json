@@ -1,0 +1,145 @@
+{
+ "cs": {
+  "Storm Night": "Bouřková noc",
+  "The power is out. Your lamp is the only light, and the lightning shows the rest. Double wages on your first storm night each day.": "Vypadl proud. Lampa je jediné světlo a zbytek ukážou blesky. Dvojnásobná mzda za první bouřkovou noc každý den.",
+  "STORM NIGHT": "BOUŘKOVÁ NOC",
+  "The storm comes on {0}.": "Bouřka přijde {0}.",
+  "Double wages tonight": "Dnes dvojnásobná mzda",
+  "Double wages again tomorrow": "Dvojnásobná mzda zase zítra",
+  "Storm Night: double wages +{0}": "Bouřková noc: dvojnásobná mzda +{0}",
+  "Take the storm night": "Vzít bouřkovou noc",
+  "The storm comes on {0}": "Bouřka přijde {0}"
+ },
+ "da": {
+  "Storm Night": "Stormnatten",
+  "The power is out. Your lamp is the only light, and the lightning shows the rest. Double wages on your first storm night each day.": "Strømmen er gået. Lampen er det eneste lys, og lynene viser resten. Dobbelt løn for den første stormnat hver dag.",
+  "STORM NIGHT": "STORMNATTEN",
+  "The storm comes on {0}.": "Stormen kommer den {0}.",
+  "Double wages tonight": "Dobbelt løn i nat",
+  "Double wages again tomorrow": "Dobbelt løn igen i morgen",
+  "Storm Night: double wages +{0}": "Stormnatten: dobbelt løn +{0}",
+  "Take the storm night": "Tag stormnatten",
+  "The storm comes on {0}": "Stormen kommer den {0}"
+ },
+ "de": {
+  "Storm Night": "Sturmnacht",
+  "The power is out. Your lamp is the only light, and the lightning shows the rest. Double wages on your first storm night each day.": "Der Strom ist weg. Deine Lampe ist das einzige Licht, den Rest zeigen die Blitze. Doppelter Lohn für die erste Sturmnacht jeden Tag.",
+  "STORM NIGHT": "STURMNACHT",
+  "The storm comes on {0}.": "Der Sturm kommt am {0}.",
+  "Double wages tonight": "Heute Nacht doppelter Lohn",
+  "Double wages again tomorrow": "Morgen wieder doppelter Lohn",
+  "Storm Night: double wages +{0}": "Sturmnacht: doppelter Lohn +{0}",
+  "Take the storm night": "Sturmnacht übernehmen",
+  "The storm comes on {0}": "Der Sturm kommt am {0}"
+ },
+ "es": {
+  "Storm Night": "Noche de tormenta",
+  "The power is out. Your lamp is the only light, and the lightning shows the rest. Double wages on your first storm night each day.": "Se fue la luz. Tu lámpara es la única luz y los relámpagos muestran el resto. Sueldo doble en tu primera noche de tormenta de cada día.",
+  "STORM NIGHT": "NOCHE DE TORMENTA",
+  "The storm comes on {0}.": "La tormenta llega el {0}.",
+  "Double wages tonight": "Sueldo doble esta noche",
+  "Double wages again tomorrow": "Sueldo doble otra vez mañana",
+  "Storm Night: double wages +{0}": "Noche de tormenta: sueldo doble +{0}",
+  "Take the storm night": "Hacer la noche de tormenta",
+  "The storm comes on {0}": "La tormenta llega el {0}"
+ },
+ "fi": {
+  "Storm Night": "Myrskyyö",
+  "The power is out. Your lamp is the only light, and the lightning shows the rest. Double wages on your first storm night each day.": "Sähköt ovat poikki. Lamppu on ainoa valo, ja salamat näyttävät loput. Tuplapalkka päivän ensimmäisestä myrskyyöstä.",
+  "STORM NIGHT": "MYRSKYYÖ",
+  "The storm comes on {0}.": "Myrsky tulee {0}.",
+  "Double wages tonight": "Tuplapalkka tänä yönä",
+  "Double wages again tomorrow": "Tuplapalkka taas huomenna",
+  "Storm Night: double wages +{0}": "Myrskyyö: tuplapalkka +{0}",
+  "Take the storm night": "Ota myrskyvuoro",
+  "The storm comes on {0}": "Myrsky tulee {0}"
+ },
+ "fr": {
+  "Storm Night": "Nuit d'orage",
+  "The power is out. Your lamp is the only light, and the lightning shows the rest. Double wages on your first storm night each day.": "Plus de courant. Ta lampe est la seule lumière, les éclairs montrent le reste. Salaire double pour ta première nuit d'orage de chaque jour.",
+  "STORM NIGHT": "NUIT D'ORAGE",
+  "The storm comes on {0}.": "L'orage arrive le {0}.",
+  "Double wages tonight": "Salaire double cette nuit",
+  "Double wages again tomorrow": "Salaire double à nouveau demain",
+  "Storm Night: double wages +{0}": "Nuit d'orage : salaire double +{0}",
+  "Take the storm night": "Prendre la nuit d'orage",
+  "The storm comes on {0}": "L'orage arrive le {0}"
+ },
+ "id": {
+  "Storm Night": "Malam Badai",
+  "The power is out. Your lamp is the only light, and the lightning shows the rest. Double wages on your first storm night each day.": "Listrik padam. Lampumu satu-satunya cahaya, dan kilat menunjukkan sisanya. Upah ganda untuk malam badai pertamamu setiap hari.",
+  "STORM NIGHT": "MALAM BADAI",
+  "The storm comes on {0}.": "Badai datang pada {0}.",
+  "Double wages tonight": "Upah ganda malam ini",
+  "Double wages again tomorrow": "Upah ganda lagi besok",
+  "Storm Night: double wages +{0}": "Malam Badai: upah ganda +{0}",
+  "Take the storm night": "Ambil malam badai",
+  "The storm comes on {0}": "Badai datang pada {0}"
+ },
+ "it": {
+  "Storm Night": "Notte di tempesta",
+  "The power is out. Your lamp is the only light, and the lightning shows the rest. Double wages on your first storm night each day.": "È saltata la luce. La tua lampada è l'unica luce, i lampi mostrano il resto. Paga doppia per la prima notte di tempesta di ogni giorno.",
+  "STORM NIGHT": "NOTTE DI TEMPESTA",
+  "The storm comes on {0}.": "La tempesta arriva il {0}.",
+  "Double wages tonight": "Paga doppia stanotte",
+  "Double wages again tomorrow": "Paga doppia di nuovo domani",
+  "Storm Night: double wages +{0}": "Notte di tempesta: paga doppia +{0}",
+  "Take the storm night": "Fai la notte di tempesta",
+  "The storm comes on {0}": "La tempesta arriva il {0}"
+ },
+ "nb": {
+  "Storm Night": "Stormnatten",
+  "The power is out. Your lamp is the only light, and the lightning shows the rest. Double wages on your first storm night each day.": "Strømmen er borte. Lampen er det eneste lyset, og lynet viser resten. Dobbel lønn for den første stormnatten hver dag.",
+  "STORM NIGHT": "STORMNATTEN",
+  "The storm comes on {0}.": "Stormen kommer {0}.",
+  "Double wages tonight": "Dobbel lønn i natt",
+  "Double wages again tomorrow": "Dobbel lønn igjen i morgen",
+  "Storm Night: double wages +{0}": "Stormnatten: dobbel lønn +{0}",
+  "Take the storm night": "Ta stormnatten",
+  "The storm comes on {0}": "Stormen kommer {0}"
+ },
+ "nl": {
+  "Storm Night": "Stormnacht",
+  "The power is out. Your lamp is the only light, and the lightning shows the rest. Double wages on your first storm night each day.": "De stroom is uitgevallen. Je lamp is het enige licht, de bliksem toont de rest. Dubbel loon voor je eerste stormnacht elke dag.",
+  "STORM NIGHT": "STORMNACHT",
+  "The storm comes on {0}.": "De storm komt op {0}.",
+  "Double wages tonight": "Vannacht dubbel loon",
+  "Double wages again tomorrow": "Morgen weer dubbel loon",
+  "Storm Night: double wages +{0}": "Stormnacht: dubbel loon +{0}",
+  "Take the storm night": "Neem de stormnacht",
+  "The storm comes on {0}": "De storm komt op {0}"
+ },
+ "pl": {
+  "Storm Night": "Noc burzy",
+  "The power is out. Your lamp is the only light, and the lightning shows the rest. Double wages on your first storm night each day.": "Nie ma prądu. Lampa to jedyne światło, resztę pokazują błyskawice. Podwójna pensja za pierwszą noc burzy każdego dnia.",
+  "STORM NIGHT": "NOC BURZY",
+  "The storm comes on {0}.": "Burza przyjdzie {0}.",
+  "Double wages tonight": "Dziś podwójna pensja",
+  "Double wages again tomorrow": "Jutro znów podwójna pensja",
+  "Storm Night: double wages +{0}": "Noc burzy: podwójna pensja +{0}",
+  "Take the storm night": "Weź noc burzy",
+  "The storm comes on {0}": "Burza przyjdzie {0}"
+ },
+ "pt": {
+  "Storm Night": "Noite de tempestade",
+  "The power is out. Your lamp is the only light, and the lightning shows the rest. Double wages on your first storm night each day.": "A luz acabou. Sua lâmpada é a única luz, e os relâmpagos mostram o resto. Salário em dobro na primeira noite de tempestade de cada dia.",
+  "STORM NIGHT": "TEMPESTADE",
+  "The storm comes on {0}.": "A tempestade chega em {0}.",
+  "Double wages tonight": "Salário em dobro hoje",
+  "Double wages again tomorrow": "Salário em dobro de novo amanhã",
+  "Storm Night: double wages +{0}": "Noite de tempestade: salário em dobro +{0}",
+  "Take the storm night": "Pegar a noite de tempestade",
+  "The storm comes on {0}": "A tempestade chega em {0}"
+ },
+ "tr": {
+  "Storm Night": "Fırtına Gecesi",
+  "The power is out. Your lamp is the only light, and the lightning shows the rest. Double wages on your first storm night each day.": "Elektrikler kesildi. Tek ışık lamban, gerisini şimşekler gösteriyor. Her gün ilk fırtına gecene çift maaş.",
+  "STORM NIGHT": "FIRTINA GECESİ",
+  "The storm comes on {0}.": "Fırtına {0} tarihinde geliyor.",
+  "Double wages tonight": "Bu gece çift maaş",
+  "Double wages again tomorrow": "Yarın yine çift maaş",
+  "Storm Night: double wages +{0}": "Fırtına Gecesi: çift maaş +{0}",
+  "Take the storm night": "Fırtına gecesini al",
+  "The storm comes on {0}": "Fırtına {0} tarihinde geliyor"
+ }
+}

@@ -596,5 +596,14 @@ export default {
   "A hidden ending. Room 6 remembers how you answer.": "Piilotettu loppu. Huone 6 muistaa, miten vastaat.",
   "Answer the phone one last time": "Vastaa puhelimeen viimeisen kerran",
   "Be kind to room 6 on {0} nights": "Ole ystävällinen huoneelle 6 {0} yönä",
-  "Answer room 6": "Vastaa huoneelle 6"
+  "Answer room 6": "Vastaa huoneelle 6",
+  "Storm Night": "Myrskyyö",
+  "The power is out. Your lamp is the only light, and the lightning shows the rest. Double wages on your first storm night each day.": "Sähköt ovat poikki. Lamppu on ainoa valo, ja salamat näyttävät loput. Tuplapalkka päivän ensimmäisestä myrskyyöstä.",
+  "STORM NIGHT": "MYRSKYYÖ",
+  "The storm comes on {0}.": "Myrsky tulee {0}.",
+  "Double wages tonight": "Tuplapalkka tänä yönä",
+  "Double wages again tomorrow": "Tuplapalkka taas huomenna",
+  "Storm Night: double wages +{0}": "Myrskyyö: tuplapalkka +{0}",
+  "Take the storm night": "Ota myrskyvuoro",
+  "The storm comes on {0}": "Myrsky tulee {0}"
 };

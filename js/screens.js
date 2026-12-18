@@ -6,8 +6,8 @@ import { hit, button, iconButton, modal, scroll, endScroll, dot, scrollTo } from
 import { G, say1 } from './app.js';
 import { L, LANG, LANGS, setLang, langName, dagar } from './i18n.js';
 import { play, music, ambience, setMusic, setSfx, setEnv, musicOn, soundOn, envOn, radio } from './sound.js';
-import { RULES, STORY, ENDINGS, ENDING_ORDER, BOOK_ENDINGS, R6_CHOICES, R6_KIND_NEED, GEAR, GEAR_ORDER, MORE, FREE_NIGHTS, LAST_NIGHT, SECRET_NIGHT, RULE_NIGHT, newRules, LAKE_FIRST, LAKE_LAST, LAKE_FREE, isLake, lakeNo, REGISTER, REGISTER_ORDER, LOST, LOST_ORDER, LOST_REWARD, DECOR, DECOR_ORDER, ROOMS, ROOM_RENT, MISSIONS, MISSION_PAY, MISSION_BONUS, EVENT, WHATS_NEW } from './data.js';
-import { S, persist, canPlay, lockedByPay, owns, ORDER, shopOrder, PRODUCTS, hasGear, buyGear, roomsDone, nextRoom, roomDone, rent, buyRoom, giftReady, takeGift, GIFTS, streakNow, dailyDone, nick, rollNick, perfectNights, lakeOpen, lakeNight, regCount, lostCount, hasDecor, buyDecor, useDecor, missions, claimMission, missionsReady, eventOn, eventGiftReady, takeEventGift, today } from './state.js';
+import { RULES, STORY, ENDINGS, ENDING_ORDER, BOOK_ENDINGS, R6_CHOICES, R6_KIND_NEED, GEAR, GEAR_ORDER, MORE, FREE_NIGHTS, LAST_NIGHT, SECRET_NIGHT, RULE_NIGHT, newRules, LAKE_FIRST, LAKE_LAST, LAKE_FREE, isLake, lakeNo, REGISTER, REGISTER_ORDER, LOST, LOST_ORDER, LOST_REWARD, DECOR, DECOR_ORDER, ROOMS, ROOM_RENT, STORM, MISSIONS, MISSION_PAY, MISSION_BONUS, EVENT, WHATS_NEW } from './data.js';
+import { S, persist, canPlay, lockedByPay, owns, ORDER, shopOrder, PRODUCTS, hasGear, buyGear, roomsDone, nextRoom, roomDone, rent, buyRoom, giftReady, takeGift, GIFTS, streakNow, dailyDone, nick, rollNick, perfectNights, lakeOpen, lakeNight, regCount, lostCount, hasDecor, buyDecor, useDecor, missions, claimMission, missionsReady, eventOn, eventGiftReady, takeEventGift, stormOn, stormBonusReady, today } from './state.js';
 import { buy, restore, priceText, canBuy, priceKnown } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { vanner } from './vanner.js';
@@ -41,6 +41,12 @@ export const endlessOpen = () => !!S.done[FREE_NIGHTS];
 export function playEndless() {
   if (!endlessOpen()) { say1(L(['The endless shift opens after night 7.', 'Oändligt nattskift öppnar efter natt 7.'])); return; }
   G.st8('oandlig_start'); startNight(Math.min(Math.max(...Object.keys(S.done).map(Number).filter((k) => k <= LAST_NIGHT), 7), LAST_NIGHT), { endless: true });
+}
+// s6: stormnatten – reglerna från den längsta natten man klarat (minst natt 3)
+export function playStorm() {
+  if (!stormOn()) { say1(L(['The storm comes on {0}.', 'Stormen kommer den {0}.'], STORM.from.slice(5).replace('-', '/'))); return; }
+  const best = Math.max(0, ...Object.keys(S.done).map(Number).filter((k) => k <= LAST_NIGHT));
+  startNight(Math.min(LAST_NIGHT, Math.max(3, best)), { storm: true });
 }
 export function playDaily() { if (dailyDone()) { G.show('dailydone'); return; } startNight(0, { daily: true }); }
 
@@ -137,9 +143,16 @@ export function drawHome(c) {
     text(c, lab, x + 13, y + 30 + (trapp && i % 2 ? 9 : 0), { align: 'c', color: PAL.sage2 });
   });
   y += trapp ? 54 : 46;
-  // händelsen (Sjöflygeln öppnar) i stället för nästa mål medan den pågår
+  // händelsen (Sjöflygeln öppnar, stormnatten) i stället för nästa mål medan den pågår
   const nx = Math.min(S.night, LAST_NIGHT), fresh = newRules(nx);
-  if (eventOn() && y + 26 < V.H - V.bot - 14) {
+  if (stormOn() && y + 26 < V.H - V.bot - 14) {
+    panel(c, cx + 8, y, cw - 16, 26, 'crt');
+    icon(c, 'lamp', cx + 12, y + 5, PAL.crt0, PAL.crt1);
+    para(c, L(STORM.name) + ' · ' + L(['until {0}', 'till {0}'], STORM.to.slice(5).replace('-', '/')), cx + 30, y + 4, cw - 44, { color: PAL.crt0 });
+    text(c, stormBonusReady() ? L(['Double wages tonight', 'Dubbel lön i natt']) : L(['Double wages again tomorrow', 'Dubbel lön igen i morgon']), cx + 30, y + 15, { color: PAL.crt1 });
+    if (stormBonusReady()) dot(c, cx + cw - 12, y - 2);
+    hit(cx + 8, y, cw - 16, 26, () => G.show('storm'));
+  } else if (eventOn() && y + 26 < V.H - V.bot - 14) {
     panel(c, cx + 8, y, cw - 16, 26, 'brass');
     icon(c, 'star', cx + 12, y + 5, PAL.ink, PAL.brass0);
     para(c, L(EVENT.name) + ' · ' + L(['until {0}', 'till {0}'], EVENT.to.slice(5).replace('-', '/')), cx + 30, y + 4, cw - 44, { color: PAL.ink });
@@ -371,9 +384,9 @@ M.story = (c, d) => {
 
 // gryningen: hur det gick, lönen, berättelsen och utrustningen
 M.dawn = (c, d) => {
-  const iw = Math.min(230, V.cw - 8) - 14, st = STORY[d.n];
+  const iw = Math.min(230, V.cw - 8) - 14, st = d.stormNight ? null : STORY[d.n];
   const storyH = st ? (wrap(L(st[0]), iw).length + wrap(L(st[1]), iw).length) * LINE + 9 : 0;
-  const extra = (d.found ? 26 : 0) + (d.bonus ? 12 : 0) + (d.hyra ? 12 : 0);
+  const extra = (d.found ? 26 : 0) + (d.bonus ? 12 : 0) + (d.hyra ? 12 : 0) + (d.storm ? 12 : 0);
   const r = modal(c, 230, Math.min(V.H - V.top - V.bot - 20, 13 + 22 + 12 + 30 + 14 + storyH + 6 + 52 + 20 + extra), L(['Dawn – 06:00', 'Gryning – 06:00']), null, 'paper');
   let y = r.y;
   // a5: stjärnorna kommer en i taget, gästerna vänds en och en och lönen räknas upp (tryck för att hoppa fram)
@@ -398,8 +411,9 @@ M.dawn = (c, d) => {
     text(c, x.g.rule ? '✗' : '✓', gx + 7, y + 18, { align: 'c', color: x.g.rule ? PAL.red : PAL.moss });
   });
   y += 30;
-  const lon = Math.max(0, d.pay) + (d.bonus || 0) + (d.hyra || 0), f = Math.max(0, Math.min(1, (age - payT) / 0.8)), nu = Math.round(lon * f);
+  const lon = Math.max(0, d.pay) + (d.bonus || 0) + (d.hyra || 0) + (d.storm || 0), f = Math.max(0, Math.min(1, (age - payT) / 0.8)), nu = Math.round(lon * f);
   text(c, L(['Wages tonight: {0}   ·   Saved: {1}', 'Lön i natt: {0}   ·   Sparat: {1}'], nu, S.pay - lon + nu), r.x + r.w / 2, y, { align: 'c', color: PAL.brass3 }); y += 14;
+  if (d.storm) { text(c, L(['Storm Night: double wages +{0}', 'Stormnatten: dubbel lön +{0}'], d.storm), r.x + r.w / 2, y - 2, { align: 'c', color: PAL.red }); y += 12; }
   if (d.hyra) { text(c, L(['Rent from {0} renovated rooms: +{1}', 'Hyra från {0} rustade rum: +{1}'], roomsDone(), d.hyra), r.x + r.w / 2, y - 2, { align: 'c', color: PAL.moss }); y += 12; }
   if (d.bonus) { text(c, L(['Lake Wing Opening: +{0} wages', 'Sjöflygeln öppnar: +{0} i lön'], d.bonus), r.x + r.w / 2, y - 2, { align: 'c', color: PAL.red }); y += 12; }
   if (d.found) {
@@ -408,10 +422,10 @@ M.dawn = (c, d) => {
     hit(r.x, y - 2, r.w, 24, () => G.show('lostitem', { k: d.found }));
     y += 26;
   }
-  const s = STORY[d.n];
+  const s = d.stormNight ? null : STORY[d.n];
   if (s) { y += para(c, L(s[0]), r.x, y, r.w, { color: PAL.ink }) * LINE + 3; y += para(c, L(s[1]), r.x, y, r.w, { color: PAL.red }) * LINE + 6; }
   const by = r.y + r.h - 26;
-  const nextOk = isLake(d.n) ? d.n < LAKE_LAST : d.n < LAST_NIGHT && d.n !== SECRET_NIGHT;
+  const nextOk = !d.stormNight && (isLake(d.n) ? d.n < LAKE_LAST : d.n < LAST_NIGHT && d.n !== SECRET_NIGHT);
   button(c, r.x, by - 26, r.w, 22, L(['Equipment for your wages', 'Utrustning för lönen']), () => G.show('gear'), { kind: 'paper', icon: 'lamp' });
   if (nextOk) {
     button(c, r.x, by, Math.floor(r.w / 2) - 2, 24, L(['Lobby', 'Lobbyn']), () => { G.close(); goHome(); }, { kind: 'dark' });
@@ -843,6 +857,16 @@ M.decor = (c) => {
     }, { kind: on ? 'dark' : own ? 'crt' : dd.cost && S.pay >= dd.cost ? 'brass' : 'dark', disabled: on, icon: !own && dd.cost ? 'key' : null });
     y += 30;
   }
+};
+// s6: stormnatten
+M.storm = (c) => {
+  const iw = Math.min(222, V.cw - 8) - 14, th = wrap(L(STORM.text), iw).length * LINE;
+  const r = modal(c, 222, 40 + th + 14 + 30 + 4, L(STORM.name), G.close, 'crt');
+  let y = r.y + 2;
+  y += para(c, L(STORM.text), r.x, y, r.w, { color: PAL.crt0 }) * LINE + 4;
+  text(c, `${STORM.from} – ${STORM.to}`, r.x + r.w / 2, y, { align: 'c', color: PAL.crt1 });
+  const on = stormOn();
+  button(c, r.x, r.y + r.h - 26, r.w, 24, on ? L(['Take the storm night', 'Ta stormnatten']) : L(['The storm comes on {0}', 'Stormen kommer den {0}'], STORM.from.slice(5).replace('-', '/')), () => { if (!on) return; G.close(); playStorm(); }, { kind: on ? 'brass' : 'dark', icon: on ? 'lamp' : 'lock', disabled: !on });
 };
 M.event = (c) => {
   const r = modal(c, 222, 140, L(EVENT.name), G.close, 'paper');

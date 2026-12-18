@@ -596,5 +596,14 @@ export default {
   "A hidden ending. Room 6 remembers how you answer.": "Skrytý konec. Pokoj 6 si pamatuje, jak odpovídáš.",
   "Answer the phone one last time": "Vzít telefon naposledy",
   "Be kind to room 6 on {0} nights": "Mluv s pokojem 6 laskavě po {0} nocí",
-  "Answer room 6": "Odpovědět pokoji 6"
+  "Answer room 6": "Odpovědět pokoji 6",
+  "Storm Night": "Bouřková noc",
+  "The power is out. Your lamp is the only light, and the lightning shows the rest. Double wages on your first storm night each day.": "Vypadl proud. Lampa je jediné světlo a zbytek ukážou blesky. Dvojnásobná mzda za první bouřkovou noc každý den.",
+  "STORM NIGHT": "BOUŘKOVÁ NOC",
+  "The storm comes on {0}.": "Bouřka přijde {0}.",
+  "Double wages tonight": "Dnes dvojnásobná mzda",
+  "Double wages again tomorrow": "Dvojnásobná mzda zase zítra",
+  "Storm Night: double wages +{0}": "Bouřková noc: dvojnásobná mzda +{0}",
+  "Take the storm night": "Vzít bouřkovou noc",
+  "The storm comes on {0}": "Bouřka přijde {0}"
 };

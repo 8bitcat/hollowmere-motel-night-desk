@@ -596,5 +596,14 @@ export default {
   "A hidden ending. Room 6 remembers how you answer.": "Een verborgen einde. Kamer 6 onthoudt hoe je antwoordt.",
   "Answer the phone one last time": "Neem nog één keer de telefoon op",
   "Be kind to room 6 on {0} nights": "Wees {0} nachten aardig tegen kamer 6",
-  "Answer room 6": "Kamer 6 antwoorden"
+  "Answer room 6": "Kamer 6 antwoorden",
+  "Storm Night": "Stormnacht",
+  "The power is out. Your lamp is the only light, and the lightning shows the rest. Double wages on your first storm night each day.": "De stroom is uitgevallen. Je lamp is het enige licht, de bliksem toont de rest. Dubbel loon voor je eerste stormnacht elke dag.",
+  "STORM NIGHT": "STORMNACHT",
+  "The storm comes on {0}.": "De storm komt op {0}.",
+  "Double wages tonight": "Vannacht dubbel loon",
+  "Double wages again tomorrow": "Morgen weer dubbel loon",
+  "Storm Night: double wages +{0}": "Stormnacht: dubbel loon +{0}",
+  "Take the storm night": "Neem de stormnacht",
+  "The storm comes on {0}": "De storm komt op {0}"
 };

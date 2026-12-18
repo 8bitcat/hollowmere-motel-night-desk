@@ -596,5 +596,14 @@ export default {
   "A hidden ending. Room 6 remembers how you answer.": "Um final escondido. O quarto 6 lembra como você responde.",
   "Answer the phone one last time": "Atender o telefone uma última vez",
   "Be kind to room 6 on {0} nights": "Seja gentil com o quarto 6 por {0} noites",
-  "Answer room 6": "Responder ao quarto 6"
+  "Answer room 6": "Responder ao quarto 6",
+  "Storm Night": "Noite de tempestade",
+  "The power is out. Your lamp is the only light, and the lightning shows the rest. Double wages on your first storm night each day.": "A luz acabou. Sua lâmpada é a única luz, e os relâmpagos mostram o resto. Salário em dobro na primeira noite de tempestade de cada dia.",
+  "STORM NIGHT": "TEMPESTADE",
+  "The storm comes on {0}.": "A tempestade chega em {0}.",
+  "Double wages tonight": "Salário em dobro hoje",
+  "Double wages again tomorrow": "Salário em dobro de novo amanhã",
+  "Storm Night: double wages +{0}": "Noite de tempestade: salário em dobro +{0}",
+  "Take the storm night": "Pegar a noite de tempestade",
+  "The storm comes on {0}": "A tempestade chega em {0}"
 };

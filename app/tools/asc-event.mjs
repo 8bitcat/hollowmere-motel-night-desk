@@ -32,7 +32,7 @@ async function alla(p) { const out = []; let next = p; while (next) { const j = 
 const steg = async (namn, fn) => { try { const r = await fn(); console.log(`✓ ${namn}${r ? ' – ' + r : ''}`); } catch (e) { console.log(`✗ ${namn}\n  ${e.message}`); process.exitCode = 1; } };
 
 // appens språk i App Store Connect
-const LOC = { sv: 'sv', en: 'en-US' };
+const LOC = { sv: 'sv', en: 'en-US', de: 'de-DE', fr: 'fr-FR', es: 'es-ES', it: 'it', pt: 'pt-BR', nl: 'nl-NL', nb: 'no', da: 'da', fi: 'fi', pl: 'pl', tr: 'tr', id: 'id', cs: 'cs' };
 // text per språk: [namn ≤30, kort ≤50, lång ≤120] – Apple tillåter inga emojier
 export const EVENTS = {
   // 1.1: Sjöflygeln öppnar (js/data.js EVENT). Länken öppnar Sjöflygeln (js/main.js appUrlOpen). Tiderna ska stämma med
@@ -43,6 +43,28 @@ export const EVENTS = {
     text: {
       sv: ['Sjöflygeln öppnar', 'Åtta nya nätter på den frusna sjön', 'Sex nya regler, 25 varelser att avslöja och dubbel lön i Sjöflygeln. Klarar du isen till gryningen?'],
       en: ['The Lake Wing Opens', 'Eight new nights on the frozen lake', 'Six new rules, 25 creatures to unmask and double wages in the Lake Wing. Can you last on the ice until dawn?'],
+    },
+  },
+  // s6: stormnatten (js/data.js STORM). Länken öppnar stormrutan (js/main.js appUrlOpen). Bilderna utan text: app/store/event/storm/.
+  storm: {
+    ref: 'Stormnatten 2027', lank: 'hollowmere://storm', badge: 'SPECIAL_EVENT', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'HIGH',
+    publish: '2027-01-23T08:00:00Z', start: '2027-02-06T08:00:00Z', slut: '2027-02-20T22:00:00Z',
+    text: {
+      en: ['Storm Night', 'The power is out at Hollowmere', 'A storm night where your lamp is the only light and the lightning shows the rest. Double wages every day.'],
+      sv: ['Stormnatten', 'Strömmen har gått på Hollowmere', 'En stormnatt där lampan är enda ljuset och blixtarna visar resten. Dubbel lön varje dag.'],
+      de: ['Sturmnacht', 'Stromausfall im Hollowmere', 'Eine Sturmnacht: Deine Lampe ist das einzige Licht, den Rest zeigen die Blitze. Doppelter Lohn jeden Tag.'],
+      fr: ['Nuit d\'orage', 'Panne de courant à Hollowmere', 'Une nuit d\'orage : ta lampe est la seule lumière, les éclairs montrent le reste. Salaire double chaque jour.'],
+      es: ['Noche de tormenta', 'Se fue la luz en Hollowmere', 'Una noche de tormenta: tu lámpara es la única luz y los relámpagos muestran el resto. Sueldo doble cada día.'],
+      it: ['Notte di tempesta', 'Salta la luce all\'Hollowmere', 'Una notte di tempesta: la lampada è l\'unica luce e i lampi mostrano il resto. Paga doppia ogni giorno.'],
+      pt: ['Noite de tempestade', 'A luz acabou no Hollowmere', 'Uma noite de tempestade: a lâmpada é a única luz e os relâmpagos mostram o resto. Salário em dobro todo dia.'],
+      nl: ['Stormnacht', 'Stroomuitval in Hollowmere', 'Een stormnacht: je lamp is het enige licht en de bliksem toont de rest. Elke dag dubbel loon.'],
+      nb: ['Stormnatten', 'Strømmen er borte på Hollowmere', 'En stormnatt der lampen er det eneste lyset og lynet viser resten. Dobbel lønn hver dag.'],
+      da: ['Stormnatten', 'Strømmen er gået på Hollowmere', 'En stormnat, hvor lampen er det eneste lys, og lynene viser resten. Dobbelt løn hver dag.'],
+      fi: ['Myrskyyö', 'Sähköt poikki Hollowmeressa', 'Myrskyyö, jossa lamppu on ainoa valo ja salamat näyttävät loput. Tuplapalkka joka päivä.'],
+      pl: ['Noc burzy', 'Brak prądu w Hollowmere', 'Noc burzy: lampa jest jedynym światłem, a błyskawice pokazują resztę. Podwójna pensja każdego dnia.'],
+      tr: ['Fırtına Gecesi', 'Hollowmere\'de elektrik kesildi', 'Tek ışığın lamban olduğu, gerisini şimşeklerin gösterdiği bir fırtına gecesi. Her gün çift maaş.'],
+      id: ['Malam Badai', 'Listrik padam di Hollowmere', 'Malam badai: lampumu satu-satunya cahaya dan kilat menunjukkan sisanya. Upah ganda setiap hari.'],
+      cs: ['Bouřková noc', 'V Hollowmere vypadl proud', 'Bouřková noc, kdy je lampa jediným světlem a zbytek ukážou blesky. Každý den dvojnásobná mzda.'],
     },
   },
 };

@@ -155,6 +155,9 @@ export const MISSION_PAY = 25, MISSION_BONUS = 50;
 // Under händelsen: ett Sjöflygel-uppdrag varje dag, dubbel lön i Sjöflygeln och en extra gåva om dagen.
 export const EVENT = { id: 'sjoflygeln', from: '2026-12-20', to: '2027-01-17', name: ['Lake Wing Opening', 'Sjöflygeln öppnar'], text: ['Double wages in the Lake Wing, a Lake Wing task every day and an extra gift.', 'Dubbel lön i Sjöflygeln, ett uppdrag i Sjöflygeln varje dag och en extra gåva.'] };
 
+// s6: stormnatten i februari (App Store-händelsen «Stormnatten», app/tools/asc-event.mjs storm – tiderna ska stämma)
+export const STORM = { id: 'storm', from: '2027-02-06', to: '2027-02-20', name: ['Storm Night', 'Stormnatten'], text: ['The power is out. Your lamp is the only light, and the lightning shows the rest. Double wages on your first storm night each day.', 'Strömmen är borta. Lampan är det enda ljuset, och blixtarna visar resten. Dubbel lön för första stormnatten varje dag.'] };
+
 // ---------- nyheter i versionen (visas en gång efter uppdateringen) ----------
 export const WHATS_NEW = { v: '1.3', title: ['New at Hollowmere', 'Nytt på Hollowmere'], lines: [
   ['Endless shift: guests until three mistakes', 'Oändligt nattskift: gäster tills tre fel'],

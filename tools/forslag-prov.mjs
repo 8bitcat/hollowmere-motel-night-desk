@@ -485,6 +485,34 @@ if (med('rum6')) {
   await pg.context().close();
 }
 
+// ---------- s6: stormnatten 6–20 feb ----------
+if (med('storm')) {
+  const pg = await sida(LANG_SAVE, '&dag=2027-02-10', { own: { guestbook: 1 } });
+  await stang(pg); await vent(pg, 300); await bild(pg, 's6-lobbyn');
+  await visa(pg, 'storm'); await bild(pg, 's6-rutan');
+  await ev(pg, async () => { window.__hm.G.close(); (await import('/js/screens.js')).playStorm(); }); await vent(pg, 300); await stang(pg);
+  await pg.waitForFunction(() => window.__hm.N?.phase === 'desk', null, { timeout: 15000 });
+  const st = await ev(pg, () => ({ storm: window.__hm.N.storm, n: window.__hm.N.n, g: window.__hm.N.guests.length, lamp: window.__hm.N.lampMax, cam: window.__hm.N.camAt }));
+  kolla(st.storm && st.n === 8 && st.g === 6 && st.cam === -1, `stormnatten startar med reglerna från natt 8: ${JSON.stringify(st)}`);
+  await ev(pg, () => { window.__hm.N.boltNext = 1e9; window.__hm.N.bolt = -9; }); await vent(pg, 300); await bild(pg, 's6-morkt');
+  await ev(pg, () => { window.__hm.N.lampOn = true; }); await vent(pg, 300); await bild(pg, 's6-lampan');
+  await ev(pg, () => { window.__hm.N.lampOn = false; window.__bl = setInterval(() => { window.__hm.N.bolt = window.__hm.G.t - 0.05; }, 10); }); await vent(pg, 100); await bild(pg, 's6-blixten');
+  // bilden till App Store-händelsen: scenen utan text (ingen pratbubbla), lampan tänd och blixten i fönstret
+  const ram = await ev(pg, () => { clearInterval(window.__bl); const N = window.__hm.N; N.bolt = -9; N.boltNext = 1e9; N.lampOn = true; N.bubble = null; window.__bubbla = setInterval(() => { N.bubble = null; }, 10); const P = window.__hm.lay(), k = window.__hm.V.S; return { x: P.cx * k, y: P.sy * k, w: P.cw * k, h: P.SH * k }; });
+  await vent(pg, 120); await pg.screenshot({ path: path.join(OUT, 's6-event.png') }); fs.writeFileSync(path.join(OUT, 's6-event.json'), JSON.stringify(ram));
+  await ev(pg, () => { clearInterval(window.__bl); clearInterval(window.__bubbla); window.__hm.N.lampOn = false; });
+  const d = await ev(pg, () => { const S = window.__hm.S, a = S.pay; window.__hm.G.onDawn({ n: 8, storm: true, stars: 3, pay: 30, mistakes: 0, results: [] }); const b = S.pay; window.__hm.G.queue.length = 0; window.__hm.G.onDawn({ n: 8, storm: true, stars: 3, pay: 30, mistakes: 0, results: [] }); return { forsta: b - a, andra: S.pay - b, night: S.night }; });
+  kolla(d.forsta === 60 && d.andra === 30 && d.night === 9, `dubbel lön första stormnatten, sedan vanlig: ${JSON.stringify(d)}`);
+  await ev(pg, () => { const G = window.__hm.G; G.queue.length = 0; if (G.modal) G.close(); G.show('dawn', { n: 8, stars: 3, results: [], pay: 30, bonus: 0, hyra: 0, storm: 30, stormNight: true }); }); await vent(pg, 2500); await bild(pg, 's6-gryningen');
+  const o = await ovf(pg); kolla(!o.length, `ingen text utanför: ${o.join(' | ')}`);
+  await pg.context().close();
+  const p2 = await sida(LANG_SAVE, '&dag=2027-01-30');
+  const fore = await ev(p2, async () => (await import('/js/state.js')).stormOn());
+  kolla(fore === false, 'ingen storm före 6 feb');
+  await visa(p2, 'storm'); await bild(p2, 's6-rutan-fore');
+  await p2.context().close();
+}
+
 // ---------- 1.3: «Nytt på Hollowmere» ----------
 if (med('nytt')) {
   const pg = await sida({ ...LANG_SAVE, seen: { wn: '1.2' } }, '&dag=2026-12-18');

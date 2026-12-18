@@ -4,7 +4,7 @@ import { text } from './font.js';
 import { initInput, begin, end, scrollTo } from './ui.js';
 import { G, drawTalk, drawToast, say1, talking } from './app.js';
 import { L, dagar } from './i18n.js';
-import { S, isNew, persist, markDay, streakNow, today, owns, bumpStreak, finishNight, failNight, rent, missionEvent, findLost, eventOn, lakeOpen } from './state.js';
+import { S, isNew, persist, markDay, streakNow, today, owns, bumpStreak, finishNight, failNight, rent, takeStormBonus, stormOn, missionEvent, findLost, eventOn, lakeOpen } from './state.js';
 import { LAST_NIGHT, SECRET_NIGHT, FREE_NIGHTS, LAKE_FIRST, LAKE_LAST, LAKE_FREE, isLake, WHATS_NEW } from './data.js';
 import { gcStart, gcCheck } from './gamecenter.js';
 import { drawHome, drawBook, drawModal, playNight, goHome } from './screens.js';
@@ -32,17 +32,18 @@ G.onDawn = (n) => {
   if (n.daily) return;
   // Sjöflygeln öppnar: dubbel lön i Sjöflygeln under händelsen
   const bonus = isLake(n.n) && eventOn() ? Math.max(0, n.pay) : 0;
+  const storm = n.storm && takeStormBonus() ? Math.max(0, n.pay) : 0;   // s6: dubbel lön för första stormnatten varje dag
   const hyra = n.pay > 0 ? rent() : 0;   // s5: rummen som rustats ger hyra efter varje klarad natt
-  const fr = finishNight(n.n, n.stars, n.pay + bonus + hyra, n.mistakes);
+  const fr = finishNight(n.n, n.stars, n.pay + bonus + hyra + storm, n.mistakes);
   if (n.n === 1 && fr.first) G.st8('forsta_vinst');
-  G.st8(isLake(n.n) ? `sjo_${n.n - LAKE_FIRST + 1}_klar` : `natt_${Math.min(n.n, 21)}_klar`);
+  G.st8(n.storm ? 'storm_klar' : isLake(n.n) ? `sjo_${n.n - LAKE_FIRST + 1}_klar` : `natt_${Math.min(n.n, 21)}_klar`);
   mission('nights'); if (n.stars === 3) mission('perfect'); if (isLake(n.n)) mission('lake');
   const found = findLost(n.n);
   if (found) { G.st8(found.complete ? 'hittegods_komplett' : 'hittegods'); setTimeout(() => play('hittat', 0.8), 1600); }
   gcCheck();
   vanner.rapportera({ dag: today(), stjarnor: n.stars, tips: n.n, ledtradar: n.mistakes, streak: streakNow(), rang: S.night });
   if (n.n === LAST_NIGHT) { G.show('choice'); return; }
-  G.show('dawn', { n: n.n, stars: n.stars, results: n.results, pay: n.pay, bonus, hyra, found: found?.k });
+  G.show('dawn', { n: n.n, stars: n.stars, results: n.results, pay: n.pay, bonus, hyra, storm, found: found?.k, stormNight: n.storm });
   if (found?.complete) G.show('lostitem', { k: found.k, complete: true });
   // Sjöflygeln öppnar efter natt 7 (första gången), och erbjudandet kommer efter den fria natten
   if (n.n === FREE_NIGHTS && fr.first && !S.seen.lakeOpenShown) { S.seen.lakeOpenShown = 1; persist(); G.show('lakeopen', {}); }
@@ -106,7 +107,7 @@ function boot() {
   // djuplänkar: hollowmere://v/<kod> lägger till en vän, hollowmere://sjoflygeln (App Store-händelsen) visar Sjöflygeln
   try {
     const App = window.Capacitor?.Plugins?.App;
-    App?.addListener?.('appUrlOpen', async (e) => { if (/sjoflygeln/.test(e?.url || '')) { G.st8('event_lank'); if (G.screen !== 'night') { G.go('home'); G.show(eventOn() ? 'event' : 'lakeopen', { locked: !lakeOpen() }); } return; } const k = vanner.kodUrLank?.(e?.url || ''); if (!k) return; const res = await vanner.laggTill(k); if (res?.ok) { say1(L(['Friend added!', 'Vän tillagd!'])); G.show('friends'); } });
+    App?.addListener?.('appUrlOpen', async (e) => { if (/storm/.test(e?.url || '')) { G.st8('storm_lank'); if (G.screen !== 'night') { G.go('home'); G.show('storm'); } return; } if (/sjoflygeln/.test(e?.url || '')) { G.st8('event_lank'); if (G.screen !== 'night') { G.go('home'); G.show(eventOn() ? 'event' : 'lakeopen', { locked: !lakeOpen() }); } return; } const k = vanner.kodUrLank?.(e?.url || ''); if (!k) return; const res = await vanner.laggTill(k); if (res?.ok) { say1(L(['Friend added!', 'Vän tillagd!'])); G.show('friends'); } });
   } catch { /* ok */ }
 }
 boot();

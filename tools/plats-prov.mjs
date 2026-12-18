@@ -34,6 +34,9 @@ const res = await pg.evaluate(async () => {
     for (const [t, a, max] of [[["I'm here. I'm listening.", 'Jag är här. Jag lyssnar.'], [], 196], [['What happened here in 1961?', 'Vad hände här 1961?'], [], 196], [['This line is for guests.', 'Den här linjen är för gäster.'], [], 196],
       [['Answer the phone one last time', 'Svara i telefonen en sista gång'], [], 186], [['Be kind to room 6 on {0} nights', 'Var snäll mot rum 6 under {0} nätter'], [6], 212], [['Answer room 6', 'Svara rum 6'], [], 190], [['The Last Call', 'Sista samtalet'], [], 190]]) { const s = i.L(t, ...a); if (f.textW(s) > max) ut.push(`${id} rum 6 «${s}» ${f.textW(s)}px > ${max}`); }
     { const s = i.L(['The Last Call', 'Sista samtalet']); const n = f.wrap(s, Math.floor((cw - 16) / 3) - 8).length; if (n > 2) ut.push(`${id} arkivrutan ${n} rader: «${s}»`); }
+    // s6: stormnatten
+    for (const [t, a, max] of [[['STORM NIGHT', 'STORMNATTEN'], [], P.cw / 2 - 30], [['Double wages again tomorrow', 'Dubbel lön igen i morgon'], [], cw - 50], [['Storm Night: double wages +{0}', 'Stormnatten: dubbel lön +{0}'], [60], 210], [['Take the storm night', 'Ta stormnatten'], [], 180], [['The storm comes on {0}', 'Stormen kommer den {0}'], ['02/06'], 180]]) { const s = i.L(t, ...a); if (f.textW(s) > max) ut.push(`${id} storm «${s}» ${f.textW(s)}px > ${max}`); }
+    { const s = i.L(['Storm Night', 'Stormnatten']) + ' · ' + i.L(['until {0}', 'till {0}'], '02/20'); if (f.wrap(s, cw - 44).length > 1) ut.push(`${id} stormbanner två rader: «${s}»`); }
     for (const t of [['Listen! Someone is knocking …', 'Lyssna! Det knackar …'], ['ONCE MORE – WATCH THE DOORS', 'EN GÅNG TILL – TITTA PÅ DÖRRARNA']]) { const s = i.L(t); if (f.textW(s) > cw - 16) ut.push(`${id} knackrubrik «${s}» ${f.textW(s)}px > ${cw - 16}`); }
   }
   return ut;

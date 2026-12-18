@@ -1,5 +1,5 @@
 // Sparläget (hollowmere.save) och köpen (hollowmere.kop, för sig så att inget i spelet kan ta bort ett köp).
-import { NICK_A, NICK_B, GEAR, ROOMS, ROOM_RENT, FREE_NIGHTS, LAST_NIGHT, SECRET_NIGHT, LAKE_FIRST, LAKE_LAST, LAKE_FREE, isLake, LOST, LOST_ORDER, LOST_REWARD, DECOR, MISSIONS, MISSION_PAY, MISSION_BONUS, EVENT } from './data.js';
+import { STORM, NICK_A, NICK_B, GEAR, ROOMS, ROOM_RENT, FREE_NIGHTS, LAST_NIGHT, SECRET_NIGHT, LAKE_FIRST, LAKE_LAST, LAKE_FREE, isLake, LOST, LOST_ORDER, LOST_REWARD, DECOR, MISSIONS, MISSION_PAY, MISSION_BONUS, EVENT } from './data.js';
 
 const KEY = 'hollowmere.save', KOP_KEY = 'hollowmere.kop';
 const fresh = () => ({
@@ -163,6 +163,10 @@ export function useDecor(k) { const d = DECOR[k]; if (!d || !hasDecor(k)) return
 export const decorNow = (kind) => { const k = S.decor[kind]; return DECOR[k] && hasDecor(k) ? DECOR[k] : DECOR[kind === 'bell' ? 'bell_brass' : 'wall_sage']; };
 
 // ---------- händelsen ----------
+// s6: stormnatten – dubbel lön för första stormnatten varje dag
+export const stormOn = () => { const t = today(); return t >= STORM.from && t <= STORM.to; };
+export const stormBonusReady = () => stormOn() && S.ev.storm !== today();
+export function takeStormBonus() { if (!stormBonusReady()) return false; S.ev.storm = today(); persist(); return true; }
 export const eventOn = () => { const t = today(); return t >= EVENT.from && t <= EVENT.to; };
 export const eventGiftReady = () => eventOn() && S.ev.gift !== today();
 export function takeEventGift() { if (!eventGiftReady()) return 0; S.ev.gift = today(); S.pay += 40; persist(); return 40; }

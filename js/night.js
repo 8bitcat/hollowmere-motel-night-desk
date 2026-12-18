@@ -19,13 +19,13 @@ const LAMP_S = 16;           // sekunder ljus per streck
 
 // ---------- start ----------
 export function startNight(n, opts = {}) {
-  const daily = !!opts.daily, endless = !!opts.endless;   // s1: oändligt nattskift – gäster tills tre fel, samma ordning hela kvällen
+  const daily = !!opts.daily, endless = !!opts.endless, storm = !!opts.storm;   // s6: stormnatten – strömavbrott, lampan är enda ljuset   // s1: oändligt nattskift – gäster tills tre fel, samma ordning hela kvällen
   const rules = daily ? rulesFor(7) : n === SECRET_NIGHT ? rulesFor(18) : rulesFor(n);
-  const plan = daily ? { guests: 1, odd: 0.55, drain: 1 } : endless ? { guests: 8, odd: 0.45, drain: 0 } : nightPlan(n);
+  const plan = daily ? { guests: 1, odd: 0.55, drain: 1 } : endless ? { guests: 8, odd: 0.45, drain: 0 } : storm ? { guests: 6, odd: 0.5, drain: 1 } : nightPlan(n);
   const seed = daily ? seedOf('hollowmere-dag-' + today()) : endless ? seedOf('hollowmere-oandlig-' + today()) : seedOf(`natt-${n}-${S.done[n] || 0}-${Date.now() >> 16}`);
   const tutorial = n === 1 && !daily && !S.done[1];
   const { guests, ledger } = makeNight(seed, n, rules, plan, { tutorial, daily });
-  const segs = 4 + (hasGear('battery') ? 1 : 0);
+  const segs = 4 + (hasGear('battery') ? 1 : 0) + (storm ? 1 : 0);
   const r = rng(seed ^ 0x5a5a);
   const uvTrial = n === 3 && !daily && !owns('toolbox') && !S.seen.uvProv;   // p2: prova UV-lampan en gång
   N = {
@@ -35,10 +35,10 @@ export function startNight(n, opts = {}) {
     call: daily ? -1 : Math.max(1, Math.floor(guests.length / 2)) + (r.chance(0.5) ? 0 : -1), answered: false,
     guide: opts.guide || (tutorial && !S.seen.guide) ? 0 : null, bubble: null, reveal: null, leave: null, knock: null,
     bellSwing: 0, puddle: 0, tubeNext: 6, firstTap: true, lake: isLake(n) && !daily, newReg: [],
-    endless, seed, batch: 0, cam: null, cammed: false,
+    endless, seed, batch: 0, cam: null, cammed: false, storm, bolt: -9, boltNext: 3,
   };
   // s2: korridorkameran en gång per natt från natt 3 – en gäst före eller efter samtalet från rum 6
-  N.camAt = !daily && !endless && n >= 3 && n !== SECRET_NIGHT && guests.length >= 4 ? (N.call >= 2 ? N.call - 1 : N.call + 1) : -1;
+  N.camAt = !daily && !endless && !storm && n >= 3 && n !== SECRET_NIGHT && guests.length >= 4 ? (N.call >= 2 ? N.call - 1 : N.call + 1) : -1;
   if (endless) { N.call = -1; N.coffee = false; }
   G.go('night');
   G.talkY = null;
@@ -49,7 +49,8 @@ export function startNight(n, opts = {}) {
   const fresh = daily ? [] : newRules(n);
   G.st8(daily ? 'dagens_start' : n === 1 ? 'natt1_start' : 'natt_start');
   if (tutorial && !S.seen.intro) { S.seen.intro = 1; persist(); talk([{ who: 'vale', name: ['Hollowmere, 22:00', 'Hollowmere, 22:00'], text: ['The night porter, Edwin, left yesterday without a word. Tonight it is you at the desk.', 'Nattportiern Edwin slutade i går utan förklaring. I natt är det du som står i receptionen.'], voice: 'lag' }]); }
-  if (fresh.length && N.guide == null && !endless) G.show('rulecard', { rules: fresh, n });
+  if (storm) { G.st8('storm_start'); setTimeout(() => play('morker', 0.5), 600); }
+  if (fresh.length && N.guide == null && !endless && !storm) G.show('rulecard', { rules: fresh, n });
   else if (n === SECRET_NIGHT) G.show('story', { n, intro: true });
   return N;
 }
@@ -217,7 +218,8 @@ export function update(dt) {
   // klockan kryper mot nästa gästs tid
   if (N.phase !== 'dawn') { const target = N.gi < 0 ? 0 : slot(N.gi) + (N.phase === 'desk' ? Math.min(25, age * 0.4) : 0); N.clock += (Math.min(target, 470) - N.clock) * Math.min(1, dt * 2); }
   // lysröret blinkar då och då (ögon som lyser syns då)
-  if (G.t > N.tubeNext) { N.darkUntil = G.t + 0.45 + Math.random() * 0.3; N.tubeNext = G.t + 5 + Math.random() * 4; if (N.n >= 10 || N.rules.includes('glow')) play('flimmer', 0.35); }
+  if (N.storm && G.t > N.boltNext && N.phase !== 'dawn') { N.bolt = G.t; N.boltNext = G.t + 5 + Math.random() * 5; setTimeout(() => play('morker', 0.35), 500); }
+  if (!N.storm && G.t > N.tubeNext) { N.darkUntil = G.t + 0.45 + Math.random() * 0.3; N.tubeNext = G.t + 5 + Math.random() * 4; if (N.n >= 10 || N.rules.includes('glow')) play('flimmer', 0.35); }
   switch (N.phase) {
     case 'start': if (age > 0.8) nextGuest(); break;
     case 'arrive': if (age > 0.9) { setPhase('desk'); if (N.uvTrial && !N.uvHint && N.uvLeft > 0) { N.uvHint = 1; say1(L(['Try it free tonight: the UV lamp shows what is wrong. One use.', 'Prova gratis i natt: UV-lampan visar vad som är fel. En gång.']), 'good'); } if (N.daily && !S.seen.dailyHelp) { S.seen.dailyHelp = 1; persist(); } speak(g, g.hello, 3.4); } break;
@@ -256,7 +258,18 @@ export function lay() {
   const docY = sy + SH + 4, btnY = docY + TH + 1 + docH + 7;
   return { cx, cw, sy, SH, deskY, gx, gy, btnY, docY, docH };
 }
-const isDark = () => N && G.t < N.darkUntil;
+// s6: mörkret runt lampans sken i stormnatten – en ring med rutmönster, sedan mörkt (ritas en gång per storlek)
+let maskC = null, maskK = '';
+function stormMask(w, h, mx, my) {
+  const k = `${w}x${h}@${mx},${my}`;
+  if (maskK === k) return maskC;
+  maskC = document.createElement('canvas'); maskC.width = w; maskC.height = h; maskK = k;
+  const m = maskC.getContext('2d'); m.fillStyle = 'rgba(5,8,8,0.84)';
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const d = Math.hypot(x - mx, (y - my) * 1.15); if (d > 74 || (d > 54 && (x + y) % 2) || (d > 64 && (x % 2 || y % 2))) m.fillRect(x, y, 1, 1); }
+  return maskC;
+}
+const bolting = () => N?.storm && (G.t - N.bolt < 0.22 || (G.t - N.bolt > 0.32 && G.t - N.bolt < 0.44));
+const isDark = () => N && !bolting() && (G.t < N.darkUntil || (N.storm && !N.lampOn && N.phase !== 'dawn'));
 
 export function drawNight(c) {
   if (!N) return;
@@ -277,7 +290,7 @@ export function drawNight(c) {
 function drawHud(c, P) {
   const y = P.sy - 17;
   rect(c, 0, 0, V.W, P.sy - 2, PAL.ink);
-  const title = N.endless ? L(['ENDLESS · {0}', 'OÄNDLIGT · {0}'], N.results.filter((r) => r.ok).length) : N.daily ? L(['DAILY GUEST', 'DAGENS GÄST']) : N.n === SECRET_NIGHT ? L(['SECRET NIGHT', 'HEMLIGA NATTEN']) : N.lake ? L(['LAKE WING {0}/8', 'SJÖFLYGELN {0}/8'], lakeNo(N.n)) : L(['NIGHT {0}', 'NATT {0}'], N.n);
+  const title = N.endless ? L(['ENDLESS · {0}', 'OÄNDLIGT · {0}'], N.results.filter((r) => r.ok).length) : N.storm ? L(['STORM NIGHT', 'STORMNATTEN']) : N.daily ? L(['DAILY GUEST', 'DAGENS GÄST']) : N.n === SECRET_NIGHT ? L(['SECRET NIGHT', 'HEMLIGA NATTEN']) : N.lake ? L(['LAKE WING {0}/8', 'SJÖFLYGELN {0}/8'], lakeNo(N.n)) : L(['NIGHT {0}', 'NATT {0}'], N.n);
   text(c, title, P.cx + 6, y + 3, { color: PAL.red0 });
   if (N.endless) for (let k = 0; k < 3; k++) { const tx = P.cx + 10 + textW(title) + k * 7; rect(c, tx, y + 3, 5, 5, k < N.mistakes ? PAL.red0 : PAL.d3); }
   text(c, nightClock(), P.cx + P.cw / 2 - 4, y + 3, { align: 'c', color: PAL.crt0 });
@@ -311,7 +324,8 @@ function drawScene(c, P, g, t) {
   // fönstret (dimma och regn ute, spegelbilden inne)
   const wx = cx + 5, wy = sy + 30, ww = 52, wh = 62;
   rect(c, wx - 2, wy - 2, ww + 4, wh + 4, PAL.ink); rect(c, wx, wy, ww, wh, '#18252a');
-  if (N.lake) drawIce(c, wx, wy, ww, wh, t); else { fog(c, wx, wy, ww, wh, t, 0.3); rain(c, wx, wy, ww, wh, t); }
+  if (N.lake) drawIce(c, wx, wy, ww, wh, t); else { fog(c, wx, wy, ww, wh, t, 0.3); rain(c, wx, wy, ww, wh, t); if (N.storm) rain(c, wx, wy, ww, wh, t * 1.7 + 3); }
+  if (bolting()) { rect(c, wx, wy, ww, wh, 'rgba(230,240,255,0.55)'); const bx = wx + 14 + Math.floor(N.bolt * 7) % 24; for (let k = 0; k < 6; k++) rect(c, bx + (k % 2 ? 2 : -1) * (k > 2 ? 2 : 1), wy + k * 9, 2, 10, PAL.white); }
   if (g && g.reflection && ['desk', 'arrive', 'reveal', 'leave'].includes(N.phase)) {
     c.save(); c.beginPath(); c.rect(wx, wy, ww, wh); c.clip(); c.globalAlpha = 0.28 + 0.05 * Math.sin(t * 2);
     blit(c, silhouette(g, PAL.pale2), wx + ww - 30, wy + 6, 1, true); c.restore();
@@ -330,7 +344,7 @@ function drawScene(c, P, g, t) {
   // nyckeltavlan: 8 krokar, rum 6 har röd bricka och hänger alltid kvar
   drawKeyboard(c, cx + cw - 54, sy + 32);
   // lysröret
-  const tubeOn = !dark && !(dawnA > 0.5 || (dawnA > 0.3 && Math.floor(G.t * 14) % 2));
+  const tubeOn = !dark && !N.storm && !(dawnA > 0.5 || (dawnA > 0.3 && Math.floor(G.t * 14) % 2));
   rect(c, cx + cw / 2 - 40, sy + 4, 80, 5, PAL.ink); rect(c, cx + cw / 2 - 38, sy + 5, 76, 3, tubeOn ? PAL.white : PAL.moss);
   if (tubeOn) cone(c, cx + cw / 2, sy + 8, 70, 190, SH - 8, PAL.pale, 0.1);
   // lampan lyser upp väggen bakom gästen (där skuggan syns)
@@ -356,7 +370,9 @@ function drawScene(c, P, g, t) {
     if (f < 1) glow(c, kx + 1, ky + 2, 8, PAL.brass0, 1.2);
     c.restore();
   }
-  // mörker när lysröret blinkar
+  if (N.storm && N.lampOn && !bolting() && N.phase !== 'dawn') c.drawImage(stormMask(cw, SH, gx + GW - cx, gy + 70 - sy), cx, sy);   // s6: bara lampans sken
+  if (bolting()) rect(c, cx, sy, cw, SH, 'rgba(220,235,255,0.18)');   // s6: blixten lyser upp rummet
+  // mörker när lysröret blinkar (och i stormnatten när lampan är släckt)
   if (dark) {
     rect(c, cx, sy, cw, SH, 'rgba(5,8,8,0.88)');
     if (g && g.glowEyes && ['desk', 'arrive'].includes(N.phase)) { const hx = gx + 28, hy = gy + (8 + g.look.hy) * 2 + 10; rect(c, hx + 6, hy, 4, 2, '#dff58a'); rect(c, hx + 14, hy, 4, 2, '#dff58a'); glow(c, hx + 12, hy, 10, '#dff58a', 1.3); }
