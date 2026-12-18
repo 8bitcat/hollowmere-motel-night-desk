@@ -75,19 +75,35 @@ function decide(give) {
   if (N.daily) { if (!give && !human) register(g.rule); setPhase(give ? 'leave' : human ? 'leave' : 'reveal'); N.leave = { give, t: G.t }; if (give) play('nyckel'); else play('fullt'); if (!give && !human) play('avslojad'); setTimeout(() => G.onDaily?.(g, give, ok), give || human ? 900 : 1500); return; }
   if (give) {
     play('nyckel');
-    if (human) { N.pay += 10; play('lugn', 0.7); mission('keys'); } else { N.mistakes++; N.pending++; N.flick = G.t; setTimeout(() => play('flimmer'), 500); }
+    if (human) { N.pay += 10; play('lugn', 0.7); mission('keys'); } else { N.mistakes++; N.pending++; N.flick = G.t; setTimeout(() => play('flimmer'), 500); note('bad', L(['Wrong key', 'Fel nyckel']), L(['{0} was not human.', '{0} var inte människa.'], g.name), L(['The rule: {0}', 'Regeln: {0}'], L(RULES[g.rule].short))); }
     N.leave = { give: true, t: G.t };
     setPhase('leave');
   } else {
     play('fullt');
     if (!human) {
       N.pay += 10; N.reveal = G.t; setPhase('reveal'); setTimeout(() => play('avslojad'), 150);
+      note('good', L(['Right!', 'Rätt!']), L(['{0} broke the rule:', '{0} bröt mot regeln:'], g.name), L(RULES[g.rule].short));
       if (!S.seen.forstaAvslojad) { S.seen.forstaAvslojad = 1; persist(); G.st8('forsta_avslojad'); }
       mission('refuse');
       if (register(g.rule)) { N.newReg.push(g.rule); setTimeout(() => say1(L(['New in the Lake Register: {0}', 'Nytt i Sjöregistret: {0}'], L(REGISTER[g.rule])), 'good'), 700); }
     }
-    else { N.mistakes++; N.pay -= 5; speak(g, ['But I booked … I have nowhere to go.', 'Men jag har ju bokat … Jag har ingenstans att ta vägen.'], 2.2); say1(L(['A real guest. A complaint will be filed.', 'En riktig gäst. Det blir ett klagomål.']), 'bad'); N.leave = { give: false, t: G.t + 1.4 }; setPhase('leave'); }
+    else { N.mistakes++; N.pay -= 5; speak(g, ['But I booked … I have nowhere to go.', 'Men jag har ju bokat … Jag har ingenstans att ta vägen.'], 2.2); note('bad', L(['A real guest', 'En riktig gäst']), L(['{0} broke no rule. A complaint will be filed.', '{0} bröt inte mot någon regel. Det blir ett klagomål.'], g.name), L(['−5 wages', '−5 i lön'])); N.leave = { give: false, t: G.t + 1.4 }; setPhase('leave'); }
   }
+}
+// lappen efter beslutet (2,5 s): vad som var rätt eller fel och vilken regel det gällde
+function note(kind, title, a, b) { N.note = { kind, title, a, b, t: G.t }; }
+function drawNote(c, P) {
+  const n = N.note; if (!n) return;
+  const age = G.t - n.t; if (age > 2.5 || G.modal) { if (age > 2.5) N.note = null; return; }
+  const w = P.cw - 24, x = P.cx + 12, la = wrap(n.a, w - 16), lb = wrap(n.b, w - 16), h = (la.length + lb.length) * LINE + 20;
+  const y = Math.round(P.docY + 30 + Math.max(0, 1 - age * 10) * 6);
+  panel(c, x, y, w, h, 'paper');
+  const red = n.kind === 'bad', tw = textW(n.title) + 18, tx = Math.round(x + w / 2 - tw / 2);
+  rect(c, tx, y - 7, tw, 16, PAL.ink); rect(c, tx + 1, y - 6, tw - 2, 14, red ? PAL.red2 : PAL.crt3); rect(c, tx + 2, y - 5, tw - 4, 12, red ? PAL.red : PAL.crt2);
+  text(c, n.title, x + w / 2, y - 3, { align: 'c', color: red ? PAL.white : PAL.crt0 });
+  let yy = y + 12;
+  la.forEach((l) => { text(c, l, x + 8, yy, { color: PAL.ink }); yy += LINE; });
+  lb.forEach((l) => { text(c, l, x + 8, yy, { color: red ? PAL.red : PAL.moss }); yy += LINE; });
 }
 function between() {
   if (N.pending > 0) { N.pending--; startKnock(); return; }
@@ -147,7 +163,7 @@ export function update(dt) {
     case 'start': if (age > 0.8) nextGuest(); break;
     case 'arrive': if (age > 0.9) { setPhase('desk'); if (N.daily && !S.seen.dailyHelp) { S.seen.dailyHelp = 1; persist(); } speak(g, g.hello, 3.4); } break;
     case 'reveal': if (age > 1.4) { N.leave = { give: false, t: G.t }; setPhase('leave'); } break;
-    case 'leave': if (G.t - (N.leave?.t || 0) > 1.0) { N.leave = null; N.reveal = null; if (N.daily) { setPhase('done'); break; } between(); } break;
+    case 'leave': if (G.t - (N.leave?.t || 0) > 1.0 && (!N.note || G.t - N.note.t > 2.3)) { N.leave = null; N.reveal = null; if (N.daily) { setPhase('done'); break; } between(); } break;
     case 'pause': if (age > 0.6) nextGuest(); break;
     case 'phone': if (age > 6) { setPhase('pause'); } break;
     case 'knock': {
@@ -185,6 +201,7 @@ export function drawNight(c) {
   if (N.phase === 'knock') drawKnock(c, P);
   else if (!N.daily || N.phase !== 'done') drawDocs(c, P, g);
   drawButtons(c, P, g);
+  if (!N.daily && N.phase !== 'knock') drawNote(c, P);
   if (N.guide != null) drawGuide(c, P);
 }
 

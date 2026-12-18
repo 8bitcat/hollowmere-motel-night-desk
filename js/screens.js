@@ -18,7 +18,7 @@ import { VERSION, APP_STORE_ID, WEB } from './config.js';
 
 const openUrl = (u) => { try { window.open(u, '_blank'); } catch { /* ok */ } };
 export const productName = (k) => L({ guestbook: ['The Full Guestbook', 'Hela gästboken'], toolbox: ['The Porter\'s Toolbox', 'Portierns verktygslåda'], secret: ['The Secret Night', 'Hemliga natten'], lakewing: ['The Lake Wing', 'Sjöflygeln'], keepsake: ['Keepsake Cabinet', 'Minnesskåpet'] }[k]);
-const productWhat = (k) => L({ guestbook: ['Nights 8–20 and all five endings.', 'Nätterna 8–20 och alla fem slut.'], toolbox: ['UV lamp that shows hidden details, a second camera and one breather every night.', 'UV-lampa som visar dolda detaljer, en extra kamera och ett andrum varje natt.'], secret: ['A bonus night: the owner\'s own story, 1961.', 'En bonusnatt: ägarens egen berättelse, 1961.'], lakewing: ['Lake Wing nights 2–8: six new rules and the end of the ice.', 'Sjöflygelns nätter 2–8: sex nya regler och slutet på isen.'], keepsake: ['Gold bell and red velvet for your desk, and you find lost things more often.', 'Guldklocka och röd sammet till disken, och du hittar borttappade saker oftare.'] }[k]);
+const productWhat = (k) => L({ guestbook: ['13 more nights (8–20), all 5 endings and 11 new rules.', '13 nätter till (8–20), alla 5 slut och 11 nya regler.'], toolbox: ['UV lamp that shows hidden details, a second camera and one breather every night.', 'UV-lampa som visar dolda detaljer, en extra kamera och ett andrum varje natt.'], secret: ['A bonus night: the owner\'s own story, 1961.', 'En bonusnatt: ägarens egen berättelse, 1961.'], lakewing: ['Lake Wing nights 2–8: six new rules and the end of the ice.', 'Sjöflygelns nätter 2–8: sex nya regler och slutet på isen.'], keepsake: ['Gold bell and red velvet for your desk, and you find lost things more often.', 'Guldklocka och röd sammet till disken, och du hittar borttappade saker oftare.'] }[k]);
 const opened = (n) => (isLake(n) ? lakeOpen() && n <= lakeNight() : n <= S.night);
 
 // ---------- spela ----------
@@ -90,7 +90,8 @@ export function drawHome(c) {
   if (sn > 0) { icon(c, 'flame', cx + cw - 36, V.top + mh - 20, PAL.red0, PAL.brass); text(c, String(sn), cx + cw - 18, V.top + mh - 16, { color: PAL.white, outline: PAL.ink }); }
   let y = V.top + mh + 8;
   const n = Math.min(S.night, LAST_NIGHT), paid = lockedByPay(n);
-  const sub = S.night > LAST_NIGHT || (S.done[LAST_NIGHT] && n === LAST_NIGHT) ? L(['Night 20 – again', 'Natt 20 – igen']) : L(['Night {0}', 'Natt {0}'], n);
+  const sub = S.night > LAST_NIGHT || (S.done[LAST_NIGHT] && n === LAST_NIGHT) ? L(['Night 20 – again', 'Natt 20 – igen'])
+    : paid ? L(['Night {0} · in the Full Guestbook', 'Natt {0} · finns i Hela gästboken'], n) : L(['Night {0}', 'Natt {0}'], n);
   button(c, cx + 8, y, cw - 16, 34, '', () => playCurrent(), { kind: 'brass' });
   icon(c, paid ? 'lock' : 'moon', cx + 18, y + 8, PAL.ink, PAL.brass);
   text(c, L(['TAKE THE NIGHT SHIFT', 'TA NATTSKIFTET']), cx + 40, y + 7, { color: PAL.ink });
@@ -110,7 +111,7 @@ export function drawHome(c) {
     ['gift', L(['Gift', 'Gåva']), () => G.show('gift'), giftReady() || eventGiftReady()],
     ['tasks', L(['Tasks', 'Uppdrag']), () => G.show('missions'), missionsReady() || !S.seen.missions],
     ['book', L(['Book', 'Gästbok']), () => G.go('book'), false],
-    ['shop', L(['Shop', 'Butik']), () => G.show('shop'), false],
+    ['shop', L(['Shop', 'Butik']), () => G.show('shop'), shopNews()],
     ['friends', L(['Friends', 'Vänner']), () => G.show('friends'), false],
     ['gear', L(['Options', 'Inställn.']), () => G.show('settings'), false],
   ];
@@ -137,8 +138,36 @@ export function drawHome(c) {
       : fresh.length ? L(['Next: night {0} – new rule: {1}', 'Nästa: natt {0} – ny regel: {1}'], nx, L(RULES[fresh[0]].short)) : L(['Next: night {0}', 'Nästa: natt {0}'], nx);
     para(c, goal, cx + 14, y + 4, cw - 28, { color: PAL.pale2 });
   }
-  text(c, L(['More games from 8bitcat', 'Fler spel från 8bitcat']), V.W / 2, V.H - V.bot - 12, { align: 'c', color: PAL.moss2 });
-  hit(cx + 30, V.H - V.bot - 16, cw - 60, 14, () => { G.show('more'); G.st8('fler_spel'); });
+  if (y + 26 < V.H - V.bot - 14) y += 30;   // panelen ovan ritades
+  // den tomma ytan på höga skärmar: dagens uppdrag och det som är gratis just nu, så länge det får plats
+  const foot = V.H - V.bot - 20;
+  for (const card of homeCards()) { if (y + 28 > foot) break; card(c, cx + 8, y, cw - 16); y += 30; }
+  button(c, cx + 30, V.H - V.bot - 22, cw - 60, 20, L(['More games from 8bitcat', 'Fler spel från 8bitcat']), () => { G.show('more'); G.st8('fler_spel'); }, { kind: 'dark', icon: 'more' });
+}
+// Butik har ett märke när ett köp är nytt och butiken inte öppnats sedan dess
+// kortar en text med … så att den får plats på en rad
+const fit = (s, w) => { if (textW(s) <= w) return s; while (s.length > 1 && textW(s + '…') > w) s = s.slice(0, -1); return s.trimEnd() + '…'; };
+const shopNews = () => ORDER.some((k) => PRODUCTS[k].isNew && !owns(k) && S.seen.shopNy !== PRODUCTS[k].isNew);
+function homeCards() {
+  const out = [];
+  const m = missions(), left = m.list.filter((x) => !x.claimed);
+  if (left.length) out.push((c, x, y, w) => {
+    const done = m.list.filter((t) => t.got >= t.n).length, first = left.find((t) => t.got < t.n) || left[0];
+    panel(c, x, y, w, 26, 'metal');
+    text(c, L(['Today\'s tasks · {0}/{1}', 'Dagens uppdrag · {0}/{1}'], done, m.list.length), x + 6, y + 4, { color: PAL.brass0 });
+    rect(c, x + w - 60, y + 6, 54, 4, PAL.d3); rect(c, x + w - 60, y + 6, Math.round(54 * done / m.list.length), 4, PAL.brass);
+    text(c, fit(L(MISSIONS[first.k].t, first.n), w - 12), x + 6, y + 15, { color: PAL.sage2 });
+    if (missionsReady()) dot(c, x + w - 5, y - 2);
+    hit(x, y, w, 26, () => G.show('missions'));
+  });
+  if (lakeOpen() && !S.done[LAKE_FIRST]) out.push((c, x, y, w) => {
+    panel(c, x, y, w, 26, 'paper');
+    icon(c, 'moon', x + 4, y + 5, PAL.ink, PAL.pale2);
+    text(c, L(['The Lake Wing: night 1 is free', 'Sjöflygeln: natt 1 är gratis']), x + 22, y + 4, { color: PAL.red });
+    text(c, L(['Tap to go there', 'Tryck för att gå dit']), x + 22, y + 15, { color: PAL.moss });
+    hit(x, y, w, 26, playLake);
+  });
+  return out;
 }
 
 // «NY»-märket (E6): röd bricka med vit text som blinkar lite
@@ -346,11 +375,12 @@ M.pause = (c) => {
 // butiken: de tre köpen överst, «Återställ köp» sist; förrådet (lönen) i en egen ruta
 M.shop = (c, d) => {
   const iw = Math.min(236, V.cw - 8) - 14;
-  const cardH = (k) => 22 + wrap(productWhat(k), iw - 16).length * LINE + 22;
+  const cardH = (k) => 22 + wrap(productWhat(k), iw - 16).length * LINE + 27;
   const foot = wrap(L(['One-time purchases – no subscriptions, no ads. Purchases follow your Apple account.', 'Engångsköp – inga prenumerationer, inga annonser. Köpen följer ditt Apple-konto.']), iw).length * LINE;
   const pitchH = d.pitch ? wrap(d.pitch, iw).length * LINE + 4 : 0;
   const listH = pitchH + ORDER.reduce((a, k) => a + cardH(k) + 6, 0);
   const r = modal(c, 236, listH + 28 + 25 + foot + 24, L(['The motel shop', 'Motellets butik']), G.close, 'metal');
+  for (const k of ORDER) if (PRODUCTS[k].isNew && S.seen.shopNy !== PRODUCTS[k].isNew) { S.seen.shopNy = PRODUCTS[k].isNew; persist(); }
   const fixedH = 28 + 25 + foot + 4, boxH = r.h - fixedH;
   // det markerade köpet rullas fram första gången rutan visas
   if (d.mark && !d.rolled) { d.rolled = true; let o = pitchH; for (const k of ORDER) { if (k === d.mark) break; o += cardH(k) + 6; } scrollTo('shop', Math.max(0, o - 4)); }
@@ -365,7 +395,7 @@ M.shop = (c, d) => {
     text(c, productName(k), r.x + 26, y + 8, { color: PAL.ink });
     if (PRODUCTS[k].isNew && !own) newTag(c, r.x + r.w - 4, y + 4, true);
     para(c, productWhat(k), r.x + 8, y + 22, r.w - 20, { color: big ? PAL.ink : PAL.moss });
-    button(c, r.x + r.w - 80, y + h - 20, 70, 16, own ? L(['✓ Yours', '✓ Upplåst']) : priceText(k), async () => {
+    button(c, r.x + r.w - 88, y + h - 25, 80, 21, own ? L(['✓ Yours', '✓ Upplåst']) : priceText(k), async () => {
       if (own) return;
       const res = await buy(k);
       if (res === 'ok') { play('kop'); G.close(); G.show('reward', { icon: PRODUCTS[k].icon, title: productName(k), body: L(['Thank you! It is yours now.', 'Tack! Nu är den din.']) }); }
@@ -387,7 +417,7 @@ M.shop = (c, d) => {
 };
 M.gear = (c) => {
   const iw = Math.min(232, V.cw - 8) - 14;
-  const gh = (k) => Math.max(36, 18 + wrap(L(GEAR[k].what), iw - 84).length * LINE + 4);
+  const gh = (k) => Math.max(38, 18 + wrap(L(GEAR[k].what), iw - 86).length * LINE + 4);
   const r = modal(c, 232, 40 + GEAR_ORDER.reduce((a, k) => a + gh(k) + 4, 0), L(['Equipment', 'Utrustning']), G.close, 'metal');
   icon(c, 'key', r.x, r.y - 2, PAL.brass, PAL.brass2); text(c, L(['Wages saved: {0}', 'Sparad lön: {0}'], S.pay), r.x + 18, r.y + 2, { color: PAL.brass0 });
   let y = r.y + 16;
@@ -397,8 +427,8 @@ M.gear = (c) => {
     panel(c, r.x, y, r.w, h, 'paper');
     icon(c, g.icon, r.x + 4, y + 4, PAL.ink, PAL.pale2);
     text(c, L(g.name), r.x + 24, y + 5, { color: PAL.ink });
-    para(c, L(g.what), r.x + 24, y + 16, r.w - 84, { color: PAL.moss });
-    button(c, r.x + r.w - 56, y + Math.floor(h / 2) - 8, 52, 17, own ? '✓' : String(g.cost), () => { if (own) return; if (buyGear(k)) { play('mynt'); say1(L(['Bought: {0}', 'Köpt: {0}'], L(g.name)), 'good'); G.st8('utrustning'); } else say1(L(['Not enough wages yet.', 'Inte tillräckligt med lön än.'])); }, { kind: own ? 'dark' : S.pay >= g.cost ? 'brass' : 'dark', disabled: own, icon: own ? null : 'key' });
+    para(c, L(g.what), r.x + 24, y + 16, r.w - 86, { color: PAL.moss });
+    button(c, r.x + r.w - 58, y + Math.floor(h / 2) - 11, 56, 22, own ? '✓' : String(g.cost), () => { if (own) return; if (buyGear(k)) { play('mynt'); say1(L(['Bought: {0}', 'Köpt: {0}'], L(g.name)), 'good'); G.st8('utrustning'); } else say1(L(['Not enough wages yet.', 'Inte tillräckligt med lön än.'])); }, { kind: own ? 'dark' : S.pay >= g.cost ? 'brass' : 'dark', disabled: own, icon: own ? null : 'key' });
     y += h + 4;
   }
 };
@@ -492,11 +522,12 @@ M.ending = (c, d) => {
 let fr = { list: null, t: 0, code: '' };
 M.friends = (c) => {
   if (G.t - fr.t > 20 || !fr.list) { fr.t = G.t; vanner.lista().then((l) => { fr.list = l; }).catch(() => {}); if (!fr.list) fr.list = vanner.cachad() || { vanner: [] }; }
-  const r = modal(c, 230, 320, L(['Friends', 'Vänner']), () => { fr.code = ''; G.close(); }, 'metal');
+  const r = modal(c, 230, 332, L(['Friends', 'Vänner']), () => { fr.code = ''; G.close(); }, 'metal');
   const kod = vanner.kod();
   text(c, L(['Your code: {0}', 'Din kod: {0}'], kod ? kod.slice(0, 3) + ' ' + kod.slice(3) : '…'), r.x, r.y + 2, { color: PAL.brass0 });
   text(c, nick(), r.x, r.y + 14, { color: PAL.sage2 });
-  iconButton(c, r.x + r.w - 20, r.y, 'more', () => { rollNick(); fr.t = -99; }, { size: 18 });
+  const nyNamn = L(['New name', 'Nytt namn']), nnw = textW(nyNamn) + 14;
+  button(c, r.x + r.w - nnw, r.y, nnw, 22, nyNamn, () => { rollNick(); fr.t = -99; }, { kind: 'dark' });
   button(c, r.x, r.y + 28, r.w, 22, L(['Invite a friend', 'Bjud in en vän']), () => G.invite?.(), { kind: 'brass', icon: 'share' });
   // knappsats för en väns kod (ingen textinmatning)
   let y = r.y + 56;
@@ -504,14 +535,14 @@ M.friends = (c) => {
   y += 19;
   const kw = Math.floor(r.w / 6);
   ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '<', '+'].forEach((ch, i) => {
-    const x = r.x + (i % 6) * kw, yy = y + Math.floor(i / 6) * 19;
-    button(c, x, yy, kw - 2, 17, ch === '+' ? L(['Add', 'Lägg till']).slice(0, 4) : ch, async () => {
+    const x = r.x + (i % 6) * kw, yy = y + Math.floor(i / 6) * 25;
+    button(c, x, yy, kw - 2, 22, ch === '+' ? L(['Add', 'Lägg till']).slice(0, 4) : ch, async () => {
       if (ch === '<') { fr.code = fr.code.slice(0, -1); return; }
       if (ch === '+') { const res = await vanner.laggTill(fr.code); say1(res.ok ? L(['Friend added!', 'Vän tillagd!']) : res.fel === 'egen' ? L(['That is your own code.', 'Det är din egen kod.']) : res.fel === 'nat' ? L(['No connection right now.', 'Ingen kontakt just nu.']) : L(['No one has that code.', 'Ingen har den koden.']), res.ok ? 'good' : 'bad'); if (res.ok) { fr.code = ''; fr.t = -99; G.st8('van_tillagd'); } return; }
       if (fr.code.length < 6) fr.code += ch;
     }, { kind: ch === '+' ? 'crt' : 'dark', quiet: false });
   });
-  y += 42;
+  y += 54;
   const list = fr.list?.vanner || [];
   if (!list.length) para(c, L(['No friends yet. Share your code – you will see who survived a night today.', 'Inga vänner än. Dela din kod – du ser vem som klarat en natt i dag.']), r.x, y, r.w, { color: PAL.sage });
   const off = scroll(c, 'friends', r.x, y, r.w, r.y + r.h - y, list.length * 26);
@@ -527,11 +558,11 @@ M.friends = (c) => {
 };
 
 const toggle = (c, x, y, w, label, on, fn, ic) => {
-  hit(x, y, w, 20, fn);
-  panel(c, x, y, w, 20, 'paper');
-  icon(c, ic, x + 3, y + 2, PAL.ink, PAL.pale2);
-  text(c, label, x + 22, y + 6, { color: PAL.ink });
-  rect(c, x + w - 30, y + 5, 24, 10, PAL.ink); rect(c, x + w - 29, y + 6, 22, 8, on ? PAL.crt2 : PAL.d3); rect(c, on ? x + w - 17 : x + w - 29, y + 6, 10, 8, on ? PAL.crt0 : PAL.sage);
+  hit(x, y, w, 22, fn);
+  panel(c, x, y, w, 22, 'paper');
+  icon(c, ic, x + 3, y + 3, PAL.ink, PAL.pale2);
+  text(c, label, x + 22, y + 7, { color: PAL.ink });
+  rect(c, x + w - 30, y + 6, 24, 10, PAL.ink); rect(c, x + w - 29, y + 7, 22, 8, on ? PAL.crt2 : PAL.d3); rect(c, on ? x + w - 17 : x + w - 29, y + 7, 10, 8, on ? PAL.crt0 : PAL.sage);
 };
 // språkvalet: 15 språk i två spalter; byter direkt och går tillbaka till inställningarna
 M.lang = (c) => {
@@ -543,12 +574,12 @@ M.lang = (c) => {
   });
 };
 M.settings = (c) => {
-  const r = modal(c, 232, gcAvailable() ? 408 : 383, L(['Settings', 'Inställningar']), G.close, 'metal');
+  const r = modal(c, 232, gcAvailable() ? 416 : 391, L(['Settings', 'Inställningar']), G.close, 'metal');
   let y = r.y;
-  toggle(c, r.x, y, r.w, L(['Music', 'Musik']), musicOn(), () => setMusic(!musicOn()), 'music'); y += 23;
-  toggle(c, r.x, y, r.w, L(['Sound', 'Ljud']), soundOn(), () => setSfx(!soundOn()), 'sound'); y += 23;
-  toggle(c, r.x, y, r.w, L(['Ambience', 'Miljöljud']), envOn(), () => setEnv(!envOn()), 'waves'); y += 23;
-  toggle(c, r.x, y, r.w, L(['Reminders', 'Påminnelser']), notisOn(), () => setNotis(!notisOn()), 'bell'); y += 23;
+  toggle(c, r.x, y, r.w, L(['Music', 'Musik']), musicOn(), () => setMusic(!musicOn()), 'music'); y += 25;
+  toggle(c, r.x, y, r.w, L(['Sound', 'Ljud']), soundOn(), () => setSfx(!soundOn()), 'sound'); y += 25;
+  toggle(c, r.x, y, r.w, L(['Ambience', 'Miljöljud']), envOn(), () => setEnv(!envOn()), 'waves'); y += 25;
+  toggle(c, r.x, y, r.w, L(['Reminders', 'Påminnelser']), notisOn(), () => setNotis(!notisOn()), 'bell'); y += 25;
   button(c, r.x, y, r.w, 22, `${L(['Language', 'Språk'])}: ${langName()}`, () => { G.modal = 'lang'; }, { kind: 'dark', icon: 'info' }); y += 27;
   const b = (label, ic, fn, kind = 'dark') => { button(c, r.x, y, r.w, 22, label, fn, { kind, icon: ic }); y += 25; };
   b(L(['Show the guide', 'Visa guiden']), 'info', () => { G.close(); quitNight(); startNight(1, { guide: true }); }, 'brass');
@@ -644,7 +675,7 @@ M.missions = (c) => {
     panel(c, r.x, y, r.w, 36, x.claimed ? 'metal' : 'paper');
     para(c, L(MISSIONS[x.k].t, x.n), r.x + 6, y + 4, r.w - 70, { color: x.claimed ? PAL.sage : PAL.ink });
     rect(c, r.x + 6, y + 27, r.w - 76, 4, PAL.d3); rect(c, r.x + 6, y + 27, Math.round((r.w - 76) * x.got / x.n), 4, done ? PAL.crt1 : PAL.brass);
-    button(c, r.x + r.w - 62, y + 9, 56, 18, x.claimed ? '✓' : done ? `+${MISSION_PAY}` : `${x.got}/${x.n}`, () => { const p = claimMission(i); if (p) { play('mynt'); G.st8('uppdrag_hamtat'); say1(L(['+{0} wages', '+{0} lön'], p), 'good'); } }, { kind: x.claimed ? 'dark' : done ? 'brass' : 'dark', disabled: !done || x.claimed, icon: done && !x.claimed ? 'key' : null });
+    button(c, r.x + r.w - 62, y + 7, 56, 22, x.claimed ? '✓' : done ? `+${MISSION_PAY}` : `${x.got}/${x.n}`, () => { const p = claimMission(i); if (p) { play('mynt'); G.st8('uppdrag_hamtat'); say1(L(['+{0} wages', '+{0} lön'], p), 'good'); } }, { kind: x.claimed ? 'dark' : done ? 'brass' : 'dark', disabled: !done || x.claimed, icon: done && !x.claimed ? 'key' : null });
     y += 40;
   });
   para(c, m.bonus ? L(['All three done today. New tasks tomorrow.', 'Alla tre klara i dag. Nya uppdrag i morgon.']) : L(['All three: +{0} extra. New tasks every day.', 'Alla tre: +{0} extra. Nya uppdrag varje dag.'], MISSION_BONUS), r.x, y + 2, r.w, { color: PAL.sage2 });
@@ -670,24 +701,24 @@ M.lostitem = (c, d) => {
   button(c, r.x + 30, r.y + r.h - 24, r.w - 60, 22, L(['Keep it', 'Behåll den']), G.close, { kind: 'brass' });
 };
 M.decor = (c) => {
-  const r = modal(c, 232, 40 + DECOR_ORDER.length * 26, L(['Desk decor', 'Dekor vid disken']), G.close, 'metal');
+  const r = modal(c, 232, 40 + DECOR_ORDER.length * 30, L(['Desk decor', 'Dekor vid disken']), G.close, 'metal');
   icon(c, 'key', r.x, r.y - 2, PAL.brass, PAL.brass2); text(c, L(['Wages saved: {0}', 'Sparad lön: {0}'], S.pay), r.x + 18, r.y + 2, { color: PAL.brass0 });
   let y = r.y + 16;
   for (const k of DECOR_ORDER) {
     const dd = DECOR[k], own = hasDecor(k), on = S.decor[dd.kind] === k || (!DECOR[S.decor[dd.kind]] && dd.cost === 0 && S.decor[dd.kind] == null);
-    panel(c, r.x, y, r.w, 23, on ? 'brass' : 'paper');
-    if (dd.kind === 'bell') { rect(c, r.x + 5, y + 6, 12, 9, dd.c[0]); rect(c, r.x + 7, y + 7, 4, 2, dd.c[1]); rect(c, r.x + 4, y + 15, 14, 2, dd.c[2]); }
-    else { rect(c, r.x + 4, y + 4, 14, 15, dd.c[0]); for (let xx = r.x + 6; xx < r.x + 18; xx += 4) rect(c, xx, y + 4, 1, 15, dd.c[1]); }
-    text(c, L(dd.name), r.x + 24, y + 8, { color: PAL.ink });
+    panel(c, r.x, y, r.w, 27, on ? 'brass' : 'paper');
+    if (dd.kind === 'bell') { rect(c, r.x + 5, y + 8, 12, 9, dd.c[0]); rect(c, r.x + 7, y + 9, 4, 2, dd.c[1]); rect(c, r.x + 4, y + 17, 14, 2, dd.c[2]); }
+    else { rect(c, r.x + 4, y + 6, 14, 15, dd.c[0]); for (let xx = r.x + 6; xx < r.x + 18; xx += 4) rect(c, xx, y + 6, 1, 15, dd.c[1]); }
+    text(c, L(dd.name), r.x + 24, y + 10, { color: PAL.ink });
     const lab = on ? L(['In use', 'Används']) : own ? L(['Use', 'Använd']) : dd.prize ? L(['Prize', 'Pris']) : dd.iap ? productName(dd.iap).split(' ')[0] : String(dd.cost);
-    button(c, r.x + r.w - 66, y + 3, 62, 17, lab, () => {
+    button(c, r.x + r.w - 66, y + 3, 62, 22, lab, () => {
       if (on) return;
       if (own) { useDecor(k); play('lampa'); return; }
       if (dd.prize) { say1(L(['Find all 12 things in Lost & Found.', 'Hitta alla 12 saker i hittegodset.'])); return; }
       if (dd.iap) { G.modal = 'shop'; G.mdata = { mark: dd.iap }; return; }
       if (buyDecor(k)) { play('mynt'); G.st8('dekor'); say1(L(['Bought: {0}', 'Köpt: {0}'], L(dd.name)), 'good'); } else say1(L(['Not enough wages yet.', 'Inte tillräckligt med lön än.']));
     }, { kind: on ? 'dark' : own ? 'crt' : dd.cost && S.pay >= dd.cost ? 'brass' : 'dark', disabled: on, icon: !own && dd.cost ? 'key' : null });
-    y += 26;
+    y += 30;
   }
 };
 M.event = (c) => {

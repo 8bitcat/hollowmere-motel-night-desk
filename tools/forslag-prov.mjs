@@ -108,6 +108,74 @@ if (med('disken')) {
   await pg.context().close();
 }
 
+const stang = (pg) => ev(pg, () => { const G = window.__hm.G; G.queue.length = 0; if (G.modal) G.close(); });
+const visa = async (pg, m, d) => { await stang(pg); await ev(pg, ([m, d]) => window.__hm.G.show(m, d), [m, d]); await vent(pg, 250); };
+const kPt = (pg) => ev(pg, () => window.__hm.V.S / devicePixelRatio);
+
+// ---------- u3: lobbyn ----------
+if (med('lobbyn')) {
+  const pg = await sida(LANG_SAVE, '&dag=2026-12-18');
+  await stang(pg); await vent(pg, 300);
+  const k = await kPt(pg), h = await hits(pg), V = await ev(pg, () => window.__hm.V);
+  const fler = h[h.length - 1];
+  kolla(fler.h * k >= 33, `lobbyn: Fler spel ${(fler.h * k).toFixed(0)} pt hög`);
+  const kort = h.filter((x) => x.h === 26 && x.w > 150 && x.y > V.H * 0.75);
+  kolla(W < 420 || kort.length >= 1, `lobbyn (${W}): ${kort.length} kort i den tomma ytan`);
+  kolla(!(await ovf(pg)).length, 'lobbyn: ingen text utanför ' + (await ovf(pg)).join(' | '));
+  await bild(pg, `lobbyn-${W}`);
+  await pg.context().close();
+}
+
+// ---------- u4: butiken ----------
+if (med('butik')) {
+  const pg = await sida(LANG_SAVE, '&dag=2026-12-18');
+  await visa(pg, 'shop', {});
+  const k = await kPt(pg), h = await hits(pg), V = await ev(pg, () => window.__hm.V);
+  const kop = h.filter((x) => x.w === 80);
+  kolla(kop.length >= 3 && kop.every((x) => x.h * k >= 33), `butik: köpknapparna ${kop.map((x) => (x.h * k).toFixed(0)).join('/')} pt`);
+  const kryss = h.find((x) => x.w === 28 && x.h === 28);
+  kolla(kryss && kryss.y >= V.top, `butik: ✕ börjar på ${kryss && (kryss.y * k).toFixed(0)} pt, statusraden slutar på ${(V.top * k).toFixed(0)} pt`);
+  kolla(!(await ovf(pg)).length, 'butik: ingen text utanför ' + (await ovf(pg)).join(' | '));
+  await bild(pg, 'butik');
+  await pg.context().close();
+}
+
+// ---------- u5: lappen efter beslutet ----------
+if (med('lappen')) {
+  const pg = await sida(LANG_SAVE, '&dag=2026-12-18', { own: { guestbook: 1 } });
+  await ev(pg, () => window.__hm.playNight(9)); await vent(pg, 300); await stang(pg);
+  await pg.waitForFunction(() => window.__hm.N?.phase === 'desk', null, { timeout: 15000 });
+  const namn = await ev(pg, () => window.__hm.prov.force('fingers'));
+  await ev(pg, () => window.__hm.prov.decide(true)); await vent(pg, 500);
+  const n = await ev(pg, () => window.__hm.N.note);
+  kolla(n && n.kind === 'bad' && n.a.includes(namn) && /fing/i.test(n.b), `lappen: fel nyckel säger namnet och regeln («${n?.a} ${n?.b}»)`);
+  await bild(pg, 'lappen-fel');
+  await vent(pg, 1000);
+  kolla(await fas(pg) !== 'knock', 'lappen: knackningarna väntar tills lappen har visats');
+  await pg.waitForFunction(() => ['desk', 'knock'].includes(window.__hm.N?.phase), null, { timeout: 15000 });
+  if (await fas(pg) === 'knock') { await pg.waitForFunction(() => window.__hm.N?.phase === 'desk' || window.__hm.N?.knock?.state === 'input', null, { timeout: 20000 }); await ev(pg, () => { const N = window.__hm.N; if (N.knock) { N.knock.state = 'win'; N.knock.t = -99; } }); await pg.waitForFunction(() => window.__hm.N?.phase === 'desk', null, { timeout: 20000 }); }
+  await ev(pg, () => window.__hm.prov.force('fingers')); await ev(pg, () => window.__hm.prov.decide(false)); await vent(pg, 500);
+  const r = await ev(pg, () => window.__hm.N.note);
+  kolla(r && r.kind === 'good', `lappen: rätt Fullt ger grön lapp («${r?.a} ${r?.b}»)`);
+  await bild(pg, 'lappen-ratt');
+  kolla(!(await ovf(pg)).length, 'lappen: ingen text utanför ' + (await ovf(pg)).join(' | '));
+  await pg.context().close();
+}
+
+// ---------- u6: knapparna i rutorna ----------
+if (med('rutor')) {
+  const pg = await sida(LANG_SAVE, '&dag=2026-12-18');
+  for (const m of ['gear', 'decor', 'missions', 'friends', 'settings']) {
+    await visa(pg, m, {}); await vent(pg, 300);
+    const k = await kPt(pg), h = await hits(pg);
+    const sma = h.filter((x) => x.w < 120 && x.h * k < 36).map((x) => `${(x.w * k).toFixed(0)}×${(x.h * k).toFixed(0)}`);
+    kolla(!sma.length, `rutor ${m}: inga knappar under 36 pt ${sma.join(' ')}`);
+    kolla(!(await ovf(pg)).length, `rutor ${m}: ingen text utanför ` + (await ovf(pg)).join(' | '));
+    await bild(pg, 'ruta-' + m);
+  }
+  await pg.context().close();
+}
+
 export { sida, tap, hits, bild, kolla, ev, vent, fas };
 await br.close(); srv.close?.();
 console.log(`\n${ok.length} rätt, ${fel.length} fel`);
