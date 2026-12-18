@@ -513,6 +513,30 @@ if (med('storm')) {
   await p2.context().close();
 }
 
+// ---------- s7: arkivet – brev och urklipp bakom hittegodset ----------
+if (med('arkiv')) {
+  const pg = await sida({ ...LANG_SAVE, lost: { ticket: 1, ring: 1, film: 1, watch: 1, umbrella: 1 } }, '&dag=2026-12-18', { own: { guestbook: 1 } });
+  await stang(pg);
+  await ev(pg, () => window.__hm.G.go('book')); await ev(pg, () => window.__hm.scrollTo('book', 520)); await vent(pg, 400); await bild(pg, 's7-gastboken-olast');
+  await visa(pg, 'lostitem', { k: 'ticket' }); await bild(pg, 's7-saken');
+  const b = await ev(pg, () => window.__hm.G.modal);
+  kolla(b === 'lostitem', `saken visas: ${b}`);
+  await visa(pg, 'archdoc', { k: 'ticket' }); await bild(pg, 's7-urklipp');
+  await visa(pg, 'archdoc', { k: 'watch' }); await bild(pg, 's7-urklipp-1961');
+  await visa(pg, 'archdoc', { k: 'ring' }); await bild(pg, 's7-brev');
+  await visa(pg, 'archdoc', { k: 'umbrella' }); await bild(pg, 's7-sista-sidan');
+  const a = await ev(pg, () => window.__hm.S.arch);
+  kolla(a.ticket && a.watch && a.ring && a.umbrella && !a.film, `lästa sparas: ${JSON.stringify(a)}`);
+  const sv = await ev(pg, async () => { const D = await import('/js/data.js'); return D.ARCHIVE_ORDER.length === 12 && D.ARCHIVE_ORDER.every((k) => D.LOST[k] && D.ARCHIVE[k]) && Object.keys(D.LOST).every((k) => D.ARCHIVE[k]); });
+  kolla(sv, 'tolv dokument, ett per hittegodssak');
+  await stang(pg); await ev(pg, () => window.__hm.scrollTo('book', 520)); await vent(pg, 400); await bild(pg, 's7-gastboken-last');
+  for (const l of ['de', 'fr']) { await ev(pg, async (l) => (await import('/js/i18n.js')).setLang(l, false), l); await visa(pg, 'archdoc', { k: 'watch' }); await bild(pg, `s7-urklipp-${l}`); }
+  const st = await ev(pg, () => window.__st8.filter((h) => /arkiv/.test(h)));
+  kolla(st.includes('arkiv_ticket') && st.includes('arkiv_ring'), `mäts: ${st.join(',')}`);
+  const o = await ovf(pg); kolla(!o.length, `ingen text utanför: ${o.join(' | ')}`);
+  await pg.context().close();
+}
+
 // ---------- 1.3: «Nytt på Hollowmere» ----------
 if (med('nytt')) {
   const pg = await sida({ ...LANG_SAVE, seen: { wn: '1.2' } }, '&dag=2026-12-18');

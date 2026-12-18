@@ -46,7 +46,7 @@ for (const lang of SPRAK) {
   for (const k of D.endings) await show('ending', { k, again: true });
   for (let n = 1; n <= 29; n++) await show('story', { n });
   for (const k of D.reg) await show('regentry', { k });
-  for (const k of D.lost) await show('lostitem', { k });
+  for (const k of D.lost) { await show('lostitem', { k }); await show('archdoc', { k }); }
   await show('dawn', { n: 24, stars: 3, results: [], pay: 60, bonus: 60, found: D.lost[0] }); await shot('gryning');
   // gästboken
   await close(); await ev(() => window.__hm.G.go('book')); await frame();

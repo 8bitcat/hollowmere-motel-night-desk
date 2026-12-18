@@ -6,7 +6,7 @@ import { hit, button, iconButton, modal, scroll, endScroll, dot, scrollTo } from
 import { G, say1 } from './app.js';
 import { L, LANG, LANGS, setLang, langName, dagar } from './i18n.js';
 import { play, music, ambience, setMusic, setSfx, setEnv, musicOn, soundOn, envOn, radio } from './sound.js';
-import { RULES, STORY, ENDINGS, ENDING_ORDER, BOOK_ENDINGS, R6_CHOICES, R6_KIND_NEED, GEAR, GEAR_ORDER, MORE, FREE_NIGHTS, LAST_NIGHT, SECRET_NIGHT, RULE_NIGHT, newRules, LAKE_FIRST, LAKE_LAST, LAKE_FREE, isLake, lakeNo, REGISTER, REGISTER_ORDER, LOST, LOST_ORDER, LOST_REWARD, DECOR, DECOR_ORDER, ROOMS, ROOM_RENT, STORM, MISSIONS, MISSION_PAY, MISSION_BONUS, EVENT, WHATS_NEW } from './data.js';
+import { ARCHIVE, ARCHIVE_ORDER, RULES, STORY, ENDINGS, ENDING_ORDER, BOOK_ENDINGS, R6_CHOICES, R6_KIND_NEED, GEAR, GEAR_ORDER, MORE, FREE_NIGHTS, LAST_NIGHT, SECRET_NIGHT, RULE_NIGHT, newRules, LAKE_FIRST, LAKE_LAST, LAKE_FREE, isLake, lakeNo, REGISTER, REGISTER_ORDER, LOST, LOST_ORDER, LOST_REWARD, DECOR, DECOR_ORDER, ROOMS, ROOM_RENT, STORM, MISSIONS, MISSION_PAY, MISSION_BONUS, EVENT, WHATS_NEW } from './data.js';
 import { S, persist, canPlay, lockedByPay, owns, ORDER, shopOrder, PRODUCTS, hasGear, buyGear, roomsDone, nextRoom, roomDone, rent, buyRoom, giftReady, takeGift, GIFTS, streakNow, dailyDone, nick, rollNick, perfectNights, lakeOpen, lakeNight, regCount, lostCount, hasDecor, buyDecor, useDecor, missions, claimMission, missionsReady, eventOn, eventGiftReady, takeEventGift, stormOn, stormBonusReady, today } from './state.js';
 import { buy, restore, priceText, canBuy, priceKnown } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
@@ -227,7 +227,7 @@ export function drawBook(c) {
   const y0 = V.top + 36, h = V.H - V.bot - y0 - 4;
   const cols = 4, cwid = Math.floor((cw - 16) / cols), ch = 44;
   const rowsN = Math.ceil(LAST_NIGHT / cols);
-  const extraH = 192 + 24 + 2 * ch + 24 + 5 * 50 + 24 + 2 * 40 + 70;
+  const extraH = 192 + 24 + 2 * ch + 24 + 5 * 50 + 24 + 2 * 40 + 70 + 10;
   const off = scroll(c, 'book', cx, y0, cw, h, rowsN * ch + extraH);
   for (let n = 1; n <= LAST_NIGHT; n++) {
     const i = n - 1, x = cx + 8 + (i % cols) * cwid, y = y0 + Math.floor(i / cols) * ch - off;
@@ -309,9 +309,12 @@ export function drawBook(c) {
     const x = cx + 8 + (i % 6) * lw, yy = y + Math.floor(i / 6) * 40, has = !!S.lost[k];
     panel(c, x, yy, lw - 3, 36, has ? 'paper' : 'metal');
     if (has) blit(c, lostSprite(k), x + Math.floor((lw - 3) / 2) - 10, yy + 4, 2); else text(c, '?', x + (lw - 3) / 2, yy + 14, { align: 'c', color: PAL.moss2 });
+    if (has && ARCHIVE[k] && !S.arch?.[k]) dot(c, x + lw - 6, yy - 2);   // s7: oläst brev
     hit(x, yy, lw - 3, 36, () => (has ? G.show('lostitem', { k }) : say1(L(['Not found yet. Look at dawn.', 'Inte hittad än. Titta i gryningen.']))));
   });
-  y += 2 * 40 + 6;
+  y += 2 * 40 + 2;
+  text(c, L(['Letters and clippings read: {0}/{1}', 'Lästa brev och urklipp: {0}/{1}'], archRead(), ARCHIVE_ORDER.length), V.W / 2, y, { align: 'c', color: PAL.sage });
+  y += 14;
   button(c, cx + 8, y, cw - 16, 24, L(['Desk decor', 'Dekor vid disken']), () => G.show('decor'), { kind: 'brass', icon: 'bell' });
   endScroll(c);
 }
@@ -829,13 +832,27 @@ M.regentry = (c, d) => {
   else para(c, L(['Not unmasked yet. Say No Vacancy to one that breaks: {0}', 'Inte avslöjad än. Säg Fullt till en som bryter mot: {0}'], L(RULES[k].short)), r.x, y, r.w, { color: PAL.moss, align: 'c' });
 };
 M.lostitem = (c, d) => {
-  const it = LOST[d.k], r = modal(c, 200, 150, L(it.name), G.close, 'paper');
+  const it = LOST[d.k], doc = ARCHIVE[d.k], r = modal(c, 200, 150 + (doc ? 26 : 0), L(it.name), G.close, 'paper');
   glow(c, r.x + r.w / 2, r.y + 22, 24, PAL.brass, 1.2);
   blit(c, lostSprite(d.k), r.x + r.w / 2 - 20, r.y + 2, 4);
   para(c, L(it.what), r.x, r.y + 50, r.w, { color: PAL.ink, align: 'c' });
   if (d.complete) para(c, L(['Lost & Found complete! The Lake bell and +{0} wages are yours.', 'Hittegodset är komplett! Sjöklockan och +{0} i lön är dina.'], LOST_REWARD), r.x, r.y + 72, r.w, { color: PAL.red, align: 'c' });
   else text(c, L(['Lost & Found: {0}/{1}', 'Hittegods: {0}/{1}'], lostCount(), LOST_ORDER.length), r.x + r.w / 2, r.y + 78, { align: 'c', color: PAL.moss });
+  if (doc) button(c, r.x + 10, r.y + r.h - 50, r.w - 20, 22, doc.kind === 'clip' ? L(['Read the clipping', 'Läs urklippet']) : L(['Read the letter', 'Läs brevet']), () => { G.close(); G.show('archdoc', { k: d.k }); }, { kind: 'paper', icon: 'book', dot: !S.arch?.[d.k] });
   button(c, r.x + 30, r.y + r.h - 24, r.w - 60, 22, L(['Keep it', 'Behåll den']), G.close, { kind: 'brass' });
+};
+// s7: brevet eller urklippet som hör till saken (tidningen får en rubrikrad, brevet är handskrivet papper)
+const archRead = () => ARCHIVE_ORDER.filter((k) => S.arch?.[k]).length;
+M.archdoc = (c, d) => {
+  const doc = ARCHIVE[d.k], clip = doc.kind === 'clip', iw = Math.min(214, V.cw - 8) - 14;
+  if (!S.arch?.[d.k]) { (S.arch ||= {})[d.k] = 1; persist(); G.st8('arkiv_' + d.k); if (archRead() === ARCHIVE_ORDER.length) G.st8('arkiv_alla'); }
+  const th = wrap(L(doc.text), iw).length * LINE;
+  const r = modal(c, 214, 66 + (clip ? 16 : 0) + th, L(doc.date), G.close, 'paper');
+  let y = r.y + 2;
+  if (clip) { rect(c, r.x, y, r.w, 12, PAL.ink); text(c, 'HOLLOWMERE GAZETTE', r.x + r.w / 2, y + 2, { align: 'c', color: PAL.pale }); y += 16; }
+  y += para(c, L(doc.text), r.x, y, r.w, { color: clip ? PAL.ink : '#3a2c6a' }) * LINE + 6;
+  text(c, L(['{0} of {1} in the archive', '{0} av {1} i arkivet'], ARCHIVE_ORDER.indexOf(d.k) + 1, ARCHIVE_ORDER.length), r.x + r.w / 2, y, { align: 'c', color: PAL.moss });
+  button(c, r.x + 30, r.y + r.h - 24, r.w - 60, 22, L(['Close', 'Stäng']), G.close, { kind: 'brass' });
 };
 M.decor = (c) => {
   const r = modal(c, 232, 40 + DECOR_ORDER.length * 30, L(['Desk decor', 'Dekor vid disken']), G.close, 'metal');

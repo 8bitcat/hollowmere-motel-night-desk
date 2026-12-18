@@ -33,6 +33,12 @@ const res = await pg.evaluate(async () => {
     // s3: svaren till rum 6 och det sjätte valet vid 06:00
     for (const [t, a, max] of [[["I'm here. I'm listening.", 'Jag är här. Jag lyssnar.'], [], 196], [['What happened here in 1961?', 'Vad hände här 1961?'], [], 196], [['This line is for guests.', 'Den här linjen är för gäster.'], [], 196],
       [['Answer the phone one last time', 'Svara i telefonen en sista gång'], [], 186], [['Be kind to room 6 on {0} nights', 'Var snäll mot rum 6 under {0} nätter'], [6], 212], [['Answer room 6', 'Svara rum 6'], [], 190], [['The Last Call', 'Sista samtalet'], [], 190]]) { const s = i.L(t, ...a); if (f.textW(s) > max) ut.push(`${id} rum 6 «${s}» ${f.textW(s)}px > ${max}`); }
+    // s7: arkivets brev och urklipp (rubriken ≤ rutans bredd − 30, texten ryms i rutan på en iPhone mini)
+    { const D = await import('/js/data.js'), iw = Math.min(214, cw - 8) - 14, maxH = V.H - V.top - V.bot - 26;
+      for (const k of D.ARCHIVE_ORDER) { const d = D.ARCHIVE[k], t = i.L(d.date); if (f.textW(t) + 18 > Math.min(214, cw - 8) - 30) ut.push(`${id} arkivrubrik «${t}» ${f.textW(t) + 18}px`);
+        const h = 66 + (d.kind === 'clip' ? 16 : 0) + f.wrap(i.L(d.text), iw).length * f.LINE; if (h > Math.min(maxH, 300)) ut.push(`${id} arkivtext ${k} ${h}px hög`); }
+      for (const [t, a, max] of [[['Read the clipping', 'Läs urklippet'], [], 166 - 17 - 10], [['Read the letter', 'Läs brevet'], [], 166 - 17 - 10], [['{0} of {1} in the archive', '{0} av {1} i arkivet'], [12, 12], 196],
+        [['Letters and clippings read: {0}/{1}', 'Lästa brev och urklipp: {0}/{1}'], [12, 12], cw - 24]]) { const s = i.L(t, ...a); if (f.textW(s) > max) ut.push(`${id} arkivet «${s}» ${f.textW(s)}px > ${max}`); } }
     { const s = i.L(['The Last Call', 'Sista samtalet']); const n = f.wrap(s, Math.floor((cw - 16) / 3) - 8).length; if (n > 2) ut.push(`${id} arkivrutan ${n} rader: «${s}»`); }
     // s6: stormnatten
     for (const [t, a, max] of [[['STORM NIGHT', 'STORMNATTEN'], [], P.cw / 2 - 30], [['Double wages again tomorrow', 'Dubbel lön igen i morgon'], [], cw - 50], [['Storm Night: double wages +{0}', 'Stormnatten: dubbel lön +{0}'], [60], 210], [['Take the storm night', 'Ta stormnatten'], [], 180], [['The storm comes on {0}', 'Stormen kommer den {0}'], ['02/06'], 180]]) { const s = i.L(t, ...a); if (f.textW(s) > max) ut.push(`${id} storm «${s}» ${f.textW(s)}px > ${max}`); }
