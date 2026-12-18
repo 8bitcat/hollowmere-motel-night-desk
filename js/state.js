@@ -1,5 +1,5 @@
 // Sparläget (hollowmere.save) och köpen (hollowmere.kop, för sig så att inget i spelet kan ta bort ett köp).
-import { NICK_A, NICK_B, GEAR, FREE_NIGHTS, LAST_NIGHT, SECRET_NIGHT, LAKE_FIRST, LAKE_LAST, LAKE_FREE, isLake, LOST, LOST_ORDER, LOST_REWARD, DECOR, MISSIONS, MISSION_PAY, MISSION_BONUS, EVENT } from './data.js';
+import { NICK_A, NICK_B, GEAR, ROOMS, ROOM_RENT, FREE_NIGHTS, LAST_NIGHT, SECRET_NIGHT, LAKE_FIRST, LAKE_LAST, LAKE_FREE, isLake, LOST, LOST_ORDER, LOST_REWARD, DECOR, MISSIONS, MISSION_PAY, MISSION_BONUS, EVENT } from './data.js';
 
 const KEY = 'hollowmere.save', KOP_KEY = 'hollowmere.kop';
 const fresh = () => ({
@@ -53,6 +53,13 @@ export function answerCall(n) { if (!S.callsN[n]) { S.callsN[n] = 1; S.calls = O
 // ---------- utrustning (köps för lönen) ----------
 export const hasGear = (k) => !!S.gear[k];
 export function buyGear(k) { const g = GEAR[k]; if (!g || S.gear[k] || S.pay < g.cost) return false; S.pay -= g.cost; S.gear[k] = 1; persist(); return true; }
+
+// ---------- s5: rummen (S.rooms = hur många av ROOMS som är klara, i ordning) ----------
+export const roomsDone = () => Math.min(ROOMS.length, S.rooms || 0);
+export const nextRoom = () => ROOMS[roomsDone()] || null;
+export const roomDone = (nr) => ROOMS.slice(0, roomsDone()).some((r) => r.room === nr);
+export const rent = () => roomsDone() * ROOM_RENT;
+export function buyRoom() { const r = nextRoom(); if (!r || S.pay < r.cost) return null; S.pay -= r.cost; S.rooms = roomsDone() + 1; persist(); return r; }
 
 // ---------- dagens gäst och sviten (förlåtande: ett frysskydd i veckan räddar en missad dag) ----------
 export function streakNow() {

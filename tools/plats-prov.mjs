@@ -21,6 +21,10 @@ const res = await pg.evaluate(async () => {
     { const s = i.L(['ENDLESS · {0}', 'OÄNDLIGT · {0}'], 99); if (f.textW(s) + 25 > P.cw / 2 - 18) ut.push(`${id} skiftets rubrik «${s}» ${f.textW(s) + 25}px > ${P.cw / 2 - 18}`); }
     for (const t of [['Endless shift · best {0}', 'Oändligt skift · bäst {0}'], ['Endless shift · after night 7', 'Oändligt skift · efter natt 7']]) { const s = i.L(t, 99); if (f.textW(s) > cw - 60) ut.push(`${id} gästboksknapp «${s}» ${f.textW(s)}px`); }
     for (const t of [['guests right before the third mistake', 'rätt gäster före tredje felet']]) { const s = i.L(t); if (f.textW(s) > 200) ut.push(`${id} skiftets ruta «${s}» ${f.textW(s)}px`); }
+    // s5: rummen
+    for (const [t, a, max] of [[['{0} of {1} rooms · rent {2} after every night', '{0} av {1} rum · hyra {2} efter varje natt'], [8, 8, 24], 210], [['Rent from {0} renovated rooms: +{1}', 'Hyra från {0} rustade rum: +{1}'], [8, 24], 210],
+      [['/ {0} · room {1}', '/ {0} · rum {1}'], [300, 6], 110], [['Renovate room {0} · {1}', 'Rusta rum {0} · {1}'], [6, 300], cw - 46], [['+{0} rent after every night', '+{0} i hyra efter varje natt'], [3], cw - 46],
+      [['Renovate the rooms · {0}/{1}', 'Rusta rummen · {0}/{1}'], [8, 8], 190], [['The rooms · all done', 'Rummen · alla klara'], [], 190]]) { const s = i.L(t, ...a); if (f.textW(s) > max) ut.push(`${id} rummen «${s}» ${f.textW(s)}px > ${max}`); }
     for (const t of [['Listen! Someone is knocking …', 'Lyssna! Det knackar …'], ['ONCE MORE – WATCH THE DOORS', 'EN GÅNG TILL – TITTA PÅ DÖRRARNA']]) { const s = i.L(t); if (f.textW(s) > cw - 16) ut.push(`${id} knackrubrik «${s}» ${f.textW(s)}px > ${cw - 16}`); }
   }
   return ut;

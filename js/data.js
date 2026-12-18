@@ -156,11 +156,11 @@ export const MISSION_PAY = 25, MISSION_BONUS = 50;
 export const EVENT = { id: 'sjoflygeln', from: '2026-12-20', to: '2027-01-17', name: ['Lake Wing Opening', 'Sjöflygeln öppnar'], text: ['Double wages in the Lake Wing, a Lake Wing task every day and an extra gift.', 'Dubbel lön i Sjöflygeln, ett uppdrag i Sjöflygeln varje dag och en extra gåva.'] };
 
 // ---------- nyheter i versionen (visas en gång efter uppdateringen) ----------
-export const WHATS_NEW = { v: '1.2', title: ['New: 15 languages', 'Nytt: 15 språk'], lines: [
-  ['Hollowmere now speaks 15 languages', 'Hollowmere talar nu 15 språk'],
-  ['Change language under Settings → Language', 'Byt språk under Inställningar → Språk'],
-  ['8 new nights in the Lake Wing, with 6 new rules', '8 nya nätter i Sjöflygeln, med 6 nya regler'],
-  ['Desk decor, daily tasks and Game Center', 'Dekor vid disken, dagens uppdrag och Game Center'],
+export const WHATS_NEW = { v: '1.3', title: ['New at Hollowmere', 'Nytt på Hollowmere'], lines: [
+  ['Endless shift: guests until three mistakes', 'Oändligt nattskift: gäster tills tre fel'],
+  ['Renovate the rooms with your wages', 'Rusta rummen för lönen'],
+  ['Guests you turn away show what they really are', 'Gäster du skickar bort visar vad de egentligen är'],
+  ['A new leaderboard for the endless shift', 'En ny topplista för oändligt nattskift'],
 ] };
 // det som sägs i telefonen från rum 6 (ett nytt meddelande per natt, inget om man låter bli att svara)
 export const ROOM6 = [
@@ -210,6 +210,20 @@ export const GEAR = {
   radio: { cost: 40, icon: 'music', name: ['Old radio', 'Gammal radio'], what: ['Company through the night. The calls from room 6 come clearer.', 'Sällskap genom natten. Samtalen från rum 6 hörs tydligare.'] },
 };
 export const GEAR_ORDER = ['battery', 'coffee', 'glass', 'camera', 'radio'];
+
+// ---------- s5: rummen rustas upp för lönen, ett i taget. Varje rum ger hyra efter varje klarad natt ----------
+// Rum 6 kommer sist: dörren går att måla, men den är röd igen nästa morgon.
+export const ROOM_RENT = 3;
+export const ROOMS = [
+  { room: 1, cost: 60, name: ['New carpet', 'Ny matta'] },
+  { room: 2, cost: 80, name: ['Fresh paint', 'Nymålat'] },
+  { room: 3, cost: 100, name: ['A brass lamp', 'En mässingslampa'] },
+  { room: 4, cost: 130, name: ['A radiator that works', 'Ett element som fungerar'] },
+  { room: 5, cost: 160, name: ['A flower box', 'En blomlåda'] },
+  { room: 7, cost: 200, name: ['A new mattress', 'En ny madrass'] },
+  { room: 8, cost: 240, name: ['Curtains facing the lake', 'Gardiner mot sjön'] },
+  { room: 6, cost: 300, name: ['Room 6. The door will not keep the paint.', 'Rum 6. Dörren vill inte behålla färgen.'] },
+];
 
 // smeknamn till kompislistan (ingen textinmatning)
 export const NICK_A = ['Night', 'Quiet', 'Brass', 'Foggy', 'Lucky', 'Pale', 'Sleepy', 'Brave', 'Rainy', 'Late'];

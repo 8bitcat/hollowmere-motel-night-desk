@@ -382,6 +382,47 @@ if (med('svit')) {
   await pg.context().close();
 }
 
+// ---------- s5: rusta rummen för lönen ----------
+if (med('rum')) {
+  const pg = await sida({ ...LANG_SAVE, pay: 400 }, '&dag=2026-12-18', { own: { guestbook: 1 } });
+  await stang(pg); await vent(pg, 300); await bild(pg, 's5-lobbyn-fore');
+  const kort = await ev(pg, () => (window.__hm.hits || []).length);
+  kolla(kort > 0, `lobbyn ritas med rummens kort (${kort} ytor)`);
+  await visa(pg, 'rooms'); await bild(pg, 's5-rummen-fore');
+  const r = await ev(pg, async () => { const st = await import('/js/state.js'); const a = st.buyRoom(), b = st.buyRoom(), c = st.buyRoom(); return { rum: [a, b, c].map((x) => x && x.room), pay: st.S.pay, rent: st.rent(), nasta: st.nextRoom().room }; });
+  kolla(r.rum.join() === '1,2,3' && r.pay === 400 - 60 - 80 - 100 && r.rent === 9 && r.nasta === 4, `tre rum köps i ordning: ${JSON.stringify(r)}`);
+  const inte = await ev(pg, async () => { const st = await import('/js/state.js'); const p = st.S.pay; st.S.pay = 100; const x = st.buyRoom(); const kvar = st.S.pay; st.S.pay = p; return { x, kvar }; });
+  kolla(inte.x === null && inte.kvar === 100, `rum 4 (130) går inte att köpa för 100: ${JSON.stringify(inte)}`);
+  await visa(pg, 'rooms'); await bild(pg, 's5-rummen-tre');
+  // en klarad natt: lönen + hyran
+  await stang(pg);
+  const f = await ev(pg, () => { const S = window.__hm.S, fore = S.pay; window.__hm.G.onDawn({ n: 4, stars: 3, pay: 20, mistakes: 0, results: [] }); return { fore, efter: S.pay, m: window.__hm.G.modal }; });
+  kolla(f.efter - f.fore === 20 + 9 && f.m === 'dawn', `gryningen ger lön + hyra: ${JSON.stringify(f)}`);
+  await vent(pg, 2500); await bild(pg, 's5-gryningen');
+  // alla rum
+  const alla = await ev(pg, async () => { const st = await import('/js/state.js'); st.S.pay = 5000; while (st.buyRoom()); return { n: st.roomsDone(), rent: st.rent(), st: window.__st8.filter((h) => /renovera/.test(h)) }; });
+  kolla(alla.n === 8 && alla.rent === 24, `alla åtta rum: ${JSON.stringify(alla)}`);
+  await visa(pg, 'rooms'); await bild(pg, 's5-rummen-alla');
+  await stang(pg); await vent(pg, 300); await bild(pg, 's5-lobbyn-alla');
+  await visa(pg, 'gear'); await bild(pg, 's5-utrustningen');
+  const o = await ovf(pg); kolla(!o.length, `ingen text utanför: ${o.join(' | ')}`);
+  await pg.context().close();
+}
+
+// ---------- 1.3: «Nytt på Hollowmere» ----------
+if (med('nytt')) {
+  const pg = await sida({ ...LANG_SAVE, seen: { wn: '1.2' } }, '&dag=2026-12-18');
+  await pg.waitForFunction(() => window.__hm.G.modal === 'whatsnew' || window.__hm.G.queue.some((q) => q[0] === 'whatsnew' || q.m === 'whatsnew'), null, { timeout: 8000 }).catch(() => null);
+  const wn = await ev(pg, () => window.__hm.S.seen.wn);
+  kolla(wn === '1.3', `nyheterna 1.3 visas en gång: ${wn}`);
+  for (const l of ['sv', 'de', 'fr']) {
+    await ev(pg, async (l) => (await import('/js/i18n.js')).setLang(l, false), l);
+    await visa(pg, 'whatsnew'); await bild(pg, `nytt-1.3-${l}`);
+  }
+  const o = await ovf(pg); kolla(!o.length, `ingen text utanför: ${o.join(' | ')}`);
+  await pg.context().close();
+}
+
 export { sida, tap, hits, bild, kolla, ev, vent, fas };
 await br.close(); srv.close?.();
 console.log(`\n${ok.length} rätt, ${fel.length} fel`);

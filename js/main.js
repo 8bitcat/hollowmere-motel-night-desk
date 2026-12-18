@@ -4,7 +4,7 @@ import { text } from './font.js';
 import { initInput, begin, end, scrollTo } from './ui.js';
 import { G, drawTalk, drawToast, say1, talking } from './app.js';
 import { L, dagar } from './i18n.js';
-import { S, isNew, persist, markDay, streakNow, today, owns, bumpStreak, finishNight, failNight, missionEvent, findLost, eventOn, lakeOpen } from './state.js';
+import { S, isNew, persist, markDay, streakNow, today, owns, bumpStreak, finishNight, failNight, rent, missionEvent, findLost, eventOn, lakeOpen } from './state.js';
 import { LAST_NIGHT, SECRET_NIGHT, FREE_NIGHTS, LAKE_FIRST, LAKE_LAST, LAKE_FREE, isLake, WHATS_NEW } from './data.js';
 import { gcStart, gcCheck } from './gamecenter.js';
 import { drawHome, drawBook, drawModal, playNight, goHome } from './screens.js';
@@ -32,7 +32,8 @@ G.onDawn = (n) => {
   if (n.daily) return;
   // Sjöflygeln öppnar: dubbel lön i Sjöflygeln under händelsen
   const bonus = isLake(n.n) && eventOn() ? Math.max(0, n.pay) : 0;
-  const fr = finishNight(n.n, n.stars, n.pay + bonus, n.mistakes);
+  const hyra = n.pay > 0 ? rent() : 0;   // s5: rummen som rustats ger hyra efter varje klarad natt
+  const fr = finishNight(n.n, n.stars, n.pay + bonus + hyra, n.mistakes);
   if (n.n === 1 && fr.first) G.st8('forsta_vinst');
   G.st8(isLake(n.n) ? `sjo_${n.n - LAKE_FIRST + 1}_klar` : `natt_${Math.min(n.n, 21)}_klar`);
   mission('nights'); if (n.stars === 3) mission('perfect'); if (isLake(n.n)) mission('lake');
@@ -41,7 +42,7 @@ G.onDawn = (n) => {
   gcCheck();
   vanner.rapportera({ dag: today(), stjarnor: n.stars, tips: n.n, ledtradar: n.mistakes, streak: streakNow(), rang: S.night });
   if (n.n === LAST_NIGHT) { G.show('choice'); return; }
-  G.show('dawn', { n: n.n, stars: n.stars, results: n.results, pay: n.pay, bonus, found: found?.k });
+  G.show('dawn', { n: n.n, stars: n.stars, results: n.results, pay: n.pay, bonus, hyra, found: found?.k });
   if (found?.complete) G.show('lostitem', { k: found.k, complete: true });
   // Sjöflygeln öppnar efter natt 7 (första gången), och erbjudandet kommer efter den fria natten
   if (n.n === FREE_NIGHTS && fr.first && !S.seen.lakeOpenShown) { S.seen.lakeOpenShown = 1; persist(); G.show('lakeopen', {}); }
