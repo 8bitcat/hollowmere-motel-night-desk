@@ -1,0 +1,115 @@
+// Prov för förslagen från apprapporten 18 dec (u1–p6). Kör spelet i iPhone-mått med riktig telefonhöjd (?notch=1),
+// trycker som en spelare och tar bilder i shots/forslag/. Text utanför knappar fångas av __ovf (ui.js, font.js).
+//   node tools/forslag-prov.mjs [del ...]      t.ex. node tools/forslag-prov.mjs guide disken    (utan del: alla)
+// Exit 1 om något fel hittas.
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const require = createRequire(ROOT + '/');
+const { chromium } = require('playwright');
+const { startServer } = await import('file:///' + ROOT.replace(/\\/g, '/') + '/tools/serve.mjs');
+const DELAR = process.argv.slice(2), med = (d) => !DELAR.length || DELAR.includes(d);
+const W = +(process.env.W || 390), H = +(process.env.H || 844), LANG = process.env.LANG_ID || 'sv';
+const OUT = path.join(ROOT, 'shots', 'forslag'); fs.mkdirSync(OUT, { recursive: true });
+const PORT = 9800 + Math.floor(Math.random() * 150);
+const srv = await startServer(PORT);
+const br = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const fel = [], ok = [];
+const kolla = (villkor, text) => { (villkor ? ok : fel).push(text); console.log((villkor ? '✓ ' : '✗ ') + text); };
+
+export const LANG_SAVE = { v: 1, night: 9, lake: 22, done: { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1 }, best: { 1: 3, 2: 2, 3: 3, 4: 2, 5: 3, 6: 1, 7: 2, 8: 3 }, pay: 215, calls: 4, endings: {},
+  seen: { guide: 1, forstaBeslut: 1, forstaAvslojad: 1, wn: '1.2', lakeOpenShown: 1, missions: 1 }, reg: { booking: 2, fingers: 1, photo: 1, drip: 1, shadow: 1, room6: 1, expiry: 1, blink: 1 },
+  lost: { watch: 1, float: 1 }, days: ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17'], gear: { radio: 1 }, gift: { i: 3, last: '2026-12-17' } };
+
+async function sida(save, q = '', kop = null) {
+  const ctx = await br.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+  const pg = await ctx.newPage();
+  pg.on('pageerror', (e) => fel.push('PAGEERROR ' + e.message));
+  pg.on('console', (m) => { if (m.type() === 'error' && !/404|Failed to load/.test(m.text())) fel.push('konsol: ' + m.text()); });
+  await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
+  await pg.route('**/appar.8bitcat.io/**', (r) => r.fulfill({ status: 404, body: '' }));
+  await pg.route('**/hollowmere.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"kod":"482915","vanner":[]}' }));
+  await pg.addInitScript(([s, k]) => { window.__prov = 1; globalThis.__ovf = new Set(); window.__st8 = []; if (!sessionStorage.getItem('satt')) { if (s) localStorage.setItem('hollowmere.save', JSON.stringify(s)); if (k) localStorage.setItem('hollowmere.kop', JSON.stringify(k)); sessionStorage.setItem('satt', '1'); } }, [save, kop]);
+  await pg.goto(`http://127.0.0.1:${PORT}/?lang=${LANG}&notch=1${q}`);
+  await pg.waitForFunction(() => window.__hm?.ready, null, { timeout: 30000 });
+  await pg.evaluate(() => { const G = window.__hm.G, o = G.st8; G.st8 = (h) => { window.__st8.push(h); o(h); }; });
+  return pg;
+}
+const ev = (pg, f, a) => pg.evaluate(f, a);
+const vent = (pg, ms = 200) => pg.waitForTimeout(ms);
+async function tap(pg, lx, ly) {
+  const p = await ev(pg, ([x, y]) => { const v = window.__hm.V, r = document.getElementById('game').getBoundingClientRect(); return [r.left + x * r.width / v.W, r.top + y * r.height / v.H]; }, [lx, ly]);
+  await pg.mouse.click(p[0], p[1]); await vent(pg, 180);
+}
+const hits = (pg) => ev(pg, () => window.__hm.hits || []);
+const mitt = (h) => [h.x + h.w / 2, h.y + h.h / 2];
+const pt = async (pg, h) => { const k = await ev(pg, () => window.__hm.V.S / devicePixelRatio); return { w: +(h.w * k).toFixed(1), h: +(h.h * k).toFixed(1), y: +(h.y * k).toFixed(1) }; };
+async function bild(pg, namn) { await vent(pg, 250); await pg.screenshot({ path: path.join(OUT, namn + '.png') }); }
+const ovf = (pg) => ev(pg, () => [...(globalThis.__ovf || [])]);
+const fas = (pg) => ev(pg, () => window.__hm.N?.phase || null);
+const N = (pg, f) => ev(pg, f);
+
+// ---------- u1: guiden där spelaren gör ----------
+if (med('guide')) {
+  const pg = await sida(null, '&dag=2026-12-18');
+  await pg.waitForFunction(() => window.__hm.N?.phase === 'desk', null, { timeout: 15000 });
+  await vent(pg, 300);
+  // steg 1: förklaring med Nästa; ett tryck på scenen går inte vidare
+  await bild(pg, 'guide-1');
+  await tap(pg, 120, 120);
+  kolla(await N(pg, () => window.__hm.N.guide) === 0, 'guide: ett tryck på scenen i steg 1 går inte vidare');
+  let h = await hits(pg);
+  const nasta = h[h.length - 1];
+  const nastaPt = await pt(pg, nasta);
+  kolla(nastaPt.h >= 43, `guide: Nästa är ${nastaPt.h} pt hög`);
+  await tap(pg, ...mitt(nasta));
+  kolla(await N(pg, () => window.__hm.N.guide) === 1, 'guide: Nästa går till steg 2');
+  // steg 2–4: ett tryck bredvid gör ingenting, ett tryck på det utpekade går vidare
+  for (const [steg, vad, koll] of [[2, 'BOKNING', () => window.__hm.N.doc === 'book'], [3, 'REGLER', () => window.__hm.N.doc === 'rules'], [4, 'lampan', () => window.__hm.N.lampOn]]) {
+    await bild(pg, `guide-${steg}`);
+    await tap(pg, 20, 120);
+    kolla(await N(pg, () => window.__hm.N.guide) === steg - 1, `guide steg ${steg}: ett tryck bredvid går inte vidare`);
+    h = await hits(pg);
+    const skipPt = await pt(pg, h[1]);
+    if (steg === 2) kolla(skipPt.h >= 43, `guide: Hoppa över är ${skipPt.h} pt hög`);
+    await tap(pg, ...mitt(h[0]));
+    kolla(await N(pg, koll), `guide steg ${steg}: trycket på ${vad} gjorde det`);
+    if (steg === 3) { kolla(await ev(pg, () => window.__hm.G.modal) === 'rulecard', 'guide: regelkortet visas vid REGLER'); await bild(pg, 'guide-3-regelkort'); await ev(pg, () => window.__hm.G.close()); await vent(pg, 200); }
+    kolla(await N(pg, () => window.__hm.N.guide) === steg, `guide: gick till steg ${steg + 1}`);
+  }
+  await bild(pg, 'guide-5');
+  h = await hits(pg);
+  await tap(pg, h[0].x + h[0].w * 0.75, h[0].y + h[0].h / 2);   // GE NYCKEL (första gästen är alltid människa)
+  kolla(await N(pg, () => window.__hm.N.guide) === null, 'guide: klar efter första beslutet');
+  kolla(await N(pg, () => window.__hm.N.results.length === 1 && window.__hm.N.results[0].give), 'guide: beslutet blev Ge nyckel');
+  kolla((await ev(pg, () => window.__st8)).includes('intro_klar'), 'guide: intro_klar mäts');
+  kolla(!(await ovf(pg)).length, 'guide: ingen text utanför ' + (await ovf(pg)).join(' | '));
+  await bild(pg, 'guide-klar');
+  await pg.context().close();
+}
+
+// ---------- u2: disken ----------
+if (med('disken')) {
+  const pg = await sida(LANG_SAVE, '&dag=2026-12-18', { own: { toolbox: 1, guestbook: 1 } });
+  await ev(pg, () => window.__hm.playNight(9));
+  await vent(pg, 300); await ev(pg, () => { const G = window.__hm.G; G.queue.length = 0; if (G.modal) G.close(); });
+  await pg.waitForFunction(() => window.__hm.N?.phase === 'desk', null, { timeout: 15000 });
+  await vent(pg, 300);
+  const L = await ev(pg, () => window.__hm.lay());
+  const h = await hits(pg), k = await ev(pg, () => window.__hm.V.S / devicePixelRatio);
+  const flik = h.filter((x) => Math.abs(x.y - L.docY) < 1);
+  kolla(flik.length >= 3 && flik.every((x) => x.h * k >= 43), `disken: flikarna ${flik.map((x) => (x.h * k).toFixed(0)).join('/')} pt höga`);
+  const paus = h.find((x) => x.y < L.sy && x.x > L.cx + L.cw - 40);
+  kolla(paus && paus.h * k >= 44, `disken: paus ${paus && (paus.h * k).toFixed(0)} pt`);
+  kolla(!(await ovf(pg)).length, 'disken: ingen text utanför ' + (await ovf(pg)).join(' | '));
+  await bild(pg, 'disken');
+  await pg.context().close();
+}
+
+export { sida, tap, hits, bild, kolla, ev, vent, fas };
+await br.close(); srv.close?.();
+console.log(`\n${ok.length} rätt, ${fel.length} fel`);
+fel.forEach((f) => console.log('  FEL ' + f));
+process.exit(fel.length ? 1 : 0);

@@ -13,6 +13,7 @@ import { S, persist, hasGear, owns, today, answerCall, register, missionEvent, d
 
 export let N = null;
 const SEG = 100;
+const TH = 26, TOOLS_W = 36;   // flikarna LEG/BOKNING/REGLER (26 = 43 pt) och verktygskolumnen med namn
 const LAMP_S = 16;           // sekunder ljus per streck
 
 // ---------- start ----------
@@ -165,11 +166,11 @@ export function update(dt) {
 // ---------- ritningen ----------
 export function lay() {
   // på höga skärmar: papperet högst 190 punkter, och det som blir över fördelas runt scenen
-  const SH = 172, fixed = 20 + SH + 4 + 17 + 8 + 32, avail = V.H - V.top - V.bot;
+  const SH = 172, fixed = 20 + SH + 4 + TH + 1 + 8 + 32, avail = V.H - V.top - V.bot;
   const docH = Math.max(90, Math.min(150, avail - fixed)), extra = Math.max(0, avail - fixed - docH);
   const cx = V.cx, cw = V.cw, sy = V.top + 20 + Math.floor(extra * 0.45), deskY = sy + SH - 34;
   const gx = Math.round(cx + cw / 2 - GW), gy = deskY - 132;
-  const docY = sy + SH + 4, btnY = docY + 17 + docH + 7;
+  const docY = sy + SH + 4, btnY = docY + TH + 1 + docH + 7;
   return { cx, cw, sy, SH, deskY, gx, gy, btnY, docY, docH };
 }
 const isDark = () => N && G.t < N.darkUntil;
@@ -201,7 +202,7 @@ function drawHud(c, P) {
     rect(c, bx + i * 6, y + 2, 5, 9, PAL.ink); rect(c, bx + i * 6 + 1, y + 3, 3, 7, PAL.d3);
     if (f > 0) rect(c, bx + i * 6 + 1, y + 3 + Math.round(7 * (1 - f)), 3, Math.round(7 * f), f < 0.35 && Math.floor(G.t * 4) % 2 ? PAL.red0 : PAL.brass);
   }
-  iconButton(c, P.cx + P.cw - 22, y - 2, 'pause', () => G.show('pause'), { size: 18 });
+  iconButton(c, P.cx + P.cw - 22, y - 2, 'pause', () => G.show('pause'), { size: 18, pad: 6 });
 }
 
 function drawScene(c, P, g, t) {
@@ -415,37 +416,47 @@ function drawCam2(c, P, g) {
 }
 
 // ---------- papperen: legitimation, bokningar, regler ----------
+// flikarnas och verktygens lägen (guiden pekar på dem)
+const tabRect = (P, i) => { const tw = Math.floor((P.cw - 8 - TOOLS_W) / 3); return [P.cx + 4 + i * tw, P.docY, tw - 2, TH]; };
+const toolRect = (P, i) => [P.cx + P.cw - TOOLS_W, P.docY + i * 36, TOOLS_W - 2, 34];
 function drawDocs(c, P, g) {
-  const { cx, cw, docY } = P, toolsW = 26, dw = cw - 8 - toolsW;
+  const { cx, cw, docY } = P, dw = cw - 8 - TOOLS_W;
   const tabs = [['id', L(['ID', 'LEG'])], ['book', L(['BOOKINGS', 'BOKNING'])], ['rules', L(['RULES', 'REGLER'])]];
-  const tw = Math.floor(dw / 3);
   tabs.forEach(([k, lab], i) => {
-    const on = N.doc === k, x = cx + 4 + i * tw;
-    rect(c, x, docY, tw - 2, 16, PAL.ink); rect(c, x + 1, docY + 1, tw - 4, 15, on ? PAL.pale : PAL.d3);
-    text(c, lab, x + tw / 2 - 1, docY + 4, { align: 'c', color: on ? PAL.ink : PAL.sage2 });
-    if (k === 'rules' && newRules(N.n).length && !N.seenRules && !N.daily) dot(c, x + tw - 8, docY - 2);
-    hit(x, docY, tw - 2, 16, () => { N.doc = k; resetScroll('doc'); play('sida', 0.6); if (k === 'rules') N.seenRules = true; });
+    const on = N.doc === k, [x, , w] = tabRect(P, i);
+    rect(c, x, docY, w, TH, PAL.ink); rect(c, x + 1, docY + 1, w - 2, TH - 1, on ? PAL.pale : PAL.d3);
+    if (!on) rect(c, x + 1, docY + 1, w - 2, 1, PAL.moss);
+    text(c, lab, x + w / 2, docY + Math.round((TH - 8) / 2), { align: 'c', color: on ? PAL.ink : PAL.sage2 });
+    if (k === 'rules' && newRules(N.n).length && !N.seenRules && !N.daily) dot(c, x + w - 7, docY - 2);
+    hit(x, docY, w, TH, () => openDoc(k));
   });
-  const x = cx + 4, y = docY + 17, h = P.docH;
+  const x = cx + 4, y = docY + TH + 1, h = P.docH;
   panel(c, x, y, dw, h, 'paper');
   if (N.doc === 'rules') drawRules(c, x, y, dw, h);
   else if (!g || !['desk', 'reveal'].includes(N.phase)) para(c, L(['The desk is empty. Listen for the bell.', 'Disken är tom. Lyssna efter klockan.']), x + 8, y + 8, dw - 16, { color: PAL.moss });
   else if (N.doc === 'id') drawId(c, x, y, dw, h, g);
   else drawLedger(c, x, y, dw, h, g);
-  // verktygen till höger: lampan, UV, andrum
-  const tx = cx + cw - toolsW + 1;
-  let ty = docY;
-  iconButton(c, tx, ty, 'lamp', () => { if (N.phase === 'dark') return; N.lampOn = !N.lampOn; play('lampa'); }, { on: N.lampOn, col: N.lampOn ? PAL.brass0 : PAL.pale }); ty += 26;
+  // verktygen till höger, med namn: lampan, UV, andrum
+  const tool = (i, ic, lab, fn, o) => {
+    const [tx, ty, tw] = toolRect(P, i);
+    iconButton(c, tx + Math.floor((tw - 22) / 2), ty, ic, fn, o);
+    if (globalThis.__ovf && textW(lab) > tw + 2) globalThis.__ovf.add(`verktyg ${tw}px: «${lab}» ${textW(lab)}px`);
+    text(c, lab, tx + tw / 2, ty + 24, { align: 'c', color: o.on ? PAL.brass0 : PAL.sage2 });
+    hit(tx, ty + 20, tw, 14, fn, { quiet: true });
+  };
+  tool(0, 'lamp', L(['LAMP', 'LAMPA']), toggleLamp, { on: N.lampOn, col: N.lampOn ? PAL.brass0 : PAL.pale });
   if (owns('toolbox') && !N.daily) {
-    iconButton(c, tx, ty, 'uv', () => { if (N.phase !== 'desk') return; if (N.uvOn) { N.uvOn = false; return; } if (N.uvLeft <= 0) { say1(L(['The UV battery is empty tonight.', 'UV-batteriet är slut i natt.'])); return; } N.uvLeft--; N.uvOn = true; play('lampa'); }, { on: N.uvOn, badge: N.uvLeft }); ty += 26;
-    iconButton(c, tx, ty, 'door', () => {
+    tool(1, 'uv', 'UV', () => { if (N.phase !== 'desk') return; if (N.uvOn) { N.uvOn = false; return; } if (N.uvLeft <= 0) { say1(L(['The UV battery is empty tonight.', 'UV-batteriet är slut i natt.'])); return; } N.uvLeft--; N.uvOn = true; play('lampa'); }, { on: N.uvOn, badge: N.uvLeft });
+    tool(2, 'door', L(['WAIT', 'VÄNTA']), () => {
       if (N.phase !== 'desk' || !N.breather) return;
       N.breather = false; N.bubble = null;
       say1(L(['You ask the guest to wait in the lobby. A breather.', 'Du ber gästen vänta i lobbyn. Ett andrum.']));
       N.leave = { give: false, t: G.t }; setPhase('leave');
-    }, { on: false, badge: N.breather ? 1 : 0 }); ty += 26;
+    }, { on: false, badge: N.breather ? 1 : 0 });
   }
 }
+function openDoc(k) { N.doc = k; resetScroll('doc'); play('sida', 0.6); if (k === 'rules') N.seenRules = true; }
+function toggleLamp() { if (N.phase === 'dark') return; N.lampOn = !N.lampOn; play('lampa'); }
 function drawRules(c, x, y, w, h) {
   const all = N.rules, fresh = newRules(N.n);
   text(c, L(['TONIGHT\'S RULES', 'NATTENS REGLER']), x + 8, y + 5, { color: PAL.red });
@@ -536,34 +547,43 @@ function drawKnock(c, P) {
 }
 
 // ---------- guiden (natt 1 första gången, eller från inställningarna) ----------
+// Grundregel 1c: pekar ett steg på en knapp går guiden vidare först när spelaren trycker på just den. Bara steg 1
+// (titta på gästen) förklarar och har «Nästa». Rutan läggs där den inte täcker det som förklaras.
 const GUIDE = [
-  { t: ['A guest has rung the bell. Look closely: face, hand, coat.', 'En gäst har ringt på klockan. Titta noga: ansikte, hand, rock.'], r: (P) => [P.gx + 6, P.gy + 20, GW * 2 - 12, P.deskY - P.gy - 10] },
-  { t: ['ID: the name, the photo and the dates.', 'LEG: namnet, fotot och datumen.'], r: (P) => [P.cx + 4, P.docY, Math.floor((P.cw - 34) / 3), 16] },
-  { t: ['BOOKINGS: is the name in tonight\'s ledger?', 'BOKNING: står namnet i kvällens liggare?'], r: (P) => [P.cx + 4 + Math.floor((P.cw - 34) / 3), P.docY, Math.floor((P.cw - 34) / 3), 16] },
-  { t: ['RULES: anyone who breaks a rule is not human. A new rule comes every night.', 'REGLER: den som bryter mot en regel är inte människa. En ny regel kommer varje natt.'], r: (P) => [P.cx + 4 + 2 * Math.floor((P.cw - 34) / 3), P.docY, Math.floor((P.cw - 34) / 3), 16] },
-  { t: ['The lamp lights the wall behind the guest. It drains your light, so use it briefly.', 'Lampan lyser upp väggen bakom gästen. Den tar av ljuset, så använd den kort.'], r: (P) => [P.cx + P.cw - 26, P.docY, 22, 22] },
-  { t: ['Give a key, or say No Vacancy. Survive until 06:00.', 'Ge en nyckel eller säg Fullt. Håll ut till kl. 06.'], r: (P) => [P.cx + 4, P.btnY, P.cw - 8, 26] },
+  { t: () => L(['A guest has rung the bell. Compare them with the ID card: name, photo and dates.', 'En gäst har ringt på klockan. Jämför gästen med legitimationen: namn, foto och datum.']),
+    r: (P) => [P.gx + 6, P.gy + 20, GW * 2 - 12, P.deskY - P.gy - 10], keep: (P) => [[P.cx + 4, P.docY + TH + 1, P.cw - 8 - TOOLS_W, P.docH]], box: 'bottom', next: true },
+  { t: () => L(['Tap {0}. Is the guest\'s name in tonight\'s ledger?', 'Tryck på {0}. Står gästens namn i kvällens liggare?'], L(['BOOKINGS', 'BOKNING'])), r: (P) => tabRect(P, 1), box: 'above', act: () => openDoc('book') },
+  { t: () => L(['Tap {0}. Anyone who breaks a rule is not human. A new rule comes every night.', 'Tryck på {0}. Den som bryter mot en regel är inte människa. En ny regel kommer varje natt.'], L(['RULES', 'REGLER'])), r: (P) => tabRect(P, 2), box: 'above',
+    act: () => { openDoc('rules'); const f = N.daily ? [] : newRules(N.n); if (f.length && !N.guideRules) { N.guideRules = true; G.show('rulecard', { rules: f, n: N.n }); } } },
+  { t: () => L(['Turn on the lamp. It lights the wall behind the guest, so you see the shadow. It drains your light – use it briefly.', 'Tänd lampan. Den lyser upp väggen bakom gästen så att du ser skuggan. Den tar av ljuset, så använd den kort.']),
+    r: (P) => toolRect(P, 0), keep: (P) => [[P.cx, P.sy, P.cw, P.SH]], box: 'below', act: () => { if (!N.lampOn) toggleLamp(); } },
+  { t: () => L(['Now decide: give a key, or say No Vacancy. Survive until 06:00.', 'Bestäm nu: ge en nyckel eller säg Fullt. Håll ut till kl. 06.']), r: (P) => [P.cx + 4, P.btnY, P.cw - 8, 26], keep: (P) => [[P.cx, P.sy, P.cw, P.SH]], box: 'above',
+    act: (P, tp) => { const bw = Math.floor((P.cw - 12) / 2); decide(tp.x >= P.cx + 8 + bw); } },
 ];
+function guideEnd(how) { N.guide = null; S.seen.guide = 1; persist(); G.st8(how); const f = N.daily ? [] : newRules(N.n); if (f.length && !N.guideRules) { N.guideRules = true; G.show('rulecard', { rules: f, n: N.n }); } }
 function drawGuide(c, P) {
-  if (N.phase !== 'desk' && N.guide === 0) return;
-  const st = GUIDE[N.guide];
-  const [rx, ry, rw, rh] = st.r(P);
-  c.save(); c.fillStyle = 'rgba(5,8,8,0.72)';
-  c.fillRect(0, 0, V.W, ry - 2); c.fillRect(0, ry + rh + 2, V.W, V.H); c.fillRect(0, ry - 2, rx - 2, rh + 4); c.fillRect(rx + rw + 2, ry - 2, V.W, rh + 4);
-  c.restore();
+  if (N.phase !== 'desk') return;
+  const st = GUIDE[N.guide], [rx, ry, rw, rh] = st.r(P), keep = [[rx - 2, ry - 2, rw + 4, rh + 4], ...(st.keep ? st.keep(P) : [])];
+  // allt utom det utpekade (och det som förklaras) tonas ner
+  c.save(); c.beginPath(); c.rect(0, 0, V.W, V.H); for (const [x, y, w, h] of keep) c.rect(x, y, w, h); c.fillStyle = 'rgba(5,8,8,0.72)'; c.fill('evenodd'); c.restore();
   const p = Math.floor(G.t * 3) % 2 ? PAL.brass0 : PAL.brass;
   rect(c, rx - 2, ry - 2, rw + 4, 1, p); rect(c, rx - 2, ry + rh + 1, rw + 4, 1, p); rect(c, rx - 2, ry - 2, 1, rh + 4, p); rect(c, rx + rw + 1, ry - 2, 1, rh + 4, p);
   block();
-  const lines = wrap(L(st.t), P.cw - 40), bh = lines.length * LINE + 30;
-  const by = ry > V.H / 2 ? Math.max(V.top + 24, ry - bh - 10) : Math.min(V.H - V.bot - bh - 4, ry + rh + 10);
-  panel(c, P.cx + 10, by, P.cw - 20, bh, 'paper');
-  lines.forEach((l, i) => text(c, l, P.cx + 18, by + 6 + i * LINE, { color: PAL.ink }));
-  text(c, `${N.guide + 1}/${GUIDE.length}`, P.cx + 18, by + bh - 13, { color: PAL.moss });
-  const end = (how) => { N.guide = null; S.seen.guide = 1; persist(); G.st8(how); const f = N.daily ? [] : newRules(N.n); if (f.length) G.show('rulecard', { rules: f, n: N.n }); };
-  const next = () => { N.guide++; play('sida', 0.6); if (N.guide >= GUIDE.length) end('intro_klar'); };
-  hit(0, 0, V.W, V.H, next, { quiet: true });
-  button(c, P.cx + P.cw - 66, by + bh - 18, 50, 15, L(['Skip', 'Hoppa över']), () => end('intro_hoppad'), { kind: 'paper' });
-  text(c, L(['Tap to continue', 'Tryck för att fortsätta']), P.cx + 50, by + bh - 13, { color: PAL.sage });
+  const step = () => { N.guide++; play('sida', 0.6); if (N.guide >= GUIDE.length) guideEnd('intro_klar'); };
+  if (!st.next) hit(rx - 2, ry - 2, rw + 4, rh + 4, (tp) => { st.act(P, tp); if (N.guide != null) step(); });
+  // rutan: text och en rad med räknaren, «Hoppa över» (26 = 43 pt) och ev. «Nästa»
+  const bx = P.cx + 8, bw = P.cw - 16, lines = wrap(st.t(), bw - 16), bh = lines.length * LINE + 42;
+  const by = st.box === 'bottom' ? V.H - V.bot - bh - 2 : st.box === 'below' ? Math.min(V.H - V.bot - bh - 2, ry + rh + 8) : Math.max(V.top + 2, ry - bh - 8);
+  panel(c, bx, by, bw, bh, 'paper');
+  lines.forEach((l, i) => text(c, l, bx + 8, by + 7 + i * LINE, { color: PAL.ink }));
+  const yb = by + bh - 32;
+  text(c, `${N.guide + 1}/${GUIDE.length}`, bx + 8, yb + 9, { color: PAL.moss });
+  const skip = L(['Skip', 'Hoppa över']), sw = Math.max(54, textW(skip) + 18);
+  if (st.next) {
+    const nxt = L(['Next', 'Nästa']), nw = Math.max(54, textW(nxt) + 30);
+    button(c, bx + bw - 12 - nw - sw, yb, sw, 26, skip, () => guideEnd('intro_hoppad'), { kind: 'paper' });
+    button(c, bx + bw - 8 - nw, yb, nw, 26, nxt, step, { kind: 'brass', icon: 'play' });
+  } else button(c, bx + bw - 8 - sw, yb, sw, 26, skip, () => guideEnd('intro_hoppad'), { kind: 'paper' });
 }
 export { YEAR, isHuman, COAT };
 // för proven (tools/storebilder.mjs, tools/shot.mjs)

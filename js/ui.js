@@ -91,7 +91,7 @@ export function dot(c, x, y) { rect(c, x, y, 6, 6, PAL.ink); rect(c, x + 1, y + 
 // fyrkantig ikonknapp (en liten plåtbricka) 22×22
 export function iconButton(c, x, y, name, fn, o = {}) {
   x = Math.round(x); y = Math.round(y);
-  const s = o.size || 22, down = hit(x - 3, y - 3, s + 6, s + 6, fn), dy = down ? 1 : 0;
+  const s = o.size || 22, pd = o.pad ?? 3, down = hit(x - pd, y - pd, s + pd * 2, s + pd * 2, fn), dy = down ? 1 : 0;
   rect(c, x + 1, y + s - 1, s - 1, 2, 'rgba(0,0,0,0.55)');
   rect(c, x, y + dy, s, s - 1, PAL.ink);
   rect(c, x + 1, y + 1 + dy, s - 2, s - 3, o.on ? PAL.crt2 : PAL.d3);
@@ -105,7 +105,7 @@ export function modal(c, w, h, title, onClose, kind = 'metal') {
   rect(c, 0, 0, V.W, V.H, 'rgba(8,12,12,0.78)');
   block();
   hit(0, 0, V.W, V.H, onClose || null, { quiet: true });
-  w = Math.min(w, V.cw - 8); h = Math.min(h, V.H - V.top - V.bot - 16);
+  w = Math.min(w, V.cw - 8); h = Math.min(h, V.H - V.top - V.bot - 26);   // 26: ✕ och rubriken hamnar under statusraden
   const x = Math.round((V.W - w) / 2), y = Math.round(V.top + (V.H - V.top - V.bot - h) / 2);
   hit(x, y, w, h, null, { quiet: true });
   panel(c, x, y, w, h, kind);
@@ -117,6 +117,6 @@ export function modal(c, w, h, title, onClose, kind = 'metal') {
     rect(c, tx + 2, y - 5, tw - 4, 1, PAL.red0);
     text(c, title, V.W / 2, y - 3, { align: 'c', color: PAL.white });
   }
-  if (onClose) iconButton(c, x + w - 16, y - 8, 'close', onClose, { size: 18 });
+  if (onClose) iconButton(c, x + w - 16, y - 8, 'close', onClose, { size: 18, pad: 5 });   // 28 = 47 pt att trycka på
   return { x: x + 7, y: y + 13, w: w - 14, h: h - 20 };
 }
