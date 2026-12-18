@@ -98,8 +98,12 @@ export const PRODUCTS = {
   secret: { once: true, usd: '$1.99', icon: 'moon' },
   lakewing: { once: true, usd: '$2.99', icon: 'key', isNew: '1.1' },
   keepsake: { once: true, usd: '$1.99', icon: 'gift', isNew: '1.1' },
+  // p5 (1.3): paketet «Hela motellet» – alla fem köpen för $9.99 (styckpris $14.95). Visas bara för den som inte köpt något.
+  motel: { once: true, usd: '$9.99', icon: 'key', bundle: ['guestbook', 'lakewing', 'toolbox', 'keepsake', 'secret'] },
 };
 export const ORDER = ['guestbook', 'lakewing', 'toolbox', 'keepsake', 'secret'];
+export const motelOffer = () => !kop.own.motel && ORDER.every((k) => !kop.own[k]);
+export const shopOrder = () => (motelOffer() ? ['motel', ...ORDER] : ORDER);
 function readKop() { try { const k = JSON.parse(localStorage.getItem(KOP_KEY) || '{}'); return { own: k.own || {}, tx: k.tx || [] }; } catch { return { own: {}, tx: [] }; } }
 export const kop = readKop();
 export function persistKop() { try { localStorage.setItem(KOP_KEY, JSON.stringify(kop)); } catch { /* ok */ } }
@@ -110,6 +114,7 @@ export function grantProduct(k) {
   const p = PRODUCTS[k];
   if (!p || kop.own[k]) return false;
   kop.own[k] = true;
+  for (const b of p.bundle || []) kop.own[b] = true;
   persistKop();
   return true;
 }

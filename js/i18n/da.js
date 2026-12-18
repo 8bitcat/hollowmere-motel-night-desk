@@ -528,5 +528,7 @@ export default {
   "New best!": "Ny rekord!",
   "Best: {0}": "Bedst: {0}",
   "Wages: +{0}": "Løn: +{0}",
-  "Again": "Igen"
+  "Again": "Igen",
+  "The Whole Motel": "Hele motellet",
+  "All five: the full guestbook, the Lake Wing, the toolbox, the keepsake cabinet and the secret night. A third cheaper than one by one.": "Alle fem: Den fulde gæstebog, Søfløjen, værktøjskassen, mindeskabet og den hemmelige nat. En tredjedel billigere end hver for sig."
 };

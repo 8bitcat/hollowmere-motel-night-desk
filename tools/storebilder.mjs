@@ -29,7 +29,7 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
     for (let i = 1; i <= 11; i++) { S.best[i] = i % 3 ? 3 : 2; S.done[i] = 1; }
     if (!localStorage.getItem('hollowmere.save')) localStorage.setItem('hollowmere.save', JSON.stringify(S));
   });
-  await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}&dag=2026-12-14${IAP ? '' : '&allt=1'}${enh.startsWith('iphone') || IAP ? '&notch=1' : ''}`);
+  await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}&dag=2026-12-14${IAP ? '&testkop=1' : '&allt=1'}${enh.startsWith('iphone') || IAP ? '&notch=1' : ''}`);
   await pg.waitForFunction(() => window.__hm?.ready, null, { timeout: 20000 });
   const ev = (f, a) => pg.evaluate(f, a);
   const tap = async (lx, ly) => { const p = await ev(([x, y]) => { const v = window.__hm.V, r = document.getElementById('game').getBoundingClientRect(); return [x * r.width / v.W, y * r.height / v.H]; }, [lx, ly]); await pg.mouse.click(p[0], p[1]); await pg.waitForTimeout(120); };

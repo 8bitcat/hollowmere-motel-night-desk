@@ -528,5 +528,7 @@ export default {
   "New best!": "Nový rekord!",
   "Best: {0}": "Nejlépe: {0}",
   "Wages: +{0}": "Mzda: +{0}",
-  "Again": "Znovu"
+  "Again": "Znovu",
+  "The Whole Motel": "Celý motel",
+  "All five: the full guestbook, the Lake Wing, the toolbox, the keepsake cabinet and the secret night. A third cheaper than one by one.": "Všech pět: Kniha hostů, Jezerní křídlo, truhlička, skříňka vzpomínek a tajná noc. O třetinu levněji než zvlášť."
 };

@@ -1635,6 +1635,11 @@
   "var": "ruleart.js:69"
  },
  {
+  "en": "The Whole Motel",
+  "sv": "Hela motellet",
+  "var": "screens.js:21"
+ },
+ {
   "en": "The Full Guestbook",
   "sv": "Hela gästboken",
   "var": "screens.js:21"
@@ -1658,6 +1663,11 @@
   "en": "Keepsake Cabinet",
   "sv": "Minnesskåpet",
   "var": "screens.js:21"
+ },
+ {
+  "en": "All five: the full guestbook, the Lake Wing, the toolbox, the keepsake cabinet and the secret night. A third cheaper than one by one.",
+  "sv": "Alla fem: hela gästboken, Sjöflygeln, verktygslådan, minnesskåpet och hemliga natten. En tredjedel billigare än styckvis.",
+  "var": "screens.js:22"
  },
  {
   "en": "13 more nights (8–20), all 5 endings and 11 new rules.",
@@ -2122,497 +2132,497 @@
  {
   "en": "The motel shop",
   "sv": "Motellets butik",
-  "var": "screens.js:442"
+  "var": "screens.js:443"
  },
  {
   "en": "✓ Yours",
   "sv": "✓ Upplåst",
-  "var": "screens.js:460"
+  "var": "screens.js:461"
  },
  {
   "en": "Purchases are made in the iPhone app.",
   "sv": "Köp görs i iPhone-appen.",
-  "var": "screens.js:464"
+  "var": "screens.js:465"
  },
  {
   "en": "Waiting for approval.",
   "sv": "Väntar på godkännande.",
-  "var": "screens.js:465"
+  "var": "screens.js:466"
  },
  {
   "en": "Could not reach the App Store.",
   "sv": "Kunde inte nå App Store.",
-  "var": "screens.js:466"
+  "var": "screens.js:467"
  },
  {
   "en": "Equipment",
   "sv": "Utrustning",
-  "var": "screens.js:473"
+  "var": "screens.js:474"
  },
  {
   "en": "Decor",
   "sv": "Dekor",
-  "var": "screens.js:474"
+  "var": "screens.js:475"
  },
  {
   "en": "Restore purchases",
   "sv": "Återställ köp",
-  "var": "screens.js:476"
+  "var": "screens.js:477"
  },
  {
   "en": "Purchases restored.",
   "sv": "Köpen är återställda.",
-  "var": "screens.js:476"
+  "var": "screens.js:477"
  },
  {
   "en": "Nothing to restore.",
   "sv": "Inget att återställa.",
-  "var": "screens.js:476"
+  "var": "screens.js:477"
  },
  {
   "en": "Wages saved: {0}",
   "sv": "Sparad lön: {0}",
-  "var": "screens.js:484"
+  "var": "screens.js:485"
  },
  {
   "en": "Bought: {0}",
   "sv": "Köpt: {0}",
-  "var": "screens.js:493"
+  "var": "screens.js:494"
  },
  {
   "en": "Not enough wages yet.",
   "sv": "Inte tillräckligt med lön än.",
-  "var": "screens.js:493"
+  "var": "screens.js:494"
  },
  {
   "en": "Daily gift",
   "sv": "Dagens gåva",
-  "var": "screens.js:500"
+  "var": "screens.js:501"
  },
  {
   "en": "Day {0}",
   "sv": "Dag {0}",
-  "var": "screens.js:505"
+  "var": "screens.js:506"
  },
  {
   "en": "{0} days in a row: +{1}% wages on gifts. A missed day only resets the bonus.",
   "sv": "{0} dagar i rad: +{1} % lön på gåvorna. En missad dag nollar bara bonusen.",
-  "var": "screens.js:511"
+  "var": "screens.js:512"
  },
  {
   "en": "1 day in a row: +{1}% wages on gifts. A missed day only resets the bonus.",
   "sv": "1 dag i rad: +{1} % lön på gåvorna. En missad dag nollar bara bonusen.",
-  "var": "screens.js:511"
+  "var": "screens.js:512"
  },
  {
   "en": "Play every day for a bonus. A missed day never takes what you have.",
   "sv": "Spela varje dag för en bonus. En missad dag tar aldrig det du har.",
-  "var": "screens.js:511"
+  "var": "screens.js:512"
  },
  {
   "en": "Lake Wing gift: +40",
   "sv": "Sjöflygelns gåva: +40",
-  "var": "screens.js:512"
+  "var": "screens.js:513"
  },
  {
   "en": "Lake Wing gift ✓",
   "sv": "Sjöflygelns gåva ✓",
-  "var": "screens.js:512"
+  "var": "screens.js:513"
  },
  {
   "en": "+{0} wages",
   "sv": "+{0} lön",
-  "var": "screens.js:512"
+  "var": "screens.js:513"
  },
  {
   "en": "Take today's gift",
   "sv": "Ta dagens gåva",
-  "var": "screens.js:513"
+  "var": "screens.js:514"
  },
  {
   "en": "Come back tomorrow",
   "sv": "Kom tillbaka i morgon",
-  "var": "screens.js:513"
+  "var": "screens.js:514"
  },
  {
   "en": "Including a {0}% streak bonus.",
   "sv": "Med {0} % svitbonus.",
-  "var": "screens.js:516"
+  "var": "screens.js:517"
  },
  {
   "en": "Spend it on equipment at dawn.",
   "sv": "Lägg den på utrustning vid gryningen.",
-  "var": "screens.js:516"
+  "var": "screens.js:517"
  },
  {
   "en": "Lovely",
   "sv": "Härligt",
-  "var": "screens.js:526"
+  "var": "screens.js:527"
  },
  {
   "en": "Wrong …",
   "sv": "Fel …",
-  "var": "screens.js:536"
+  "var": "screens.js:537"
  },
  {
   "en": "{0} was a real guest.",
   "sv": "{0} var en riktig gäst.",
-  "var": "screens.js:537"
+  "var": "screens.js:538"
  },
  {
   "en": "{0} was not human. The rule: {1}",
   "sv": "{0} var inte människa. Regeln: {1}",
-  "var": "screens.js:537"
+  "var": "screens.js:538"
  },
  {
   "en": "{0} days in a row",
   "sv": "{0} dagar i rad",
-  "var": "screens.js:539"
+  "var": "screens.js:540"
  },
  {
   "en": "1 day in a row",
   "sv": "1 dag i rad",
-  "var": "screens.js:539"
+  "var": "screens.js:540"
  },
  {
   "en": "Share: did you let them in?",
   "sv": "Dela: släppte du in?",
-  "var": "screens.js:540"
+  "var": "screens.js:541"
  },
  {
   "en": "Back to the lobby",
   "sv": "Tillbaka till lobbyn",
-  "var": "screens.js:541"
+  "var": "screens.js:542"
  },
  {
   "en": "You have already met today's guest. A new one arrives tomorrow – the same guest for everyone.",
   "sv": "Du har redan träffat dagens gäst. En ny kommer i morgon – samma gäst för alla.",
-  "var": "screens.js:545"
+  "var": "screens.js:546"
  },
  {
   "en": "OK",
   "sv": "OK",
-  "var": "screens.js:546"
+  "var": "screens.js:547"
  },
  {
   "en": "06:00 – Room 6 is calling",
   "sv": "06:00 – Rum 6 ringer",
-  "var": "screens.js:551"
+  "var": "screens.js:552"
  },
  {
   "en": "«It's over now. Choose.»",
   "sv": "«Nu är det över. Välj.»",
-  "var": "screens.js:552"
+  "var": "screens.js:553"
  },
  {
   "en": "Stay at the desk",
   "sv": "Stanna vid disken",
-  "var": "screens.js:554"
+  "var": "screens.js:555"
  },
  {
   "en": "Go up to room 6",
   "sv": "Gå upp till rum 6",
-  "var": "screens.js:555"
+  "var": "screens.js:556"
  },
  {
   "en": "Lock room 6 with the brass key",
   "sv": "Lås rum 6 med mässingsnyckeln",
-  "var": "screens.js:556"
+  "var": "screens.js:557"
  },
  {
   "en": "Answer room 6 on 8 nights",
   "sv": "Svara rum 6 under 8 nätter",
-  "var": "screens.js:556"
+  "var": "screens.js:557"
  },
  {
   "en": "Open the windows to the lake",
   "sv": "Öppna fönstren mot sjön",
-  "var": "screens.js:557"
+  "var": "screens.js:558"
  },
  {
   "en": "10 perfect nights",
   "sv": "10 felfria nätter",
-  "var": "screens.js:557"
+  "var": "screens.js:558"
  },
  {
   "en": "Hang up the keys and leave",
   "sv": "Häng upp nycklarna och gå",
-  "var": "screens.js:558"
+  "var": "screens.js:559"
  },
  {
   "en": "Locked: {0}",
   "sv": "Låst: {0}",
-  "var": "screens.js:561"
+  "var": "screens.js:562"
  },
  {
   "en": "Endings found: {0} / 5",
   "sv": "Funna slut: {0} / 5",
-  "var": "screens.js:576"
+  "var": "screens.js:577"
  },
  {
   "en": "The End",
   "sv": "Slut",
-  "var": "screens.js:577"
+  "var": "screens.js:578"
  },
  {
   "en": "The archive has one more page: the owner's own night, 1961.",
   "sv": "Arkivet har en sida till: ägarens egen natt, 1961.",
-  "var": "screens.js:579"
+  "var": "screens.js:580"
  },
  {
   "en": "Your code: {0}",
   "sv": "Din kod: {0}",
-  "var": "screens.js:589"
+  "var": "screens.js:590"
  },
  {
   "en": "New name",
   "sv": "Nytt namn",
-  "var": "screens.js:591"
+  "var": "screens.js:592"
  },
  {
   "en": "Invite a friend",
   "sv": "Bjud in en vän",
-  "var": "screens.js:593"
+  "var": "screens.js:594"
  },
  {
   "en": "Add",
   "sv": "Lägg till",
-  "var": "screens.js:601"
+  "var": "screens.js:602"
  },
  {
   "en": "That is your own code.",
   "sv": "Det är din egen kod.",
-  "var": "screens.js:603"
+  "var": "screens.js:604"
  },
  {
   "en": "No connection right now.",
   "sv": "Ingen kontakt just nu.",
-  "var": "screens.js:603"
+  "var": "screens.js:604"
  },
  {
   "en": "No one has that code.",
   "sv": "Ingen har den koden.",
-  "var": "screens.js:603"
+  "var": "screens.js:604"
  },
  {
   "en": "No friends yet. Share your code – you will see who survived a night today.",
   "sv": "Inga vänner än. Dela din kod – du ser vem som klarat en natt i dag.",
-  "var": "screens.js:609"
+  "var": "screens.js:610"
  },
  {
   "en": "Night {0} today, {1} mistakes",
   "sv": "Natt {0} i dag, {1} fel",
-  "var": "screens.js:616"
+  "var": "screens.js:617"
  },
  {
   "en": "Up to night {0}",
   "sv": "Upp till natt {0}",
-  "var": "screens.js:616"
+  "var": "screens.js:617"
  },
  {
   "en": "Language",
   "sv": "Språk",
-  "var": "screens.js:631"
+  "var": "screens.js:632"
  },
  {
   "en": "Music",
   "sv": "Musik",
-  "var": "screens.js:641"
+  "var": "screens.js:642"
  },
  {
   "en": "Sound",
   "sv": "Ljud",
-  "var": "screens.js:642"
+  "var": "screens.js:643"
  },
  {
   "en": "Ambience",
   "sv": "Miljöljud",
-  "var": "screens.js:643"
+  "var": "screens.js:644"
  },
  {
   "en": "Reminders",
   "sv": "Påminnelser",
-  "var": "screens.js:644"
+  "var": "screens.js:645"
  },
  {
   "en": "Show the guide",
   "sv": "Visa guiden",
-  "var": "screens.js:647"
+  "var": "screens.js:648"
  },
  {
   "en": "Sign in to Game Center in the iPhone Settings.",
   "sv": "Logga in i Game Center under Inställningar på iPhonen.",
-  "var": "screens.js:648"
+  "var": "screens.js:649"
  },
  {
   "en": "Rate the game",
   "sv": "Betygsätt spelet",
-  "var": "screens.js:651"
+  "var": "screens.js:652"
  },
  {
   "en": "Reset my friend code",
   "sv": "Nollställ min vänkod",
-  "var": "screens.js:652"
+  "var": "screens.js:653"
  },
  {
   "en": "Tap again to erase your code and friends from the server.",
   "sv": "Tryck igen för att radera din kod och dina vänner från servern.",
-  "var": "screens.js:653"
+  "var": "screens.js:654"
  },
  {
   "en": "Erased. You have a new code.",
   "sv": "Raderat. Du har fått en ny kod.",
-  "var": "screens.js:655"
+  "var": "screens.js:656"
  },
  {
   "en": "Could not reach the server. Try again later.",
   "sv": "Kunde inte nå servern. Försök igen senare.",
-  "var": "screens.js:655"
+  "var": "screens.js:656"
  },
  {
   "en": "Privacy",
   "sv": "Integritet",
-  "var": "screens.js:657"
+  "var": "screens.js:658"
  },
  {
   "en": "Support",
   "sv": "Support",
-  "var": "screens.js:658"
+  "var": "screens.js:659"
  },
  {
   "en": "More games",
   "sv": "Fler spel",
-  "var": "screens.js:687"
+  "var": "screens.js:688"
  },
  {
   "en": "Other games and apps from 8bitcat. A tap opens the App Store.",
   "sv": "Andra spel och appar från 8bitcat. Ett tryck öppnar App Store.",
-  "var": "screens.js:689"
+  "var": "screens.js:690"
  },
  {
   "en": "The bell will ring",
   "sv": "Klockan kommer att ringa",
-  "var": "screens.js:707"
+  "var": "screens.js:708"
  },
  {
   "en": "You survived your first night. Shall I ring when the next guest is waiting?",
   "sv": "Du klarade din första natt. Ska jag ringa när nästa gäst väntar?",
-  "var": "screens.js:709"
+  "var": "screens.js:710"
  },
  {
   "en": "At most one reminder a day. You can turn it off in the settings.",
   "sv": "Högst en påminnelse om dagen. Du kan stänga av det i inställningarna.",
-  "var": "screens.js:710"
+  "var": "screens.js:711"
  },
  {
   "en": "Yes, ring the bell",
   "sv": "Ja, ring på klockan",
-  "var": "screens.js:711"
+  "var": "screens.js:712"
  },
  {
   "en": "Not now",
   "sv": "Inte nu",
-  "var": "screens.js:712"
+  "var": "screens.js:713"
  },
  {
   "en": "A new wing has opened by the frozen lake: 8 nights, 6 new rules and stranger guests.",
   "sv": "En ny flygel har öppnat vid den frusna sjön: 8 nätter, 6 nya regler och konstigare gäster.",
-  "var": "screens.js:721"
+  "var": "screens.js:722"
  },
  {
   "en": "It opens after night 7.",
   "sv": "Den öppnar efter natt 7.",
-  "var": "screens.js:722"
+  "var": "screens.js:723"
  },
  {
   "en": "The first night is free.",
   "sv": "Första natten är gratis.",
-  "var": "screens.js:722"
+  "var": "screens.js:723"
  },
  {
   "en": "Go to the Lake Wing",
   "sv": "Gå till Sjöflygeln",
-  "var": "screens.js:723"
+  "var": "screens.js:724"
  },
  {
   "en": "Today's tasks",
   "sv": "Dagens uppdrag",
-  "var": "screens.js:733"
+  "var": "screens.js:734"
  },
  {
   "en": "All three done today. New tasks tomorrow.",
   "sv": "Alla tre klara i dag. Nya uppdrag i morgon.",
-  "var": "screens.js:743"
+  "var": "screens.js:744"
  },
  {
   "en": "All three: +{0} extra. New tasks every day.",
   "sv": "Alla tre: +{0} extra. Nya uppdrag varje dag.",
-  "var": "screens.js:743"
+  "var": "screens.js:744"
  },
  {
   "en": "Broke the rule: {0}",
   "sv": "Bröt mot regeln: {0}",
-  "var": "screens.js:753"
+  "var": "screens.js:754"
  },
  {
   "en": "Unmasked {0} times.",
   "sv": "Avslöjad {0} gånger.",
-  "var": "screens.js:753"
+  "var": "screens.js:754"
  },
  {
   "en": "Not unmasked yet. Say No Vacancy to one that breaks: {0}",
   "sv": "Inte avslöjad än. Säg Fullt till en som bryter mot: {0}",
-  "var": "screens.js:754"
+  "var": "screens.js:755"
  },
  {
   "en": "Lost & Found complete! The Lake bell and +{0} wages are yours.",
   "sv": "Hittegodset är komplett! Sjöklockan och +{0} i lön är dina.",
-  "var": "screens.js:761"
+  "var": "screens.js:762"
  },
  {
   "en": "Lost & Found: {0}/{1}",
   "sv": "Hittegods: {0}/{1}",
-  "var": "screens.js:762"
+  "var": "screens.js:763"
  },
  {
   "en": "Keep it",
   "sv": "Behåll den",
-  "var": "screens.js:763"
+  "var": "screens.js:764"
  },
  {
   "en": "In use",
   "sv": "Används",
-  "var": "screens.js:775"
+  "var": "screens.js:776"
  },
  {
   "en": "Use",
   "sv": "Använd",
-  "var": "screens.js:775"
+  "var": "screens.js:776"
  },
  {
   "en": "Prize",
   "sv": "Pris",
-  "var": "screens.js:775"
+  "var": "screens.js:776"
  },
  {
   "en": "Find all 12 things in Lost & Found.",
   "sv": "Hitta alla 12 saker i hittegodset.",
-  "var": "screens.js:779"
+  "var": "screens.js:780"
  },
  {
   "en": "Gift +40",
   "sv": "Gåva +40",
-  "var": "screens.js:794"
+  "var": "screens.js:795"
  },
  {
   "en": "Gift ✓",
   "sv": "Gåva ✓",
-  "var": "screens.js:794"
+  "var": "screens.js:795"
  },
  {
   "en": "Lake Wing",
   "sv": "Sjöflygeln",
-  "var": "screens.js:795"
+  "var": "screens.js:796"
  },
  {
   "en": "Hollowmere – daily guest {0}\nDid you let them in?\n{1}",

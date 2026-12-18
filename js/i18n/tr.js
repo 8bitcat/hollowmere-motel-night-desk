@@ -528,5 +528,7 @@ export default {
   "New best!": "Yeni rekor!",
   "Best: {0}": "En iyi: {0}",
   "Wages: +{0}": "Maaş: +{0}",
-  "Again": "Tekrar"
+  "Again": "Tekrar",
+  "The Whole Motel": "Tüm motel",
+  "All five: the full guestbook, the Lake Wing, the toolbox, the keepsake cabinet and the secret night. A third cheaper than one by one.": "Beşi birden: Tam Misafir Defteri, Göl Kanadı, çanta, hatıra dolabı ve gizli gece. Tek tek almaktan üçte bir daha ucuz."
 };

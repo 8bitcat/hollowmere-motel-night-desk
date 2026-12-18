@@ -7,8 +7,8 @@ import { G, say1 } from './app.js';
 import { L, LANG, LANGS, setLang, langName, dagar } from './i18n.js';
 import { play, music, ambience, setMusic, setSfx, setEnv, musicOn, soundOn, envOn, radio } from './sound.js';
 import { RULES, STORY, ENDINGS, ENDING_ORDER, GEAR, GEAR_ORDER, MORE, FREE_NIGHTS, LAST_NIGHT, SECRET_NIGHT, RULE_NIGHT, newRules, LAKE_FIRST, LAKE_LAST, LAKE_FREE, isLake, lakeNo, REGISTER, REGISTER_ORDER, LOST, LOST_ORDER, LOST_REWARD, DECOR, DECOR_ORDER, MISSIONS, MISSION_PAY, MISSION_BONUS, EVENT, WHATS_NEW } from './data.js';
-import { S, persist, canPlay, lockedByPay, owns, ORDER, PRODUCTS, hasGear, buyGear, giftReady, takeGift, GIFTS, streakNow, dailyDone, nick, rollNick, perfectNights, lakeOpen, lakeNight, regCount, lostCount, hasDecor, buyDecor, useDecor, missions, claimMission, missionsReady, eventOn, eventGiftReady, takeEventGift, today } from './state.js';
-import { buy, restore, priceText, canBuy } from './shop.js';
+import { S, persist, canPlay, lockedByPay, owns, ORDER, shopOrder, PRODUCTS, hasGear, buyGear, giftReady, takeGift, GIFTS, streakNow, dailyDone, nick, rollNick, perfectNights, lakeOpen, lakeNight, regCount, lostCount, hasDecor, buyDecor, useDecor, missions, claimMission, missionsReady, eventOn, eventGiftReady, takeEventGift, today } from './state.js';
+import { buy, restore, priceText, canBuy, priceKnown } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { vanner } from './vanner.js';
 import { startNight, N, quitNight } from './night.js';
@@ -18,8 +18,8 @@ import { VERSION, APP_STORE_ID, WEB } from './config.js';
 import { ruleArt, hasArt, ART_H } from './ruleart.js';
 
 const openUrl = (u) => { try { window.open(u, '_blank'); } catch { /* ok */ } };
-export const productName = (k) => L({ guestbook: ['The Full Guestbook', 'Hela gästboken'], toolbox: ['The Porter\'s Toolbox', 'Portierns verktygslåda'], secret: ['The Secret Night', 'Hemliga natten'], lakewing: ['The Lake Wing', 'Sjöflygeln'], keepsake: ['Keepsake Cabinet', 'Minnesskåpet'] }[k]);
-const productWhat = (k) => L({ guestbook: ['13 more nights (8–20), all 5 endings and 11 new rules.', '13 nätter till (8–20), alla 5 slut och 11 nya regler.'], toolbox: ['UV lamp that shows hidden details, a second camera and one breather every night.', 'UV-lampa som visar dolda detaljer, en extra kamera och ett andrum varje natt.'], secret: ['A bonus night: the owner\'s own story, 1961.', 'En bonusnatt: ägarens egen berättelse, 1961.'], lakewing: ['Lake Wing nights 2–8: six new rules and the end of the ice.', 'Sjöflygelns nätter 2–8: sex nya regler och slutet på isen.'], keepsake: ['Gold bell and red velvet for your desk, and you find lost things more often.', 'Guldklocka och röd sammet till disken, och du hittar borttappade saker oftare.'] }[k]);
+export const productName = (k) => L({ motel: ['The Whole Motel', 'Hela motellet'], guestbook: ['The Full Guestbook', 'Hela gästboken'], toolbox: ['The Porter\'s Toolbox', 'Portierns verktygslåda'], secret: ['The Secret Night', 'Hemliga natten'], lakewing: ['The Lake Wing', 'Sjöflygeln'], keepsake: ['Keepsake Cabinet', 'Minnesskåpet'] }[k]);
+const productWhat = (k) => L({ motel: ['All five: the full guestbook, the Lake Wing, the toolbox, the keepsake cabinet and the secret night. A third cheaper than one by one.', 'Alla fem: hela gästboken, Sjöflygeln, verktygslådan, minnesskåpet och hemliga natten. En tredjedel billigare än styckvis.'], guestbook: ['13 more nights (8–20), all 5 endings and 11 new rules.', '13 nätter till (8–20), alla 5 slut och 11 nya regler.'], toolbox: ['UV lamp that shows hidden details, a second camera and one breather every night.', 'UV-lampa som visar dolda detaljer, en extra kamera och ett andrum varje natt.'], secret: ['A bonus night: the owner\'s own story, 1961.', 'En bonusnatt: ägarens egen berättelse, 1961.'], lakewing: ['Lake Wing nights 2–8: six new rules and the end of the ice.', 'Sjöflygelns nätter 2–8: sex nya regler och slutet på isen.'], keepsake: ['Gold bell and red velvet for your desk, and you find lost things more often.', 'Guldklocka och röd sammet till disken, och du hittar borttappade saker oftare.'] }[k]);
 const opened = (n) => (isLake(n) ? lakeOpen() && n <= lakeNight() : n <= S.night);
 
 // ---------- spela ----------
@@ -438,19 +438,20 @@ M.shop = (c, d) => {
   const cardH = (k) => 22 + wrap(productWhat(k), iw - 16).length * LINE + 27;
   const foot = wrap(L(['One-time purchases – no subscriptions, no ads. Purchases follow your Apple account.', 'Engångsköp – inga prenumerationer, inga annonser. Köpen följer ditt Apple-konto.']), iw).length * LINE;
   const pitchH = d.pitch ? wrap(d.pitch, iw).length * LINE + 4 : 0;
-  const listH = pitchH + ORDER.reduce((a, k) => a + cardH(k) + 6, 0);
+  const SO = shopOrder().filter((k) => k !== 'motel' || priceKnown(k));
+  const listH = pitchH + SO.reduce((a, k) => a + cardH(k) + 6, 0);
   const r = modal(c, 236, listH + 28 + 25 + foot + 24, L(['The motel shop', 'Motellets butik']), G.close, 'metal');
   // p1: mät att butiken öppnats, varifrån, och vilket erbjudande som visades
   if (!d.matt) { d.matt = true; const fran = d.from || (d.mark ? 'erbjudande' : 'okand'); G.st8('butik_oppnad'); G.st8('butik_fran_' + fran); if (d.mark) { G.st8('erbjudande_visat'); G.st8('erbjudande_' + d.mark); } }
   for (const k of ORDER) if (PRODUCTS[k].isNew && S.seen.shopNy !== PRODUCTS[k].isNew) { S.seen.shopNy = PRODUCTS[k].isNew; persist(); }
   const fixedH = 28 + 25 + foot + 4, boxH = r.h - fixedH;
   // det markerade köpet rullas fram första gången rutan visas
-  if (d.mark && !d.rolled) { d.rolled = true; let o = pitchH; for (const k of ORDER) { if (k === d.mark) break; o += cardH(k) + 6; } scrollTo('shop', Math.max(0, o - 4)); }
+  if (d.mark && !d.rolled) { d.rolled = true; let o = pitchH; for (const k of SO) { if (k === d.mark) break; o += cardH(k) + 6; } scrollTo('shop', Math.max(0, o - 4)); }
   const off = scroll(c, 'shop', r.x - 2, r.y, r.w + 4, boxH, listH);
   let y = r.y - off;
   if (d.pitch) { y += para(c, d.pitch, r.x, y, r.w, { color: PAL.brass0 }) * LINE + 4; }
-  for (const k of ORDER) {
-    const own = owns(k), big = k === 'guestbook' || k === 'lakewing', h = cardH(k), mark = d.mark === k;
+  for (const k of SO) {
+    const own = owns(k), big = k === 'guestbook' || k === 'lakewing' || k === 'motel', h = cardH(k), mark = d.mark === k;
     panel(c, r.x, y, r.w - 4, h, big ? 'brass' : 'paper');
     if (mark && Math.floor(G.t * 2) % 2) { rect(c, r.x - 1, y - 1, r.w - 2, 1, PAL.red0); rect(c, r.x - 1, y + h, r.w - 2, 1, PAL.red0); }
     icon(c, PRODUCTS[k].icon, r.x + 6, y + 6, PAL.ink, big ? PAL.brass0 : PAL.pale2);

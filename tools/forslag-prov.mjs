@@ -357,6 +357,22 @@ if (med('oandlig')) {
   await pg.context().close();
 }
 
+// ---------- p5: paketet Hela motellet ----------
+if (med('paket')) {
+  const pg = await sida(LANG_SAVE, '&dag=2026-12-18&testkop=1', null);
+  const r = await ev(pg, async () => {
+    const st = await import('/js/state.js'), shop = await import('/js/shop.js');
+    const fore = st.shopOrder().filter((k) => k !== 'motel' || shop.priceKnown(k)).join(','); const res = await shop.buy('motel');
+    return { fore, res, alla: st.ORDER.every((k) => st.owns(k)), efter: st.shopOrder().join(',') };
+  });
+  kolla(r.fore.startsWith('motel,') && r.res === 'ok' && r.alla && !r.efter.includes('motel'), `paketet visas utan köp och låser upp alla fem: ${JSON.stringify(r)}`);
+  await pg.context().close();
+  const p2 = await sida(LANG_SAVE, '&dag=2026-12-18', { own: { secret: 1 } });
+  const o = await ev(p2, async () => (await import('/js/state.js')).shopOrder().join(','));
+  kolla(!o.includes('motel'), `paketet visas inte för den som köpt något: ${o}`);
+  await p2.context().close();
+}
+
 // ---------- m10: «1 dag i rad» ----------
 if (med('svit')) {
   const pg = await sida(LANG_SAVE, '&dag=2026-12-18');

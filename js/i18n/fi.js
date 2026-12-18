@@ -528,5 +528,7 @@ export default {
   "New best!": "Uusi ennätys!",
   "Best: {0}": "Paras: {0}",
   "Wages: +{0}": "Palkka: +{0}",
-  "Again": "Uudestaan"
+  "Again": "Uudestaan",
+  "The Whole Motel": "Koko motelli",
+  "All five: the full guestbook, the Lake Wing, the toolbox, the keepsake cabinet and the secret night. A third cheaper than one by one.": "Kaikki viisi: Täysi vieraskirja, Järvisiipi, työkalupakki, muistoesinekaappi ja salainen yö. Kolmanneksen halvempi kuin erikseen."
 };

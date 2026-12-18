@@ -528,5 +528,7 @@ export default {
   "New best!": "Rekor baru!",
   "Best: {0}": "Terbaik: {0}",
   "Wages: +{0}": "Upah: +{0}",
-  "Again": "Lagi"
+  "Again": "Lagi",
+  "The Whole Motel": "Seluruh Motel",
+  "All five: the full guestbook, the Lake Wing, the toolbox, the keepsake cabinet and the secret night. A third cheaper than one by one.": "Kelimanya: Buku Tamu Lengkap, Sayap Danau, kotak alat, lemari kenangan, dan malam rahasia. Sepertiga lebih murah daripada satu per satu."
 };

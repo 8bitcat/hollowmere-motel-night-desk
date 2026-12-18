@@ -528,5 +528,7 @@ export default {
   "New best!": "Nouveau record !",
   "Best: {0}": "Record : {0}",
   "Wages: +{0}": "Paie : +{0}",
-  "Again": "Encore"
+  "Again": "Encore",
+  "The Whole Motel": "Tout le motel",
+  "All five: the full guestbook, the Lake Wing, the toolbox, the keepsake cabinet and the secret night. A third cheaper than one by one.": "Les cinq : le Livre d'Or Complet, l'Aile du Lac, la boîte à outils, le cabinet de souvenirs et la nuit secrète. Un tiers moins cher qu'à l'unité."
 };
