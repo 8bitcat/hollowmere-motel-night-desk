@@ -25,6 +25,11 @@ const res = await pg.evaluate(async () => {
     for (const [t, a, max] of [[['{0} of {1} rooms · rent {2} after every night', '{0} av {1} rum · hyra {2} efter varje natt'], [8, 8, 24], 210], [['Rent from {0} renovated rooms: +{1}', 'Hyra från {0} rustade rum: +{1}'], [8, 24], 210],
       [['/ {0} · room {1}', '/ {0} · rum {1}'], [300, 6], 110], [['Renovate room {0} · {1}', 'Rusta rum {0} · {1}'], [6, 300], cw - 46], [['+{0} rent after every night', '+{0} i hyra efter varje natt'], [3], cw - 46],
       [['Renovate the rooms · {0}/{1}', 'Rusta rummen · {0}/{1}'], [8, 8], 190], [['The rooms · all done', 'Rummen · alla klara'], [], 190]]) { const s = i.L(t, ...a); if (f.textW(s) > max) ut.push(`${id} rummen «${s}» ${f.textW(s)}px > ${max}`); }
+    // s2: kamerans rubrik får högst två rader (dörrarna börjar 28 punkter ned)
+    { const whats = [['A door stood ajar', 'En dörr stod på glänt'], ['Feet under a door', 'Fötter under en dörr'], ['Wet footprints', 'Blöta fotspår'], ['A light came on', 'En lampa tändes'], ['A light went out', 'En lampa slocknade'], ['A sign appeared', 'En skylt dök upp'], ['A sign was gone', 'En skylt försvann'], ['A tray appeared', 'En bricka dök upp'], ['A tray was gone', 'En bricka försvann']].map((p) => i.L(p));
+      const heads = [i.L(['CAM 1 · THE HALLWAY', 'KAM 1 · KORRIDOREN']), i.L(['Remember the doors. Something will change.', 'Minns dörrarna. Något kommer att ändras.']), i.L(['REMEMBER THE DOORS', 'MINNS DÖRRARNA']), i.L(['SOMETHING CHANGED – TAP THE DOOR', 'NÅGOT ÄNDRADES – TRYCK PÅ DÖRREN']),
+        ...whats.map((wt) => i.L(['You saw it: {0}. +5 wages', 'Du såg det: {0}. +5 i lön'], wt)), ...whats.map((wt) => i.L(['Missed: {0}. A light goes out.', 'Missat: {0}. Ett ljus slocknar.'], wt))];
+      for (const hd of heads) { const n = f.wrap(hd, cw - 8 - 16).length; if (n > 2) ut.push(`${id} kamerarubrik ${n} rader: «${hd}»`); } }
     for (const t of [['Listen! Someone is knocking …', 'Lyssna! Det knackar …'], ['ONCE MORE – WATCH THE DOORS', 'EN GÅNG TILL – TITTA PÅ DÖRRARNA']]) { const s = i.L(t); if (f.textW(s) > cw - 16) ut.push(`${id} knackrubrik «${s}» ${f.textW(s)}px > ${cw - 16}`); }
   }
   return ut;

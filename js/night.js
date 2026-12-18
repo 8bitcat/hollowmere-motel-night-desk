@@ -35,8 +35,10 @@ export function startNight(n, opts = {}) {
     call: daily ? -1 : Math.max(1, Math.floor(guests.length / 2)) + (r.chance(0.5) ? 0 : -1), answered: false,
     guide: opts.guide || (tutorial && !S.seen.guide) ? 0 : null, bubble: null, reveal: null, leave: null, knock: null,
     bellSwing: 0, puddle: 0, tubeNext: 6, firstTap: true, lake: isLake(n) && !daily, newReg: [],
-    endless, seed, batch: 0,
+    endless, seed, batch: 0, cam: null, cammed: false,
   };
+  // s2: korridorkameran en gång per natt från natt 3 – en gäst före eller efter samtalet från rum 6
+  N.camAt = !daily && !endless && n >= 3 && n !== SECRET_NIGHT && guests.length >= 4 ? (N.call >= 2 ? N.call - 1 : N.call + 1) : -1;
   if (endless) { N.call = -1; N.coffee = false; }
   G.go('night');
   G.talkY = null;
@@ -128,6 +130,7 @@ function drawNote(c, P) {
 function between() {
   if (N.endless) { N.pending = 0; if (N.mistakes >= 3) { endEndless(); return; } }
   if (N.pending > 0) { N.pending--; startKnock(); return; }
+  if (N.gi === N.camAt && !N.cammed) { N.cammed = true; startCam(); return; }
   if (N.gi === N.call && !N.called) { N.called = true; setPhase('phone'); play('telefon'); return; }
   setPhase('pause');
 }
@@ -173,6 +176,32 @@ function knockTap(room) {
   if (k.input.length === k.seq.length) { k.state = 'win'; k.t = G.t; play('lugn'); mission('knock'); }
 }
 
+// ---------- s2: korridorkameran – minns korridoren, något ändras, tryck på dörren ----------
+const CAM_F = ['ajar', 'shadow', 'lamp', 'sign', 'tray', 'steps'];
+function startCam() {
+  const r = rng(seedOf('kam' + N.n + '-' + N.gi + '-' + (S.done[N.n] || 0) + '-' + Math.floor(G.t)));
+  const base = [1, 2, 3, 4, 5, 6, 7, 8].map(() => ({ ajar: 0, shadow: 0, lamp: r.chance(0.75) ? 1 : 0, sign: r.chance(0.25) ? 1 : 0, tray: r.chance(0.2) ? 1 : 0, steps: 0 }));
+  const room = 1 + r.int(8), f = CAM_F[r.int(CAM_F.length)];
+  const after = base.map((o) => ({ ...o })); after[room - 1][f] ^= 1;
+  const first = !S.seen.cam; if (first) { S.seen.cam = 1; persist(); }
+  N.cam = { base, after, room, f, state: 'show', t: G.t + 0.8, look: hasGear('camera') || first ? 3.5 : 2.5, first, tap: 0 };
+  setPhase('cam'); play('kamera'); ambience('amb_korridor');
+}
+function camTap(room) {
+  const k = N.cam;
+  if (!k || k.state !== 'find') return;
+  k.tap = room; k.t = G.t;
+  if (room === k.room) { k.state = 'win'; N.pay += 5; play('lugn'); G.st8('kamera_hittad'); }
+  else camMiss();
+}
+function camMiss() { const k = N.cam; k.state = 'fail'; k.t = G.t; play('morker', 0.8); N.lamp = Math.max(0, N.lamp - SEG); N.flick = G.t; G.st8('kamera_missad'); }
+const camWhat = (k) => {
+  const on = k.after[k.room - 1][k.f];
+  return L({ ajar: ['A door stood ajar', 'En dörr stod på glänt'], shadow: ['Feet under a door', 'Fötter under en dörr'], steps: ['Wet footprints', 'Blöta fotspår'],
+    lamp: on ? ['A light came on', 'En lampa tändes'] : ['A light went out', 'En lampa slocknade'], sign: on ? ['A sign appeared', 'En skylt dök upp'] : ['A sign was gone', 'En skylt försvann'],
+    tray: on ? ['A tray appeared', 'En bricka dök upp'] : ['A tray was gone', 'En bricka försvann'] }[k.f]);
+};
+
 // ---------- uppdatering ----------
 export function update(dt) {
   if (!N) return;
@@ -205,6 +234,14 @@ export function update(dt) {
       } else if ((k.state === 'win' || k.state === 'fail') && G.t - k.t > 1.4) { N.knock = null; ambience('amb_natt'); if (N.lamp <= 0) { lightsOut(); return; } between(); }
       break;
     }
+    case 'cam': {
+      const k = N.cam;
+      if (k.state === 'show' && G.t - k.t > k.look) { k.state = 'static'; k.t = G.t; play('flimmer', 0.5); }
+      else if (k.state === 'static' && G.t - k.t > 0.5) { k.state = 'find'; k.t = G.t; }
+      else if (k.state === 'find' && G.t - k.t > 8) camMiss();
+      else if ((k.state === 'win' || k.state === 'fail') && G.t - k.t > 2.2) { N.cam = null; ambience('amb_natt'); if (N.lamp <= 0) { lightsOut(); return; } between(); }
+      break;
+    }
     default: break;
   }
 }
@@ -229,10 +266,11 @@ export function drawNight(c) {
   drawScene(c, P, g, t);
   drawHud(c, P);
   if (N.phase === 'knock') drawKnock(c, P);
+  else if (N.phase === 'cam') drawCam(c, P);
   else if (!N.daily || N.phase !== 'done') drawDocs(c, P, g);
-  if (N.stamp && G.t - N.stamp < 1.2 && N.phase !== 'knock') drawFullt(c, P);
+  if (N.stamp && G.t - N.stamp < 1.2 && N.phase !== 'knock' && N.phase !== 'cam') drawFullt(c, P);
   drawButtons(c, P, g);
-  if (!N.daily && N.phase !== 'knock') drawNote(c, P);
+  if (!N.daily && N.phase !== 'knock' && N.phase !== 'cam') drawNote(c, P);
   if (N.guide != null) drawGuide(c, P);
 }
 
@@ -613,7 +651,7 @@ function drawLedger(c, x, y, w, h, g) {
 function drawButtons(c, P, g) {
   const { cx, cw, btnY } = P, bw = Math.floor((cw - 12) / 2);
   const can = N.phase === 'desk' && !talking();
-  if (N.phase === 'knock' || N.phase === 'done') return;
+  if (N.phase === 'knock' || N.phase === 'cam' || N.phase === 'done') return;
   button(c, cx + 4, btnY, bw, 26, L(['NO VACANCY', 'FULLT']), () => decide(false), { kind: 'red', disabled: !can, icon: 'close' });
   button(c, cx + 8 + bw, btnY, bw, 26, L(['GIVE KEY', 'GE NYCKEL']), () => decide(true), { kind: 'brass', disabled: !can, icon: 'key' });
   void g;
@@ -638,6 +676,43 @@ function drawKnock(c, P) {
   }
   const done = k.input.length, total = k.seq.length;
   for (let j = 0; j < total; j++) rect(c, x + w / 2 - total * 5 + j * 10, y + h - 14, 7, 7, j < done ? PAL.crt0 : PAL.crt2);
+}
+
+// ---------- s2: korridorkameran ----------
+function drawCam(c, P) {
+  const k = N.cam, x = P.cx + 4, y = P.docY, w = P.cw - 8, h = P.btnY + 28 - y;
+  panel(c, x, y, w, h, 'crt');
+  const wait = G.t < k.t, end = k.state === 'win' || k.state === 'fail';
+  const head = wait ? L(['CAM 1 · THE HALLWAY', 'KAM 1 · KORRIDOREN']) : k.state === 'show' ? (k.first ? L(['Remember the doors. Something will change.', 'Minns dörrarna. Något kommer att ändras.']) : L(['REMEMBER THE DOORS', 'MINNS DÖRRARNA']))
+    : k.state === 'static' ? '…' : k.state === 'find' ? L(['SOMETHING CHANGED – TAP THE DOOR', 'NÅGOT ÄNDRADES – TRYCK PÅ DÖRREN'])
+      : k.state === 'win' ? L(['You saw it: {0}. +5 wages', 'Du såg det: {0}. +5 i lön'], camWhat(k)) : L(['Missed: {0}. A light goes out.', 'Missat: {0}. Ett ljus slocknar.'], camWhat(k));
+  para(c, head, x + 8, y + 7, w - 16, { color: k.state === 'fail' ? PAL.red0 : PAL.crt0, align: 'c' });
+  const sc = k.state === 'show' || wait ? k.base : k.after;
+  // dörrarna fyller panelen (högre än i knackpusslet), med plats för fotspår under varje rad
+  const rowH = Math.max(54, Math.floor((h - 30 - 18) / 2)), dw = Math.floor((w - 20) / 4);
+  const doors = [1, 2, 3, 4, 5, 6, 7, 8].map((r, i) => ({ r, x: x + 10 + (i % 4) * dw + 3, y: y + 28 + Math.floor(i / 4) * rowH, w: dw - 6, h: rowH - 12 }));
+  for (const d of doors) {
+    const o = sc[d.r - 1];
+    rect(c, d.x, d.y, d.w, d.h, PAL.ink); rect(c, d.x + 1, d.y + 1, d.w - 2, d.h - 2, PAL.crt3);
+    rect(c, d.x + 3, d.y + 3, d.w - 6, 5, o.lamp ? PAL.crt0 : PAL.ink);   // ljuset ovanför dörren
+    if (o.lamp) glow(c, d.x + d.w / 2, d.y + 5, 10, PAL.crt0, 0.35);
+    rect(c, d.x + 3, d.y + 9, d.w - 6, d.h - 12, PAL.crt2);
+    if (o.ajar) { rect(c, d.x + 3, d.y + 9, 6, d.h - 12, PAL.ink); if (Math.floor(G.t * 1.5) % 3) { rect(c, d.x + 5, d.y + 20, 1, 1, PAL.crt0); rect(c, d.x + 7, d.y + 20, 1, 1, PAL.crt0); } }
+    rect(c, d.x + d.w - 8, d.y + d.h / 2 + 2, 2, 2, PAL.ink);
+    text(c, String(d.r), d.x + d.w / 2, d.y + 11, { align: 'c', color: d.r === 6 ? PAL.red : PAL.ink });
+    rect(c, d.x + 3, d.y + d.h - 3, d.w - 6, 1, PAL.crt1);   // ljusstrimman under dörren
+    if (o.shadow) { rect(c, d.x + 5, d.y + d.h - 4, 5, 3, PAL.ink); rect(c, d.x + d.w - 12, d.y + d.h - 4, 5, 3, PAL.ink); rect(c, d.x + 4, d.y + d.h - 1, d.w - 8, 1, PAL.ink); }
+    if (o.sign) { rect(c, d.x + d.w - 11, d.y + d.h / 2 + 5, 7, 9, PAL.ink); rect(c, d.x + d.w - 10, d.y + d.h / 2 + 6, 5, 7, PAL.pale); rect(c, d.x + d.w - 9, d.y + d.h / 2 + 8, 3, 1, PAL.red); }
+    if (o.tray) { rect(c, d.x + 4, d.y + d.h - 7, 11, 3, PAL.ink); rect(c, d.x + 5, d.y + d.h - 6, 9, 1, PAL.pale2); rect(c, d.x + 7, d.y + d.h - 9, 3, 2, PAL.pale); }
+    if (o.steps) for (let s = 0; s < 4; s++) { const fx = d.x + 3 + s * Math.floor((d.w - 8) / 3), fy = d.y + d.h + 2 + (s % 2) * 4; rect(c, fx, fy, 4, 3, PAL.ink); rect(c, fx + 1, fy + 1, 2, 1, PAL.lake); }
+    if (k.state === 'find') hit(d.x, d.y, d.w, d.h, () => camTap(d.r), { quiet: true });
+    if (end && d.r === k.room && Math.floor(G.t * 4) % 2) { const col = k.state === 'win' ? PAL.crt0 : PAL.red0; rect(c, d.x - 2, d.y - 2, d.w + 4, 2, col); rect(c, d.x - 2, d.y + d.h, d.w + 4, 2, col); rect(c, d.x - 2, d.y, 2, d.h, col); rect(c, d.x + d.w, d.y, 2, d.h, col); }
+    if (k.state === 'fail' && k.tap === d.r && d.r !== k.room) text(c, '✗', d.x + d.w / 2, d.y + d.h / 2 - 4, { align: 'c', color: PAL.red0, scale: 2 });
+  }
+  if (k.state === 'static') for (let j = 0; j < 40; j++) rect(c, x + 4 + ((j * 53 + Math.floor(G.t * 90)) % (w - 8)), y + 24 + ((j * 29 + Math.floor(G.t * 70)) % (h - 30)), 6, 1, j % 2 ? PAL.crt0 : PAL.crt1);
+  for (let yy = y + 24; yy < y + h - 4; yy += 2) rect(c, x + 3, yy, w - 6, 1, 'rgba(0,0,0,0.12)');
+  if (k.state === 'find') { const f = Math.max(0, 1 - (G.t - k.t) / 8); rect(c, x + 10, y + h - 12, w - 20, 4, PAL.crt3); rect(c, x + 10, y + h - 12, Math.round((w - 20) * f), 4, f < 0.3 ? PAL.red0 : PAL.crt0); }
+  if (k.state === 'show' && !wait) { const f = Math.max(0, 1 - (G.t - k.t) / k.look); rect(c, x + 10, y + h - 12, Math.round((w - 20) * f), 4, PAL.crt1); }
 }
 
 // ---------- guiden (natt 1 första gången, eller från inställningarna) ----------
@@ -681,4 +756,4 @@ function drawGuide(c, P) {
 }
 export { YEAR, isHuman, COAT };
 // för proven (tools/storebilder.mjs, tools/shot.mjs)
-export const _prov = { decide: (g) => decide(g), knock: () => startKnock(), phase: (p) => setPhase(p), force: (rule) => { const g = makeGuest(rng(seedOf('prov' + rule)), N.n, N.rules, rule || null, new Set(), N.gi); g.room = 1; N.ledger.unshift({ name: g.bookName, room: 1, sig: g.bookSig }); N.guests[N.gi] = g; N.bubble = null; return g.name; } };
+export const _prov = { decide: (g) => decide(g), knock: () => startKnock(), cam: () => startCam(), camTap: (r) => camTap(r), phase: (p) => setPhase(p), force: (rule) => { const g = makeGuest(rng(seedOf('prov' + rule)), N.n, N.rules, rule || null, new Set(), N.gi); g.room = 1; N.ledger.unshift({ name: g.bookName, room: 1, sig: g.bookSig }); N.guests[N.gi] = g; N.bubble = null; return g.name; } };

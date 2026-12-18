@@ -555,5 +555,20 @@ export default {
   "Endless shift: guests until three mistakes": "Endeløs vagt: gæster indtil tre fejl",
   "Renovate the rooms with your wages": "Sæt værelserne i stand for din løn",
   "Guests you turn away show what they really are": "Gæster, du afviser, viser, hvad de virkelig er",
-  "A new leaderboard for the endless shift": "En ny rangliste for den endeløse vagt"
+  "A new leaderboard for the endless shift": "En ny rangliste for den endeløse vagt",
+  "A door stood ajar": "En dør stod på klem",
+  "Feet under a door": "Fødder under en dør",
+  "Wet footprints": "Våde fodspor",
+  "A light came on": "Et lys blev tændt",
+  "A light went out": "Et lys gik ud",
+  "A sign appeared": "Et skilt dukkede op",
+  "A sign was gone": "Et skilt var væk",
+  "A tray appeared": "En bakke dukkede op",
+  "A tray was gone": "En bakke var væk",
+  "CAM 1 · THE HALLWAY": "KAM 1 · GANGEN",
+  "Remember the doors. Something will change.": "Husk dørene. Noget vil ændre sig.",
+  "REMEMBER THE DOORS": "HUSK DØRENE",
+  "SOMETHING CHANGED – TAP THE DOOR": "NOGET ÆNDREDE SIG – TRYK PÅ DØREN",
+  "You saw it: {0}. +5 wages": "Du så det: {0}. +5 i løn",
+  "Missed: {0}. A light goes out.": "Overset: {0}. Et lys går ud."
 };

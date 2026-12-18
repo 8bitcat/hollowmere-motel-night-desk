@@ -555,5 +555,20 @@ export default {
   "Endless shift: guests until three mistakes": "Sonsuz vardiya: üç hataya kadar misafir",
   "Renovate the rooms with your wages": "Odaları maaşınla yenile",
   "Guests you turn away show what they really are": "Geri çevirdiğin misafirler gerçekte ne olduklarını gösterir",
-  "A new leaderboard for the endless shift": "Sonsuz vardiya için yeni bir sıralama"
+  "A new leaderboard for the endless shift": "Sonsuz vardiya için yeni bir sıralama",
+  "A door stood ajar": "Bir kapı aralıktı",
+  "Feet under a door": "Kapının altında ayaklar",
+  "Wet footprints": "Islak ayak izleri",
+  "A light came on": "Bir ışık yandı",
+  "A light went out": "Bir ışık söndü",
+  "A sign appeared": "Bir levha belirdi",
+  "A sign was gone": "Bir levha kayboldu",
+  "A tray appeared": "Bir tepsi belirdi",
+  "A tray was gone": "Bir tepsi kayboldu",
+  "CAM 1 · THE HALLWAY": "KAM 1 · KORİDOR",
+  "Remember the doors. Something will change.": "Kapıları aklında tut. Bir şey değişecek.",
+  "REMEMBER THE DOORS": "KAPILARI AKLINDA TUT",
+  "SOMETHING CHANGED – TAP THE DOOR": "BİR ŞEY DEĞİŞTİ – KAPIYA DOKUN",
+  "You saw it: {0}. +5 wages": "Gördün: {0}. +5 maaş",
+  "Missed: {0}. A light goes out.": "Kaçırdın: {0}. Bir ışık söner."
 };

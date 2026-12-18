@@ -409,6 +409,44 @@ if (med('rum')) {
   await pg.context().close();
 }
 
+// ---------- s2: korridorkameran ----------
+if (med('kamera')) {
+  const pg = await sida(LANG_SAVE, '&dag=2026-12-18', { own: { guestbook: 1 } });
+  await stang(pg);
+  await ev(pg, () => window.__hm.startNight(9)); await vent(pg, 300); await stang(pg);
+  await pg.waitForFunction(() => window.__hm.N?.phase === 'desk', null, { timeout: 15000 });
+  const plan = await ev(pg, () => ({ camAt: window.__hm.N.camAt, call: window.__hm.N.call, n: window.__hm.N.guests.length }));
+  kolla(plan.camAt >= 0 && plan.camAt !== plan.call && plan.camAt < plan.n, `kameran planeras en gång i natten: ${JSON.stringify(plan)}`);
+  // rätt dörr
+  await ev(pg, () => window.__hm.prov.cam()); await vent(pg, 1500); await bild(pg, 's2-minns');
+  await pg.waitForFunction(() => window.__hm.N.cam?.state === 'find', null, { timeout: 10000 }); await vent(pg, 300); await bild(pg, 's2-hitta');
+  const r1 = await ev(pg, () => { const N = window.__hm.N, p0 = N.pay; window.__hm.prov.camTap(N.cam.room); return { st: N.cam.state, d: N.pay - p0, f: N.cam.f, rum: N.cam.room }; });
+  kolla(r1.st === 'win' && r1.d === 5, `rätt dörr ger +5: ${JSON.stringify(r1)}`);
+  await vent(pg, 400); await bild(pg, 's2-ratt');
+  await pg.waitForFunction(() => window.__hm.N.phase !== 'cam', null, { timeout: 8000 });
+  // fel dörr
+  await ev(pg, () => window.__hm.prov.cam());
+  await pg.waitForFunction(() => window.__hm.N.cam?.state === 'find', null, { timeout: 10000 });
+  const r2 = await ev(pg, () => { const N = window.__hm.N, l0 = N.lamp, fel = N.cam.room % 8 + 1; window.__hm.prov.camTap(fel); return { st: N.cam.state, dl: l0 - N.lamp }; });
+  kolla(r2.st === 'fail' && r2.dl > 0, `fel dörr kostar ett streck ljus: ${JSON.stringify(r2)}`);
+  await vent(pg, 400); await bild(pg, 's2-fel');
+  // tiden tar slut
+  await pg.waitForFunction(() => window.__hm.N.phase !== 'cam', null, { timeout: 8000 });
+  await ev(pg, () => window.__hm.prov.cam());
+  await pg.waitForFunction(() => window.__hm.N.cam?.state === 'fail', null, { timeout: 16000 });
+  kolla(true, 'tiden tar slut efter 8 s');
+  // alla sex sorters ändringar ritas
+  for (const f of ['ajar', 'shadow', 'lamp', 'sign', 'tray', 'steps']) {
+    await pg.waitForFunction(() => window.__hm.N.phase !== 'cam', null, { timeout: 8000 });
+    await ev(pg, (f) => { window.__hm.prov.cam(); const k = window.__hm.N.cam; k.after = k.base.map((o) => ({ ...o })); k.f = f; k.after[k.room - 1][f] ^= 1; k.state = 'win'; k.t = window.__hm.G.t; }, f);
+    await vent(pg, 300); await bild(pg, `s2-andring-${f}`);
+  }
+  const st = await ev(pg, () => window.__st8.filter((h) => /kamera/.test(h)));
+  kolla(st.includes('kamera_hittad') && st.includes('kamera_missad'), `mäts: ${st.join(',')}`);
+  const o = await ovf(pg); kolla(!o.length, `ingen text utanför: ${o.join(' | ')}`);
+  await pg.context().close();
+}
+
 // ---------- 1.3: «Nytt på Hollowmere» ----------
 if (med('nytt')) {
   const pg = await sida({ ...LANG_SAVE, seen: { wn: '1.2' } }, '&dag=2026-12-18');

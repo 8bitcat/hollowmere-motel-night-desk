@@ -555,5 +555,20 @@ export default {
   "Endless shift: guests until three mistakes": "Loputon vuoro: vieraita kolmeen virheeseen asti",
   "Renovate the rooms with your wages": "Remontoi huoneet palkallasi",
   "Guests you turn away show what they really are": "Käännytetyt vieraat näyttävät, mitä he oikeasti ovat",
-  "A new leaderboard for the endless shift": "Uusi tulostaulu loputtomalle vuorolle"
+  "A new leaderboard for the endless shift": "Uusi tulostaulu loputtomalle vuorolle",
+  "A door stood ajar": "Ovi oli raollaan",
+  "Feet under a door": "Jalat oven alla",
+  "Wet footprints": "Märät jalanjäljet",
+  "A light came on": "Valo syttyi",
+  "A light went out": "Valo sammui",
+  "A sign appeared": "Kyltti ilmestyi",
+  "A sign was gone": "Kyltti katosi",
+  "A tray appeared": "Tarjotin ilmestyi",
+  "A tray was gone": "Tarjotin katosi",
+  "CAM 1 · THE HALLWAY": "KAM 1 · KÄYTÄVÄ",
+  "Remember the doors. Something will change.": "Muista ovet. Jokin muuttuu.",
+  "REMEMBER THE DOORS": "MUISTA OVET",
+  "SOMETHING CHANGED – TAP THE DOOR": "JOKIN MUUTTUI – NAPAUTA OVEA",
+  "You saw it: {0}. +5 wages": "Näit sen: {0}. +5 palkkaa",
+  "Missed: {0}. A light goes out.": "Ohi meni: {0}. Valo sammuu."
 };

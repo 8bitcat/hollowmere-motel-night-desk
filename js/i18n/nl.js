@@ -555,5 +555,20 @@ export default {
   "Endless shift: guests until three mistakes": "Eindeloze dienst: gasten tot drie fouten",
   "Renovate the rooms with your wages": "Knap de kamers op met je loon",
   "Guests you turn away show what they really are": "Gasten die je wegstuurt, laten zien wat ze echt zijn",
-  "A new leaderboard for the endless shift": "Een nieuw klassement voor de eindeloze dienst"
+  "A new leaderboard for the endless shift": "Een nieuw klassement voor de eindeloze dienst",
+  "A door stood ajar": "Een deur stond op een kier",
+  "Feet under a door": "Voeten onder een deur",
+  "Wet footprints": "Natte voetafdrukken",
+  "A light came on": "Er ging een lamp aan",
+  "A light went out": "Er ging een lamp uit",
+  "A sign appeared": "Er verscheen een bordje",
+  "A sign was gone": "Een bordje was weg",
+  "A tray appeared": "Er verscheen een dienblad",
+  "A tray was gone": "Een dienblad was weg",
+  "CAM 1 · THE HALLWAY": "CAM 1 · DE GANG",
+  "Remember the doors. Something will change.": "Onthoud de deuren. Er gaat iets veranderen.",
+  "REMEMBER THE DOORS": "ONTHOUD DE DEUREN",
+  "SOMETHING CHANGED – TAP THE DOOR": "ER IS IETS VERANDERD – TIK OP DE DEUR",
+  "You saw it: {0}. +5 wages": "Gezien: {0}. +5 loon",
+  "Missed: {0}. A light goes out.": "Gemist: {0}. Er gaat een lamp uit."
 };

@@ -555,5 +555,20 @@ export default {
   "Endless shift: guests until three mistakes": "Sif tanpa akhir: tamu sampai tiga kesalahan",
   "Renovate the rooms with your wages": "Renovasi kamar dengan upahmu",
   "Guests you turn away show what they really are": "Tamu yang kamu tolak menunjukkan wujud aslinya",
-  "A new leaderboard for the endless shift": "Papan peringkat baru untuk sif tanpa akhir"
+  "A new leaderboard for the endless shift": "Papan peringkat baru untuk sif tanpa akhir",
+  "A door stood ajar": "Sebuah pintu terbuka sedikit",
+  "Feet under a door": "Kaki di bawah pintu",
+  "Wet footprints": "Jejak kaki basah",
+  "A light came on": "Sebuah lampu menyala",
+  "A light went out": "Sebuah lampu padam",
+  "A sign appeared": "Sebuah papan muncul",
+  "A sign was gone": "Sebuah papan hilang",
+  "A tray appeared": "Sebuah nampan muncul",
+  "A tray was gone": "Sebuah nampan hilang",
+  "CAM 1 · THE HALLWAY": "KAM 1 · LORONG",
+  "Remember the doors. Something will change.": "Ingat pintu-pintunya. Sesuatu akan berubah.",
+  "REMEMBER THE DOORS": "INGAT PINTU-PINTUNYA",
+  "SOMETHING CHANGED – TAP THE DOOR": "ADA YANG BERUBAH – KETUK PINTUNYA",
+  "You saw it: {0}. +5 wages": "Kamu melihatnya: {0}. +5 upah",
+  "Missed: {0}. A light goes out.": "Terlewat: {0}. Satu lampu padam."
 };

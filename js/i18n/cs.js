@@ -555,5 +555,20 @@ export default {
   "Endless shift: guests until three mistakes": "Nekonečná směna: hosté až do tří chyb",
   "Renovate the rooms with your wages": "Oprav pokoje ze své mzdy",
   "Guests you turn away show what they really are": "Hosté, které odmítneš, ukážou, čím doopravdy jsou",
-  "A new leaderboard for the endless shift": "Nový žebříček pro nekonečnou směnu"
+  "A new leaderboard for the endless shift": "Nový žebříček pro nekonečnou směnu",
+  "A door stood ajar": "Dveře byly pootevřené",
+  "Feet under a door": "Nohy pode dveřmi",
+  "Wet footprints": "Mokré stopy",
+  "A light came on": "Rozsvítilo se světlo",
+  "A light went out": "Zhaslo světlo",
+  "A sign appeared": "Objevila se cedulka",
+  "A sign was gone": "Cedulka zmizela",
+  "A tray appeared": "Objevil se podnos",
+  "A tray was gone": "Podnos zmizel",
+  "CAM 1 · THE HALLWAY": "KAM 1 · CHODBA",
+  "Remember the doors. Something will change.": "Zapamatuj si dveře. Něco se změní.",
+  "REMEMBER THE DOORS": "ZAPAMATUJ SI DVEŘE",
+  "SOMETHING CHANGED – TAP THE DOOR": "NĚCO SE ZMĚNILO – KLEPNI NA DVEŘE",
+  "You saw it: {0}. +5 wages": "Správně: {0}. +5 mzdy",
+  "Missed: {0}. A light goes out.": "Přehlédnuto: {0}. Jedno světlo zhasne."
 };

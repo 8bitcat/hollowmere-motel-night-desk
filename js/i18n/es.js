@@ -555,5 +555,20 @@ export default {
   "Endless shift: guests until three mistakes": "Turno sin fin: huéspedes hasta tres errores",
   "Renovate the rooms with your wages": "Reforma las habitaciones con tu sueldo",
   "Guests you turn away show what they really are": "Los huéspedes que rechazas muestran lo que son de verdad",
-  "A new leaderboard for the endless shift": "Una nueva clasificación para el turno sin fin"
+  "A new leaderboard for the endless shift": "Una nueva clasificación para el turno sin fin",
+  "A door stood ajar": "Una puerta quedó entreabierta",
+  "Feet under a door": "Pies bajo una puerta",
+  "Wet footprints": "Huellas mojadas",
+  "A light came on": "Se encendió una luz",
+  "A light went out": "Se apagó una luz",
+  "A sign appeared": "Apareció un cartel",
+  "A sign was gone": "Desapareció un cartel",
+  "A tray appeared": "Apareció una bandeja",
+  "A tray was gone": "Desapareció una bandeja",
+  "CAM 1 · THE HALLWAY": "CÁM 1 · EL PASILLO",
+  "Remember the doors. Something will change.": "Recuerda las puertas. Algo va a cambiar.",
+  "REMEMBER THE DOORS": "RECUERDA LAS PUERTAS",
+  "SOMETHING CHANGED – TAP THE DOOR": "ALGO CAMBIÓ – TOCA LA PUERTA",
+  "You saw it: {0}. +5 wages": "Lo viste: {0}. +5 de sueldo",
+  "Missed: {0}. A light goes out.": "Se te pasó: {0}. Se apaga una luz."
 };
