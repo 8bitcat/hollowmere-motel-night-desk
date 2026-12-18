@@ -3,7 +3,7 @@ import { cv, ctx, V, resize, PAL, rect, crt, glow } from './gfx.js';
 import { text } from './font.js';
 import { initInput, begin, end, scrollTo } from './ui.js';
 import { G, drawTalk, drawToast, say1, talking } from './app.js';
-import { L } from './i18n.js';
+import { L, dagar } from './i18n.js';
 import { S, isNew, persist, markDay, streakNow, today, owns, bumpStreak, finishNight, failNight, missionEvent, findLost, eventOn, lakeOpen } from './state.js';
 import { LAST_NIGHT, SECRET_NIGHT, FREE_NIGHTS, LAKE_FIRST, LAKE_LAST, LAKE_FREE, isLake, WHATS_NEW } from './data.js';
 import { gcStart, gcCheck } from './gamecenter.js';
@@ -66,7 +66,7 @@ G.onDaily = (g, give, ok) => {
   const st = bumpStreak();
   G.st8('dagens_gast');
   G.show('daily', { g, give, ok });
-  if (st.milestone) { play('streak'); G.show('reward', { icon: 'flame', title: L(['{0} days in a row!', '{0} dagar i rad!'], st.milestone), body: L(['The bell rings for you every night now. Keep coming back.', 'Klockan ringer för dig varje natt nu. Fortsätt komma tillbaka.']) }); if (ok) happyMoment('svit', S.days.length); }
+  if (st.milestone) { play('streak'); G.show('reward', { icon: 'flame', title: dagar(st.milestone, ['{0} days in a row!', '{0} dagar i rad!'], ['1 day in a row!', '1 dag i rad!']), body: L(['The bell rings for you every night now. Keep coming back.', 'Klockan ringer för dig varje natt nu. Fortsätt komma tillbaka.']) }); if (ok) happyMoment('svit', S.days.length); }
 };
 G.onEnding = (d) => { if (d.first) happyMoment('slut', S.days.length); };
 // hemskärmen och menyerna: miljöljudet (lobbyn, sjön, neonen) i stället för menymusiken; natten har sitt eget ljud

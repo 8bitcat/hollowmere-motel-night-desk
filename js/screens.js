@@ -4,7 +4,7 @@ import { V, PAL, rect, panel, icon, glow, fog, rain, blit, sprite, rows } from '
 import { text, para, textW, LINE, wrap } from './font.js';
 import { hit, button, iconButton, modal, scroll, endScroll, dot, scrollTo } from './ui.js';
 import { G, say1 } from './app.js';
-import { L, LANG, LANGS, setLang, langName } from './i18n.js';
+import { L, LANG, LANGS, setLang, langName, dagar } from './i18n.js';
 import { play, music, ambience, setMusic, setSfx, setEnv, musicOn, soundOn, envOn, radio } from './sound.js';
 import { RULES, STORY, ENDINGS, ENDING_ORDER, GEAR, GEAR_ORDER, MORE, FREE_NIGHTS, LAST_NIGHT, SECRET_NIGHT, RULE_NIGHT, newRules, LAKE_FIRST, LAKE_LAST, LAKE_FREE, isLake, lakeNo, REGISTER, REGISTER_ORDER, LOST, LOST_ORDER, LOST_REWARD, DECOR, DECOR_ORDER, MISSIONS, MISSION_PAY, MISSION_BONUS, EVENT, WHATS_NEW } from './data.js';
 import { S, persist, canPlay, lockedByPay, owns, ORDER, PRODUCTS, hasGear, buyGear, giftReady, takeGift, GIFTS, streakNow, dailyDone, nick, rollNick, perfectNights, lakeOpen, lakeNight, regCount, lostCount, hasDecor, buyDecor, useDecor, missions, claimMission, missionsReady, eventOn, eventGiftReady, takeEventGift } from './state.js';
@@ -15,6 +15,7 @@ import { startNight, N, quitNight } from './night.js';
 import { guestSprite, photoSprite, GW, makeGuest, rng, seedOf, silhouette } from './guests.js';
 import { gcAvailable, gcShow } from './gamecenter.js';
 import { VERSION, APP_STORE_ID, WEB } from './config.js';
+import { ruleArt, hasArt, ART_H } from './ruleart.js';
 
 const openUrl = (u) => { try { window.open(u, '_blank'); } catch { /* ok */ } };
 export const productName = (k) => L({ guestbook: ['The Full Guestbook', 'Hela gästboken'], toolbox: ['The Porter\'s Toolbox', 'Portierns verktygslåda'], secret: ['The Secret Night', 'Hemliga natten'], lakewing: ['The Lake Wing', 'Sjöflygeln'], keepsake: ['Keepsake Cabinet', 'Minnesskåpet'] }[k]);
@@ -298,11 +299,12 @@ M.nightinfo = (c, d) => {
 
 M.rulecard = (c, d) => {
   const ks = d.rules, iw = Math.min(222, V.cw - 8) - 14;
-  const hh = ks.reduce((a, k) => a + (wrap(L(RULES[k].short), iw).length + wrap(L(RULES[k].how), iw).length) * LINE + 10, 0);
+  const hh = ks.reduce((a, k) => a + (wrap(L(RULES[k].short), iw).length + wrap(L(RULES[k].how), iw).length) * LINE + 10 + (hasArt(k) ? ART_H : 0), 0);
   const r = modal(c, 222, hh + 52, d.one ? L(['The rule', 'Regeln']) : L(['A new rule tonight', 'En ny regel i natt']), null, 'paper');
   let y = r.y + 2;
   ks.forEach((k) => {
     y += para(c, L(RULES[k].short), r.x, y, r.w, { color: PAL.red }) * LINE + 2;
+    y += ruleArt(c, k, r.x, y + 1, r.w);   // m12: rätt och fel bredvid varandra
     y += para(c, L(RULES[k].how), r.x, y, r.w, { color: PAL.ink }) * LINE + 8;
   });
   button(c, r.x, r.y + r.h - 26, r.w, 24, L(['Understood', 'Uppfattat']), G.close, { kind: 'brass', icon: 'check' });
@@ -446,7 +448,7 @@ M.gift = (c) => {
     if (done) text(c, '✓', x + cw - 10, y + 2, { color: PAL.crt1 });
   });
   const sn = streakNow();
-  para(c, sn > 0 ? L(['{0} days in a row: +{1}% wages on gifts. A missed day only resets the bonus.', '{0} dagar i rad: +{1} % lön på gåvorna. En missad dag nollar bara bonusen.'], sn, Math.min(100, sn * 10)) : L(['Play every day for a bonus. A missed day never takes what you have.', 'Spela varje dag för en bonus. En missad dag tar aldrig det du har.']), r.x, r.y + 106, r.w, { color: PAL.sage2 });
+  para(c, sn > 0 ? dagar(sn, ['{0} days in a row: +{1}% wages on gifts. A missed day only resets the bonus.', '{0} dagar i rad: +{1} % lön på gåvorna. En missad dag nollar bara bonusen.'], ['1 day in a row: +{1}% wages on gifts. A missed day only resets the bonus.', '1 dag i rad: +{1} % lön på gåvorna. En missad dag nollar bara bonusen.']).split('{1}').join(String(Math.min(100, sn * 10))) : L(['Play every day for a bonus. A missed day never takes what you have.', 'Spela varje dag för en bonus. En missad dag tar aldrig det du har.']), r.x, r.y + 106, r.w, { color: PAL.sage2 });
   if (eventOn()) button(c, r.x, r.y + r.h - 52, r.w, 22, eventGiftReady() ? L(['Lake Wing gift: +40', 'Sjöflygelns gåva: +40']) : L(['Lake Wing gift ✓', 'Sjöflygelns gåva ✓']), () => { const p = takeEventGift(); if (p) { play('gava'); G.st8('event_gava'); say1(L(['+{0} wages', '+{0} lön'], p), 'good'); } }, { kind: eventGiftReady() ? 'red' : 'dark', disabled: !eventGiftReady(), icon: 'star' });
   button(c, r.x, r.y + r.h - 26, r.w, 24, ready ? L(['Take today\'s gift', 'Ta dagens gåva']) : L(['Come back tomorrow', 'Kom tillbaka i morgon']), () => {
     const got = takeGift(); if (!got) return;
@@ -474,7 +476,7 @@ M.daily = (c, d) => {
   text(c, d.ok ? L(['Right!', 'Rätt!']) : L(['Wrong …', 'Fel …']), r.x + r.w / 2, y, { align: 'c', color: d.ok ? PAL.moss : PAL.red, scale: 2 }); y += 22;
   y += para(c, human ? L(['{0} was a real guest.', '{0} var en riktig gäst.'], d.g.name) : L(['{0} was not human. The rule: {1}', '{0} var inte människa. Regeln: {1}'], d.g.name, L(RULES[d.g.rule].short)), r.x, y, r.w, { color: PAL.ink, align: 'c' }) * LINE + 4;
   const sn = streakNow();
-  if (sn > 0) { icon(c, 'flame', r.x + r.w / 2 - 34, y - 2, PAL.red, PAL.brass); text(c, L(['{0} days in a row', '{0} dagar i rad'], sn), r.x + r.w / 2 - 16, y + 2, { color: PAL.ink }); }
+  if (sn > 0) { icon(c, 'flame', r.x + r.w / 2 - 34, y - 2, PAL.red, PAL.brass); text(c, dagar(sn, ['{0} days in a row', '{0} dagar i rad'], ['1 day in a row', '1 dag i rad']), r.x + r.w / 2 - 16, y + 2, { color: PAL.ink }); }
   button(c, r.x, r.y + r.h - 52, r.w, 22, L(['Share: did you let them in?', 'Dela: släppte du in?']), () => G.share?.(d), { kind: 'crt', icon: 'share' });
   button(c, r.x, r.y + r.h - 26, r.w, 24, L(['Back to the lobby', 'Tillbaka till lobbyn']), () => { G.close(); goHome(); }, { kind: 'brass' });
 };

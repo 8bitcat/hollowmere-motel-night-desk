@@ -54,6 +54,11 @@ const N = (pg, f) => ev(pg, f);
 // ---------- u1: guiden där spelaren gör ----------
 if (med('guide')) {
   const pg = await sida(null, '&dag=2026-12-18');
+  // m1: två rader om Edwin innan första gästen; natten väntar tills de är lästa
+  await vent(pg, 1500);
+  kolla(await fas(pg) === 'start', 'inledningen: första gästen väntar tills raderna är lästa');
+  await bild(pg, 'inledning');
+  await tap(pg, 120, 300); await tap(pg, 120, 300);
   await pg.waitForFunction(() => window.__hm.N?.phase === 'desk', null, { timeout: 15000 });
   await vent(pg, 300);
   // steg 1: förklaring med Nästa; ett tryck på scenen går inte vidare
@@ -173,6 +178,54 @@ if (med('rutor')) {
     kolla(!(await ovf(pg)).length, `rutor ${m}: ingen text utanför ` + (await ovf(pg)).join(' | '));
     await bild(pg, 'ruta-' + m);
   }
+  await pg.context().close();
+}
+
+// ---------- m4, m6, m7, a1: under natten ----------
+if (med('natten')) {
+  const pg = await sida(LANG_SAVE, '&dag=2026-12-18', { own: { guestbook: 1 } });
+  await ev(pg, () => window.__hm.playNight(9)); await vent(pg, 300); await stang(pg);
+  await pg.waitForFunction(() => window.__hm.N?.phase === 'desk', null, { timeout: 15000 });
+  // a1: ge nyckel till en människa; i pausen efteråt ritas ingen gäst
+  await ev(pg, () => { window.__hm.prov.force(null); window.__hm.prov.decide(true); });
+  await pg.waitForFunction(() => ['pause', 'phone', 'knock'].includes(window.__hm.N?.phase), null, { timeout: 10000 });
+  await bild(pg, 'a1-pausen');
+  // m4: telefonen
+  await ev(pg, () => window.__hm.prov.phase('phone'));
+  await vent(pg, 400);
+  const h = await hits(pg), k = await kPt(pg);
+  const lapp = h.find((x) => x.h === 25);
+  kolla(!!lapp, `telefonen: lappen «Rum 6 ringer» går att trycka på (${lapp ? (lapp.w * k).toFixed(0) + '×' + (lapp.h * k).toFixed(0) + ' pt' : 'saknas'})`);
+  await bild(pg, 'm4-telefonen');
+  await vent(pg, 7000);
+  kolla(await fas(pg) === 'phone', 'telefonen: ringer fortfarande efter 7 s (10 s att svara)');
+  await tap(pg, ...mitt(lapp));
+  kolla(await fas(pg) === 'call', 'telefonen: ett tryck på lappen svarar');
+  for (let i = 0; i < 4 && await fas(pg) === 'call'; i++) { await tap(pg, 120, 300); await vent(pg, 300); }
+  await ev(pg, () => window.__hm.prov.phase('desk'));
+  // m6: knackningarna
+  await ev(pg, () => window.__hm.prov.knock()); await vent(pg, 400);
+  const kn = await ev(pg, () => ({ reps: window.__hm.N.knock.reps, vantar: window.__hm.G.t < window.__hm.N.knock.t }));
+  kolla(kn.vantar && kn.reps === 2, `knackningarna: «Lyssna!» först och två varv första gången (reps ${kn.reps})`);
+  await bild(pg, 'm6-lyssna');
+  await ev(pg, () => { const N = window.__hm.N; N.knock.state = 'win'; N.knock.t = -99; });
+  await pg.waitForFunction(() => window.__hm.N?.phase !== 'knock', null, { timeout: 10000 });
+  // m7: sista strecket
+  await ev(pg, () => window.__hm.prov.phase('desk'));
+  await ev(pg, () => { const N = window.__hm.N; N.coffee = true; N.lamp = 104; N.lampOn = true; });
+  await vent(pg, 1200);
+  kolla(await ev(pg, () => window.__hm.N.warned), 'lampan: varningen kommer vid sista strecket');
+  await bild(pg, 'm7-lampan');
+  kolla(!(await ovf(pg)).length, 'natten: ingen text utanför ' + (await ovf(pg)).join(' | '));
+  await pg.context().close();
+}
+
+// ---------- m10: «1 dag i rad» ----------
+if (med('svit')) {
+  const pg = await sida(LANG_SAVE, '&dag=2026-12-18');
+  const r = await ev(pg, async () => { const i = await import('/js/i18n.js'); const m = ['{0} days in a row', '{0} dagar i rad'], o = ['1 day in a row', '1 dag i rad']; const ut = [i.dagar(1, m, o), i.dagar(3, m, o)]; await i.setLang('cs', false); ut.push(i.dagar(1, m, o), i.dagar(3, m, o), i.dagar(5, m, o), i.dagar(12, m, o)); await i.setLang('sv', false); return ut; });
+  kolla(r[0] === '1 dag i rad' && r[1] === '3 dagar i rad', `svit sv: «${r[0]}», «${r[1]}»`);
+  kolla(/1 den/.test(r[2]) && /3 dny/.test(r[3]) && /5 dní/.test(r[4]) && /12 dní/.test(r[5]), `svit cs: «${r.slice(2).join('», «')}»`);
   await pg.context().close();
 }
 

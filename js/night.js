@@ -42,6 +42,7 @@ export function startNight(n, opts = {}) {
   resetScroll('doc');
   const fresh = daily ? [] : newRules(n);
   G.st8(daily ? 'dagens_start' : n === 1 ? 'natt1_start' : 'natt_start');
+  if (tutorial && !S.seen.intro) { S.seen.intro = 1; persist(); talk([{ who: 'vale', name: ['Hollowmere, 22:00', 'Hollowmere, 22:00'], text: ['The night porter, Edwin, left yesterday without a word. Tonight it is you at the desk.', 'Nattportiern Edwin slutade i går utan förklaring. I natt är det du som står i receptionen.'], voice: 'lag' }]); }
   if (fresh.length && N.guide == null) G.show('rulecard', { rules: fresh, n });
   else if (n === SECRET_NIGHT) G.show('story', { n, intro: true });
   return N;
@@ -133,7 +134,8 @@ function startKnock() {
   const r = rng(seedOf('knack' + N.n + N.gi + G.t));
   const len = Math.min(6, 3 + Math.floor(N.n / 6));
   const seq = Array.from({ length: len }, () => [1, 2, 3, 4, 5, 6, 7, 8][r.int(8)]);
-  N.knock = { seq, shown: 0, input: [], t: G.t, reps: hasGear('camera') ? 2 : 1, state: 'show' };
+  const first = !S.seen.knock; if (first) { S.seen.knock = 1; persist(); }
+  N.knock = { seq, shown: 0, input: [], t: G.t + 1.0, reps: hasGear('camera') || first ? 2 : 1, state: 'show' };   // m6: 1 s «Lyssna!» innan dörrarna lyser
   setPhase('knock');
   play('knack_snabb', 0.8); ambience('amb_korridor');
 }
@@ -152,7 +154,11 @@ export function update(dt) {
   if (!N) return;
   const busy = G.modal || talking();
   const g = cur();
-  if (!busy && N.lampOn && ['desk', 'arrive', 'pause', 'leave'].includes(N.phase)) { N.lamp -= dt * (SEG / LAMP_S) * N.plan.drain; if (N.lamp <= 0) { lightsOut(); return; } }
+  if (!busy && N.lampOn && ['desk', 'arrive', 'pause', 'leave'].includes(N.phase)) {
+    N.lamp -= dt * (SEG / LAMP_S) * N.plan.drain; if (N.lamp <= 0) { lightsOut(); return; }
+    // m7: sista strecket – säg till en gång per natt (och kaffet blinkar om man har det)
+    if (N.lamp < SEG && !N.warned) { N.warned = true; play('fel', 0.7); say1(N.coffee ? L(['The lamp is almost out – switch it off, or drink the coffee.', 'Lampan är nästan slut – släck den, eller drick kaffet.']) : L(['The lamp is almost out – switch it off.', 'Lampan är nästan slut – släck den.']), 'bad'); }
+  }
   if (busy) return;
   const age = G.t - N.t0;
   // klockan kryper mot nästa gästs tid
@@ -165,12 +171,12 @@ export function update(dt) {
     case 'reveal': if (age > 1.4) { N.leave = { give: false, t: G.t }; setPhase('leave'); } break;
     case 'leave': if (G.t - (N.leave?.t || 0) > 1.0 && (!N.note || G.t - N.note.t > 2.3)) { N.leave = null; N.reveal = null; if (N.daily) { setPhase('done'); break; } between(); } break;
     case 'pause': if (age > 0.6) nextGuest(); break;
-    case 'phone': if (age > 6) { setPhase('pause'); } break;
+    case 'phone': if (age > 10) { setPhase('pause'); } else if (Math.floor(age / 2.5) !== N.ringN) { N.ringN = Math.floor(age / 2.5); if (N.ringN) play('telefon', 0.8); } break;
     case 'knock': {
       const k = N.knock, step = 0.8;
       if (k.state === 'show') {
         const i = Math.floor((G.t - k.t) / step), total = k.seq.length * k.reps;
-        if (i < total && k.last !== i) { k.last = i; play('knack', 0.7); }
+        if (i >= 0 && i < total && k.last !== i) { k.last = i; play('knack', 0.7); }
         if (i >= total + 0.5) { k.state = 'input'; k.t = G.t; }
       } else if ((k.state === 'win' || k.state === 'fail') && G.t - k.t > 1.4) { N.knock = null; ambience('amb_natt'); if (N.lamp <= 0) { lightsOut(); return; } between(); }
       break;
@@ -193,7 +199,7 @@ const isDark = () => N && G.t < N.darkUntil;
 
 export function drawNight(c) {
   if (!N) return;
-  const P = lay(), t = G.t, g = cur();
+  const P = lay(), t = G.t, g = ['arrive', 'desk', 'reveal', 'leave'].includes(N.phase) ? cur() : null;   // a1: den som gått ritas inte igen
   G.talkY = P.btnY - 74;
   rect(c, 0, 0, V.W, V.H, PAL.ink);
   drawScene(c, P, g, t);
@@ -283,7 +289,8 @@ function drawScene(c, P, g, t) {
   drawBell(c, gx + 96, deskY - 13, t);
   drawMonitor(c, P, g, t);
   drawPhone(c, cx + cw - 34, deskY - 13, t);
-  if (N.coffee) { const kx = cx + cw - 58, ky = deskY - 10; rect(c, kx, ky, 8, 9, PAL.pale); rect(c, kx + 1, ky + 1, 6, 2, '#4a3424'); rect(c, kx + 8, ky + 2, 2, 4, PAL.pale); if (Math.floor(t * 2) % 2) rect(c, kx + 3, ky - 4, 1, 2, PAL.sage2); hit(kx - 4, ky - 6, 18, 18, () => useCoffee()); }
+  if (N.coffee) { const kx = cx + cw - 58, ky = deskY - 10;
+    if (N.lamp < SEG && Math.floor(t * 3) % 2) { glow(c, kx + 4, ky + 4, 12, PAL.brass0, 1.4); rect(c, kx - 2, ky - 2, 13, 13, 'rgba(239,224,160,0.25)'); } rect(c, kx, ky, 8, 9, PAL.pale); rect(c, kx + 1, ky + 1, 6, 2, '#4a3424'); rect(c, kx + 8, ky + 2, 2, 4, PAL.pale); if (Math.floor(t * 2) % 2) rect(c, kx + 3, ky - 4, 1, 2, PAL.sage2); hit(kx - 4, ky - 6, 18, 18, () => useCoffee()); }
   if (N.lake) drawFrost(c, cx, sy, cw, SH);
   // lysrörsbrus och ljuset
   if (N.flick && G.t - N.flick < 1.2 && Math.floor(G.t * 18) % 3 === 0) rect(c, cx, sy, cw, SH, 'rgba(0,0,0,0.6)');
@@ -375,11 +382,22 @@ function drawBell(c, x, y, t) {
 }
 function drawPhone(c, x, y, t) {
   const ring = N.phase === 'phone';
-  const dy = ring && Math.floor(t * 16) % 2 ? -1 : 0;
+  const dy = ring && Math.floor(t * 16) % 2 ? -2 : 0, dx = ring ? (Math.floor(t * 24) % 3) - 1 : 0;
+  if (ring && Math.floor(t * 4) % 2) glow(c, x + 10, y + 6, 22, PAL.red0, 1.4);
+  x += dx;
   const Ph = sprite('telefon', 22, 13, (k) => rows(k, ['..################....', '.#rrrrrrrrrrrrrrrr#...', '#rr####rrrrrr####rr#..', '###..##########..###..', '....#rrrrrrrrrr#......', '...#rrrr#rr#rrrr#.....', '..#rrrrrrrrrrrrrr#....', '..#rr#r#r#r#r#rrr#....', '..#rrrrrrrrrrrrrr#....', '..################....', '......................', '......................', '......................'], { '#': PAL.ink, r: PAL.red }));
   blit(c, Ph, x, y + dy);
   rect(c, x + 7, y + 11 + dy, 1, 1, PAL.red0);
-  if (ring) { text(c, '6', x + 10, y - 9, { color: Math.floor(t * 4) % 2 ? PAL.red0 : PAL.white, outline: PAL.ink }); hit(x - 8, y - 14, 34, 30, answer); }
+  if (ring) {
+    hit(x - 10, y - 16, 38, 34, answer);
+    // lappen: «Rum 6 ringer – tryck på telefonen», med sekunderna som är kvar
+    const lab = L(['Room 6 is calling!', 'Rum 6 ringer!']), sub = L(['Tap the phone', 'Tryck på telefonen']), w = Math.max(textW(lab), textW(sub)) + 14, lx = Math.round(x + 20 - w), ly = y - 34;
+    panel(c, lx, ly, w, 25, 'crt');
+    text(c, lab, lx + w / 2, ly + 4, { align: 'c', color: Math.floor(t * 4) % 2 ? PAL.white : PAL.crt0 });
+    text(c, sub, lx + w / 2, ly + 14, { align: 'c', color: PAL.crt1 });
+    const left = Math.max(0, 1 - (G.t - N.t0) / 10); rect(c, lx + 2, ly + 22, Math.round((w - 4) * left), 1, PAL.red0);
+    hit(lx, ly, w, 25, answer);
+  }
 }
 function answer() {
   if (N.phase !== 'phone') return;
@@ -547,8 +565,8 @@ const DOORS = (P) => { const x0 = P.cx + 14, w = P.cw - 28, y0 = P.docY + 30, dw
 function drawKnock(c, P) {
   const k = N.knock, x = P.cx + 4, y = P.docY, w = P.cw - 8, h = P.btnY + 28 - y;
   panel(c, x, y, w, h, 'crt');
-  const step = 0.8, i = Math.floor((G.t - k.t) / step), active = k.state === 'show' ? k.seq[i % k.seq.length] : null;
-  const head = k.state === 'show' ? L(['KNOCKING IN THE HALLWAY – WATCH THE DOORS', 'DET KNACKAR I KORRIDOREN – TITTA PÅ DÖRRARNA']) : k.state === 'input' ? L(['LOCK THE DOORS IN THE SAME ORDER', 'LÅS DÖRRARNA I SAMMA ORDNING']) : k.state === 'win' ? L(['THE KNOCKING STOPS.', 'KNACKNINGARNA TYSTNAR.']) : L(['TOO LATE. A LIGHT GOES OUT.', 'FÖR SENT. ETT LJUS SLOCKNAR.']);
+  const step = 0.8, i = Math.floor((G.t - k.t) / step), wait = G.t < k.t, active = k.state === 'show' && !wait ? k.seq[i % k.seq.length] : null;
+  const head = wait ? L(['Listen! Someone is knocking …', 'Lyssna! Det knackar …']) : k.state === 'show' ? (k.reps > 1 && i >= k.seq.length ? L(['ONCE MORE – WATCH THE DOORS', 'EN GÅNG TILL – TITTA PÅ DÖRRARNA']) : L(['KNOCKING IN THE HALLWAY – WATCH THE DOORS', 'DET KNACKAR I KORRIDOREN – TITTA PÅ DÖRRARNA'])) : k.state === 'input' ? L(['LOCK THE DOORS IN THE SAME ORDER', 'LÅS DÖRRARNA I SAMMA ORDNING']) : k.state === 'win' ? L(['THE KNOCKING STOPS.', 'KNACKNINGARNA TYSTNAR.']) : L(['TOO LATE. A LIGHT GOES OUT.', 'FÖR SENT. ETT LJUS SLOCKNAR.']);
   para(c, head, x + 8, y + 7, w - 16, { color: k.state === 'fail' ? PAL.red0 : PAL.crt0, align: 'c' });
   for (const d of DOORS(P)) {
     const lit = (active === d.r && (G.t - k.t) % step < step * 0.7 && i < k.seq.length * k.reps) || (k.flash && k.flash.room === d.r && G.t - k.flash.t < 0.3);

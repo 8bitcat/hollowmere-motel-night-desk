@@ -39,3 +39,10 @@ export function L(p, ...a) {
   a.forEach((v, i) => { s = s.split(`{${i}}`).join(String(v)); });
   return s;
 }
+
+// m10: «1 dag i rad» i stället för «1 dagar i rad». Tjeckiska har en egen form för 2–4 (dny) i stället för 5+ (dní).
+export function dagar(n, many, one) {
+  if (n === 1) return L(one, n);
+  const s = L(many, n), m10 = n % 10, m100 = n % 100;
+  return LANG === 'cs' && m10 >= 2 && m10 <= 4 && !(m100 >= 12 && m100 <= 14) ? s.replace(' dní ', ' dny ').replace(/ dní($|!)/, ' dny$1') : s;
+}
