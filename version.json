@@ -1,6 +1,6 @@
 {
-  "version": "1.2.3",
-  "title": "Miljöljud",
-  "zip": "app-paket/hollowmere-1.2.3.zip",
-  "sha256": "498d91150d25cf3cd5fd0ffc10c72662d01d18a5e2eaf85cc4b2c58030904ef8"
+  "version": "1.2.4",
+  "title": "Tydligare guide och lapp efter varje beslut",
+  "zip": "app-paket/hollowmere-1.2.4.zip",
+  "sha256": "a0f7b5450807b95886c3847789df2a4ce5c9b021f0d1290bca8b0f38ceea99c5"
 }
