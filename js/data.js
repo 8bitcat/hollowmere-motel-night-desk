@@ -185,6 +185,44 @@ export const ENDINGS = {
   leave: { name: ['Checkout', 'Utcheckning'], need: null, text: ['You hang every key back on the board and walk out into the morning. Behind you, the bell rings once. You do not turn around.', 'Du hänger tillbaka alla nycklar på tavlan och går ut i morgonen. Bakom dig ringer klockan en gång. Du vänder dig inte om.'] },
 };
 export const ENDING_ORDER = ['stay', 'room6', 'key', 'fog', 'leave'];
+// s3: det dolda sjätte slutet (räknas inte bland de fem – köpet och Game Center säger «alla 5 slut»)
+ENDINGS.line = { name: ['The Last Call', 'Sista samtalet'], need: 'kind', text: ['You lift the receiver at six and say: «I\'m here.» For the first time, the voice in room 6 says thank you. Then the line goes quiet on its own. When the sun comes up, room 6 is empty and dry, and the phone never rings again.', 'Du lyfter luren klockan sex och säger: «Jag är här.» För första gången säger rösten i rum 6 tack. Sedan tystnar linjen av sig själv. När solen går upp är rum 6 tomt och torrt, och telefonen ringer aldrig mer.'] };
+export const BOOK_ENDINGS = [...ENDING_ORDER, 'line'];
+// s3: svaren till rum 6 och vad rum 6 säger tillbaka (raden väljs efter hur många gånger svaret getts)
+export const R6_KIND_NEED = 6;
+export const R6_CHOICES = [
+  ['kind', ['I\'m here. I\'m listening.', 'Jag är här. Jag lyssnar.']],
+  ['ask', ['What happened here in 1961?', 'Vad hände här 1961?']],
+  ['cold', ['This line is for guests.', 'Den här linjen är för gäster.']],
+];
+export const R6_REPLY = {
+  kind: [
+    ['…you\'re still there? Nobody stays on the line.', '…är du kvar? Ingen stannar kvar i luren.'],
+    ['It\'s cold in here. Talk a little longer.', 'Det är kallt här inne. Prata lite till.'],
+    ['I used to sit at that desk too. Before the water.', 'Jag satt också vid den disken. Före vattnet.'],
+    ['If you hear knocking, it isn\'t me. I only call.', 'Hör du knackningar är det inte jag. Jag ringer bara.'],
+    ['You know my voice now. Good. Keep it.', 'Nu känner du min röst. Bra. Behåll den.'],
+    ['One more morning, and I think I can let go.', 'En morgon till, så tror jag att jag kan släppa taget.'],
+  ],
+  ask: [
+    ['1961. They closed the sluice at night, while we slept.', '1961. De stängde luckan på natten, medan vi sov.'],
+    ['The valley had a church, a school and forty houses. Now it has fish.', 'Dalen hade en kyrka, en skola och fyrtio hus. Nu har den fisk.'],
+    ['Mrs Vale signed the papers. She kept the keys.', 'Fru Vale skrev under papperen. Hon behöll nycklarna.'],
+    ['Edwin found my number in the old book. He called back every night.', 'Edwin hittade mitt nummer i den gamla boken. Han ringde tillbaka varje natt.'],
+    ['Room 6 was the last room above the water.', 'Rum 6 var det sista rummet ovanför vattnet.'],
+  ],
+  cold: [
+    ['…oh. Sorry. I\'ll call later.', '…åh. Förlåt. Jag ringer senare.'],
+    ['Everyone hangs up. The lake doesn\'t.', 'Alla lägger på. Sjön gör det inte.'],
+    ['Then I\'ll ring until morning.', 'Då ringer jag tills det blir morgon.'],
+  ],
+};
+// nästa samtal börjar med en rad som minns det förra svaret
+export const R6_AGAIN = {
+  kind: ['It\'s me again. You picked up.', 'Det är jag igen. Du svarade.'],
+  ask: ['You wanted to know more. Listen.', 'Du ville veta mer. Lyssna.'],
+  cold: ['Please don\'t hang up this time.', 'Lägg inte på den här gången, snälla.'],
+};
 
 // ---------- gästerna ----------
 export const FIRST = ['Agnes', 'Walter', 'Iris', 'Harold', 'Mabel', 'Otto', 'Ruth', 'Felix', 'Doris', 'Arthur', 'Nora', 'Leon', 'Edith', 'Victor', 'Clara', 'Ernest', 'Hazel', 'Stanley', 'Vera', 'Milo', 'Greta', 'Silas', 'June', 'Rupert', 'Alma', 'Bruno', 'Ines', 'Cyril', 'Lotte', 'Gideon', 'Pearl', 'Hugo'];

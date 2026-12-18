@@ -201,8 +201,8 @@ if (med('natten')) {
   kolla(await fas(pg) === 'phone', 'telefonen: ringer fortfarande efter 7 s (10 s att svara)');
   await tap(pg, ...mitt(lapp));
   kolla(await fas(pg) === 'call', 'telefonen: ett tryck på lappen svarar');
-  for (let i = 0; i < 4 && await fas(pg) === 'call'; i++) { await tap(pg, 120, 300); await vent(pg, 300); }
-  await ev(pg, () => window.__hm.prov.phase('desk'));
+  for (let i = 0; i < 4 && await fas(pg) === 'call' && !(await ev(pg, () => window.__hm.G.modal)); i++) { await tap(pg, 120, 300); await vent(pg, 300); }
+  await ev(pg, () => { const G = window.__hm.G; if (G.modal === 'reply') G.close(); window.__hm.prov.phase('desk'); });   // s3: svarsrutan
   // m6: knackningarna
   await ev(pg, () => window.__hm.prov.knock()); await vent(pg, 400);
   const kn = await ev(pg, () => ({ reps: window.__hm.N.knock.reps, vantar: window.__hm.G.t < window.__hm.N.knock.t }));
@@ -443,6 +443,44 @@ if (med('kamera')) {
   }
   const st = await ev(pg, () => window.__st8.filter((h) => /kamera/.test(h)));
   kolla(st.includes('kamera_hittad') && st.includes('kamera_missad'), `mäts: ${st.join(',')}`);
+  const o = await ovf(pg); kolla(!o.length, `ingen text utanför: ${o.join(' | ')}`);
+  await pg.context().close();
+}
+
+// ---------- s3: svara rum 6 och det dolda slutet ----------
+if (med('rum6')) {
+  const pg = await sida(LANG_SAVE, '&dag=2026-12-18', { own: { guestbook: 1 } });
+  const genom = async () => { for (let i = 0; i < 12; i++) { const t = await ev(pg, async () => (await import('/js/app.js')).talking()); if (!t) return; const [x, y] = await ev(pg, () => [window.__hm.V.W / 2, 60]); await tap(pg, x, y); await vent(pg, 250); } };
+  await stang(pg);
+  await ev(pg, () => window.__hm.startNight(9)); await vent(pg, 300); await stang(pg);
+  await pg.waitForFunction(() => window.__hm.N?.phase === 'desk', null, { timeout: 15000 });
+  await ev(pg, () => { window.__hm.prov.phase('phone'); window.__hm.prov.answer(); });
+  const n1 = await ev(pg, async () => (await import('/js/app.js')).talkLine()?.text?.[1]);
+  await genom(); await vent(pg, 300);
+  const m1 = await ev(pg, () => window.__hm.G.modal);
+  kolla(m1 === 'reply', `efter rum 6:s rad kommer tre svar (${m1}), raden: «${n1}»`);
+  await bild(pg, 's3-svara');
+  await ev(pg, async () => { window.__hm.G.close(); (await import('/js/night.js')).replyCall('kind'); });
+  const svar = await ev(pg, async () => (await import('/js/app.js')).talkLine()?.text?.[1]);
+  await vent(pg, 1500); await bild(pg, 's3-svaret');
+  await genom(); await vent(pg, 300);
+  const r1 = await ev(pg, () => ({ r6: window.__hm.S.r6, fas: window.__hm.N.phase }));
+  kolla(r1.r6.kind === 1 && r1.r6.last === 'kind' && r1.fas !== 'call', `snällt svar sparas och natten går vidare: ${JSON.stringify(r1)} · «${svar}»`);
+  // nästa samtal minns svaret
+  await ev(pg, () => { window.__hm.N.phase = 'desk'; window.__hm.prov.phase('phone'); window.__hm.prov.answer(); });
+  const f2 = await ev(pg, async () => (await import('/js/app.js')).talkLine()?.text?.[1]);
+  kolla(f2 === 'Det är jag igen. Du svarade.', `nästa samtal minns svaret: «${f2}»`);
+  await genom(); await ev(pg, async () => { window.__hm.G.close(); (await import('/js/night.js')).replyCall('ask'); }); await genom();
+  const r2 = await ev(pg, () => window.__hm.S.r6);
+  kolla(r2.kind === 0 && r2.ask === 1 && r2.n[9] === 'ask', `samma natt byter svaret i stället för att räkna två: ${JSON.stringify(r2)}`);
+  // det dolda slutet
+  await ev(pg, () => { window.__hm.goHome(); }); await stang(pg);
+  await visa(pg, 'choice'); await bild(pg, 's3-val-last');
+  await ev(pg, () => { window.__hm.S.r6.kind = 6; }); await visa(pg, 'choice'); await bild(pg, 's3-val-oppet');
+  await ev(pg, () => { window.__hm.S.endings.line = 1; }); await visa(pg, 'ending', { k: 'line', again: true }); await bild(pg, 's3-slutet');
+  await stang(pg); await ev(pg, () => window.__hm.G.go('book')); await ev(pg, () => window.__hm.scrollTo('book', 170)); await vent(pg, 400); await bild(pg, 's3-arkivet');
+  const st = await ev(pg, () => window.__st8.filter((h) => /rum6/.test(h)));
+  kolla(st.includes('rum6_kind') && st.includes('rum6_ask'), `mäts: ${st.join(',')}`);
   const o = await ovf(pg); kolla(!o.length, `ingen text utanför: ${o.join(' | ')}`);
   await pg.context().close();
 }

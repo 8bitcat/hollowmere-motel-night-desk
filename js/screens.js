@@ -6,12 +6,12 @@ import { hit, button, iconButton, modal, scroll, endScroll, dot, scrollTo } from
 import { G, say1 } from './app.js';
 import { L, LANG, LANGS, setLang, langName, dagar } from './i18n.js';
 import { play, music, ambience, setMusic, setSfx, setEnv, musicOn, soundOn, envOn, radio } from './sound.js';
-import { RULES, STORY, ENDINGS, ENDING_ORDER, GEAR, GEAR_ORDER, MORE, FREE_NIGHTS, LAST_NIGHT, SECRET_NIGHT, RULE_NIGHT, newRules, LAKE_FIRST, LAKE_LAST, LAKE_FREE, isLake, lakeNo, REGISTER, REGISTER_ORDER, LOST, LOST_ORDER, LOST_REWARD, DECOR, DECOR_ORDER, ROOMS, ROOM_RENT, MISSIONS, MISSION_PAY, MISSION_BONUS, EVENT, WHATS_NEW } from './data.js';
+import { RULES, STORY, ENDINGS, ENDING_ORDER, BOOK_ENDINGS, R6_CHOICES, R6_KIND_NEED, GEAR, GEAR_ORDER, MORE, FREE_NIGHTS, LAST_NIGHT, SECRET_NIGHT, RULE_NIGHT, newRules, LAKE_FIRST, LAKE_LAST, LAKE_FREE, isLake, lakeNo, REGISTER, REGISTER_ORDER, LOST, LOST_ORDER, LOST_REWARD, DECOR, DECOR_ORDER, ROOMS, ROOM_RENT, MISSIONS, MISSION_PAY, MISSION_BONUS, EVENT, WHATS_NEW } from './data.js';
 import { S, persist, canPlay, lockedByPay, owns, ORDER, shopOrder, PRODUCTS, hasGear, buyGear, roomsDone, nextRoom, roomDone, rent, buyRoom, giftReady, takeGift, GIFTS, streakNow, dailyDone, nick, rollNick, perfectNights, lakeOpen, lakeNight, regCount, lostCount, hasDecor, buyDecor, useDecor, missions, claimMission, missionsReady, eventOn, eventGiftReady, takeEventGift, today } from './state.js';
 import { buy, restore, priceText, canBuy, priceKnown } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { vanner } from './vanner.js';
-import { startNight, N, quitNight } from './night.js';
+import { startNight, N, quitNight, replyCall } from './night.js';
 import { guestSprite, photoSprite, GW, makeGuest, rng, seedOf, silhouette } from './guests.js';
 import { gcAvailable, gcShow } from './gamecenter.js';
 import { VERSION, APP_STORE_ID, WEB } from './config.js';
@@ -240,15 +240,15 @@ export function drawBook(c) {
   let y = y0 + rowsN * ch + 6 - off;
   text(c, L(['THE ARCHIVE · ENDINGS', 'ARKIVET · SLUTEN']), V.W / 2, y, { align: 'c', color: PAL.brass });
   y += 14;
-  // fem slut, tre per rad (1.2: bredare rutor så att långa ord på alla 15 språk får plats)
-  const ew = Math.floor((cw - 16) / 3), erows = Math.ceil(ENDING_ORDER.length / 3), y0e = y;
-  ENDING_ORDER.forEach((k, i) => {
-    const rad = Math.floor(i / 3), iRad = i % 3, nRad = Math.min(3, ENDING_ORDER.length - rad * 3);
+  // fem slut och det dolda sjätte (s3), tre per rad (1.2: bredare rutor så att långa ord på alla 15 språk får plats)
+  const ew = Math.floor((cw - 16) / 3), erows = Math.ceil(BOOK_ENDINGS.length / 3), y0e = y;
+  BOOK_ENDINGS.forEach((k, i) => {
+    const rad = Math.floor(i / 3), iRad = i % 3, nRad = Math.min(3, BOOK_ENDINGS.length - rad * 3), hid = k === 'line';
     const x = cx + 8 + iRad * ew + Math.round(((3 - nRad) * ew) / 2), has = S.endings[k], y = y0e + rad * 46;
-    panel(c, x, y, ew - 4, 40, has ? 'brass' : 'metal');
+    panel(c, x, y, ew - 4, 40, has ? 'brass' : hid ? 'crt' : 'metal');
     if (has) { icon(c, 'star', x + (ew - 4) / 2 - 8, y + 4, PAL.ink, PAL.brass0); para(c, L(ENDINGS[k].name), x + 2, y + 21, ew - 8, { color: PAL.ink, align: 'c', scale: 1 }); }
-    else text(c, '?', x + (ew - 4) / 2, y + 16, { align: 'c', color: PAL.moss2 });
-    hit(x, y, ew - 4, 40, () => (has ? G.show('ending', { k, again: true }) : say1(L(['An ending you have not found yet.', 'Ett slut du inte hittat än.']))));
+    else text(c, '?', x + (ew - 4) / 2, y + 16, { align: 'c', color: hid ? PAL.crt0 : PAL.moss2 });
+    hit(x, y, ew - 4, 40, () => (has ? G.show('ending', { k, again: true }) : say1(hid ? L(['A hidden ending. Room 6 remembers how you answer.', 'Ett dolt slut. Rum 6 minns hur du svarar.']) : L(['An ending you have not found yet.', 'Ett slut du inte hittat än.']))));
   });
   y += 46 * erows + 2;
   button(c, cx + 8, y, cw - 16, 26, L(['The Secret Night', 'Hemliga natten']), () => playNight(SECRET_NIGHT), { kind: owns('secret') ? 'crt' : 'dark', icon: owns('secret') ? 'moon' : 'lock' });
@@ -602,7 +602,7 @@ M.dailydone = (c) => {
 
 // sluten: valet vid gryningen efter natt 20
 M.choice = (c) => {
-  const r = modal(c, 232, 290, L(['06:00 – Room 6 is calling', '06:00 – Rum 6 ringer']), null, 'metal');
+  const r = modal(c, 232, 318, L(['06:00 – Room 6 is calling', '06:00 – Rum 6 ringer']), null, 'metal');
   let y = r.y + para(c, L(['«It\'s over now. Choose.»', '«Nu är det över. Välj.»']), r.x, r.y, r.w, { color: PAL.crt0, align: 'c' }) * LINE + 6;
   const opts = [
     ['stay', L(['Stay at the desk', 'Stanna vid disken']), true, ''],
@@ -610,6 +610,7 @@ M.choice = (c) => {
     ['key', L(['Lock room 6 with the brass key', 'Lås rum 6 med mässingsnyckeln']), S.calls >= 8, L(['Answer room 6 on 8 nights', 'Svara rum 6 under 8 nätter'])],
     ['fog', L(['Open the windows to the lake', 'Öppna fönstren mot sjön']), perfectNights() >= 10, L(['10 perfect nights', '10 felfria nätter'])],
     ['leave', L(['Hang up the keys and leave', 'Häng upp nycklarna och gå']), true, ''],
+    ['line', L(['Answer the phone one last time', 'Svara i telefonen en sista gång']), (S.r6?.kind || 0) >= R6_KIND_NEED, L(['Be kind to room 6 on {0} nights', 'Var snäll mot rum 6 under {0} nätter'], R6_KIND_NEED)],
   ];
   for (const [k, lab, ok, need] of opts) {
     button(c, r.x, y, r.w, 30, ok ? lab : `${lab}`, () => { if (!ok) { say1(L(['Locked: {0}', 'Låst: {0}'], need)); return; } G.close(); chooseEnding(k); }, { kind: ok ? (S.endings[k] ? 'paper' : 'brass') : 'dark', icon: ok ? (S.endings[k] ? 'check' : 'key') : 'lock' });
@@ -624,10 +625,16 @@ function chooseEnding(k) {
   play('gryning');
   G.show('ending', { k, first });
 }
+// s3: svara rum 6 – tre svar, valet avgör vad rum 6 säger och om det dolda slutet öppnar
+M.reply = (c) => {
+  const r = modal(c, 226, 40 + R6_CHOICES.length * 34, L(['Answer room 6', 'Svara rum 6']), null, 'metal');
+  let y = r.y + 4;
+  for (const [k, lab] of R6_CHOICES) { button(c, r.x, y, r.w, 28, L(lab), () => { G.close(); replyCall(k); }, { kind: k === 'kind' ? 'brass' : k === 'ask' ? 'paper' : 'dark' }); y += 34; }
+};
 M.ending = (c, d) => {
   const e = ENDINGS[d.k], r = modal(c, 226, 220, L(e.name), null, 'paper');
   para(c, L(e.text), r.x, r.y + 4, r.w, { color: PAL.ink });
-  text(c, L(['Endings found: {0} / 5', 'Funna slut: {0} / 5'], Object.keys(S.endings).length), r.x + r.w / 2, r.y + r.h - 40, { align: 'c', color: PAL.brass3 });
+  text(c, L(['Endings found: {0} / 5', 'Funna slut: {0} / 5'], ENDING_ORDER.filter((k) => S.endings[k]).length) + (S.endings.line ? ' + ★' : ''), r.x + r.w / 2, r.y + r.h - 40, { align: 'c', color: PAL.brass3 });
   button(c, r.x, r.y + r.h - 26, r.w, 24, L(['The End', 'Slut']), () => {
     G.close();
     if (!d.again) { G.onEnding?.(d); if (!owns('secret') && Object.keys(S.endings).length === 1) G.show('shop', { mark: 'secret', from: 'slut', pitch: L(['The archive has one more page: the owner\'s own night, 1961.', 'Arkivet har en sida till: ägarens egen natt, 1961.']) }); goHome(); }

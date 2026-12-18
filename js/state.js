@@ -48,6 +48,14 @@ export function finishNight(n, stars, pay, mistakes) {
 export function failNight() { S.fails++; persist(); return S.fails; }
 export const perfectNights = () => Object.values(S.best).filter((s) => s === 3).length;
 // samtalen från rum 6: räknas en gång per natt
+// s3: svaret till rum 6 – ett per natt räknas (spelar man om natten byts svaret). → hur många gånger svaret getts
+export function replyRoom6(n, k) {
+  const r = S.r6 || (S.r6 = { kind: 0, ask: 0, cold: 0, last: '', n: {} });
+  const old = r.n[n];
+  if (old !== k) { if (old) r[old] = Math.max(0, (r[old] || 0) - 1); r[k] = (r[k] || 0) + 1; r.n[n] = k; }
+  r.last = k; persist();
+  return r[k];
+}
 export function answerCall(n) { if (!S.callsN[n]) { S.callsN[n] = 1; S.calls = Object.keys(S.callsN).length; persist(); } }
 
 // ---------- utrustning (köps för lönen) ----------

@@ -7,10 +7,10 @@ import { hit, button, iconButton, scroll, endScroll, resetScroll, block, dot } f
 import { G, say1, talk, talking } from './app.js';
 import { L } from './i18n.js';
 import { play, ambience, music, radio } from './sound.js';
-import { RULES, ROOM6, REGISTER, rulesFor, newRules, nightPlan, NIGHT_DATE, NIGHT_DAY, SECRET_NIGHT, LAST_NIGHT, YEAR, isLake, lakeNo } from './data.js';
+import { RULES, ROOM6, R6_REPLY, R6_AGAIN, REGISTER, rulesFor, newRules, nightPlan, NIGHT_DATE, NIGHT_DAY, SECRET_NIGHT, LAST_NIGHT, YEAR, isLake, lakeNo } from './data.js';
 import { revealGuest, revealScale, revealDesk } from './reveal.js';
 import { makeNight, makeGuest, guestSprite, photoSprite, handSprite, signature, silhouette, seedOf, GW, GH, MARK, isHuman, rng } from './guests.js';
-import { S, persist, hasGear, owns, today, answerCall, register, missionEvent, decorNow } from './state.js';
+import { S, persist, hasGear, owns, today, answerCall, replyRoom6, register, missionEvent, decorNow } from './state.js';
 
 export let N = null;
 const SEG = 100;
@@ -496,7 +496,17 @@ function answer() {
   const line = N.lake ? LAKE_CALLS[(N.n - 22) % LAKE_CALLS.length] : N.n === SECRET_NIGHT ? ['The dam keeper: «Mrs Vale, the water is rising. Open the sluice or the valley stays dry.»', 'Dammvakten: «Fru Vale, vattnet stiger. Öppna luckan, annars förblir dalen torr.»'] : ROOM6[(N.n - 1) % ROOM6.length];
   setPhase('call');
   G.talkY = null;
-  talk([{ who: 'phone', name: ['Room 6', 'Rum 6'], text: line, voice: 'fel' }], () => { setPhase('pause'); });
+  // s3: i nätterna 1–20 får spelaren svara rum 6, och nästa samtal minns svaret
+  const r6 = !N.lake && N.n !== SECRET_NIGHT && !N.daily, who = { who: 'phone', name: ['Room 6', 'Rum 6'], voice: 'fel' };
+  const lines = [{ ...who, text: line }];
+  if (r6 && S.r6?.last && R6_AGAIN[S.r6.last]) lines.unshift({ ...who, text: R6_AGAIN[S.r6.last] });
+  talk(lines, () => { if (r6) G.show('reply', { n: N.n }); else setPhase('pause'); });
+}
+export function replyCall(k) {
+  if (!N || N.phase !== 'call') return;
+  const cnt = replyRoom6(N.n, k), arr = R6_REPLY[k];
+  G.st8('rum6_' + k);
+  talk([{ who: 'phone', name: ['Room 6', 'Rum 6'], text: arr[Math.min(cnt, arr.length) - 1], voice: 'fel' }], () => setPhase('pause'));
 }
 const LAKE_CALLS = [
   ['…the ice is so thin tonight. Count their fingers, and look at the rings.', '…isen är så tunn i natt. Räkna fingrarna, och titta på ringarna.'],
@@ -756,4 +766,4 @@ function drawGuide(c, P) {
 }
 export { YEAR, isHuman, COAT };
 // för proven (tools/storebilder.mjs, tools/shot.mjs)
-export const _prov = { decide: (g) => decide(g), knock: () => startKnock(), cam: () => startCam(), camTap: (r) => camTap(r), phase: (p) => setPhase(p), force: (rule) => { const g = makeGuest(rng(seedOf('prov' + rule)), N.n, N.rules, rule || null, new Set(), N.gi); g.room = 1; N.ledger.unshift({ name: g.bookName, room: 1, sig: g.bookSig }); N.guests[N.gi] = g; N.bubble = null; return g.name; } };
+export const _prov = { decide: (g) => decide(g), answer: () => answer(), knock: () => startKnock(), cam: () => startCam(), camTap: (r) => camTap(r), phase: (p) => setPhase(p), force: (rule) => { const g = makeGuest(rng(seedOf('prov' + rule)), N.n, N.rules, rule || null, new Set(), N.gi); g.room = 1; N.ledger.unshift({ name: g.bookName, room: 1, sig: g.bookSig }); N.guests[N.gi] = g; N.bubble = null; return g.name; } };

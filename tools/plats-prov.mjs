@@ -30,6 +30,10 @@ const res = await pg.evaluate(async () => {
       const heads = [i.L(['CAM 1 · THE HALLWAY', 'KAM 1 · KORRIDOREN']), i.L(['Remember the doors. Something will change.', 'Minns dörrarna. Något kommer att ändras.']), i.L(['REMEMBER THE DOORS', 'MINNS DÖRRARNA']), i.L(['SOMETHING CHANGED – TAP THE DOOR', 'NÅGOT ÄNDRADES – TRYCK PÅ DÖRREN']),
         ...whats.map((wt) => i.L(['You saw it: {0}. +5 wages', 'Du såg det: {0}. +5 i lön'], wt)), ...whats.map((wt) => i.L(['Missed: {0}. A light goes out.', 'Missat: {0}. Ett ljus slocknar.'], wt))];
       for (const hd of heads) { const n = f.wrap(hd, cw - 8 - 16).length; if (n > 2) ut.push(`${id} kamerarubrik ${n} rader: «${hd}»`); } }
+    // s3: svaren till rum 6 och det sjätte valet vid 06:00
+    for (const [t, a, max] of [[["I'm here. I'm listening.", 'Jag är här. Jag lyssnar.'], [], 196], [['What happened here in 1961?', 'Vad hände här 1961?'], [], 196], [['This line is for guests.', 'Den här linjen är för gäster.'], [], 196],
+      [['Answer the phone one last time', 'Svara i telefonen en sista gång'], [], 186], [['Be kind to room 6 on {0} nights', 'Var snäll mot rum 6 under {0} nätter'], [6], 212], [['Answer room 6', 'Svara rum 6'], [], 190], [['The Last Call', 'Sista samtalet'], [], 190]]) { const s = i.L(t, ...a); if (f.textW(s) > max) ut.push(`${id} rum 6 «${s}» ${f.textW(s)}px > ${max}`); }
+    { const s = i.L(['The Last Call', 'Sista samtalet']); const n = f.wrap(s, Math.floor((cw - 16) / 3) - 8).length; if (n > 2) ut.push(`${id} arkivrutan ${n} rader: «${s}»`); }
     for (const t of [['Listen! Someone is knocking …', 'Lyssna! Det knackar …'], ['ONCE MORE – WATCH THE DOORS', 'EN GÅNG TILL – TITTA PÅ DÖRRARNA']]) { const s = i.L(t); if (f.textW(s) > cw - 16) ut.push(`${id} knackrubrik «${s}» ${f.textW(s)}px > ${cw - 16}`); }
   }
   return ut;
