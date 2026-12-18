@@ -45,10 +45,10 @@ G.onDawn = (n) => {
   if (found?.complete) G.show('lostitem', { k: found.k, complete: true });
   // Sjöflygeln öppnar efter natt 7 (första gången), och erbjudandet kommer efter den fria natten
   if (n.n === FREE_NIGHTS && fr.first && !S.seen.lakeOpenShown) { S.seen.lakeOpenShown = 1; persist(); G.show('lakeopen', {}); }
-  if (n.n === LAKE_FREE && fr.first && !owns('lakewing')) G.show('shop', { mark: 'lakewing', pitch: L(['The ice is cracking. Six more Lake Wing nights and the end of the story are in the Lake Wing.', 'Isen spricker. Sex nätter till och slutet på historien finns i Sjöflygeln.']) });
+  if (n.n === LAKE_FREE && fr.first && !owns('lakewing')) G.show('shop', { mark: 'lakewing', from: 'gryning', pitch: L(['The ice is cracking. Six more Lake Wing nights and the end of the story are in the Lake Wing.', 'Isen spricker. Sex nätter till och slutet på historien finns i Sjöflygeln.']) });
   if (n.n === LAKE_LAST && fr.first) G.show('reward', { icon: 'key', title: L(['The Lake Wing is quiet', 'Sjöflygeln är tyst']), body: L(['You survived the ice. The key that was never made is yours.', 'Du klarade isen. Nyckeln som aldrig tillverkades är din.']) });
   if (n.n === 1 && fr.first && canAsk()) G.show('notis');
-  if (n.n === FREE_NIGHTS && !owns('guestbook')) G.show('shop', { mark: 'guestbook', pitch: L(['Edwin is still in the motel. Nights 8–20 and all five endings are in the full guestbook.', 'Edwin är kvar i motellet. Nätterna 8–20 och alla fem slut finns i hela gästboken.']) });
+  if (n.n === FREE_NIGHTS && !owns('guestbook')) G.show('shop', { mark: 'guestbook', from: 'gryning', pitch: L(['Edwin is still in the motel. Nights 8–20 and all five endings are in the full guestbook.', 'Edwin är kvar i motellet. Nätterna 8–20 och alla fem slut finns i hela gästboken.']) });
   // betygsfrågan: bara efter en felfri natt eller en ny regel klarad, aldrig för en ny spelare
   if (n.stars === 3 && fr.first && n.n >= 3) happyMoment('felfri', S.days.length);
 };
@@ -57,7 +57,7 @@ G.onDark = (n) => {
   const fails = failNight();
   G.st8('morker');
   G.show('dark', { n: n.n, clock: nightClock() });
-  if (fails >= 2 && !owns('toolbox')) G.show('shop', { mark: 'toolbox', pitch: L(['Two dark nights in a row. The porter\'s toolbox has a UV lamp that shows what is wrong.', 'Två mörka nätter i rad. Portierns verktygslåda har en UV-lampa som visar vad som är fel.']) });
+  if (fails >= 2 && !owns('toolbox')) G.show('shop', { mark: 'toolbox', from: 'morker', pitch: L(['Two dark nights in a row. The porter\'s toolbox has a UV lamp that shows what is wrong.', 'Två mörka nätter i rad. Portierns verktygslåda har en UV-lampa som visar vad som är fel.']) });
 };
 G.onDaily = (g, give, ok) => {
   if (S.daily[today()]) return;

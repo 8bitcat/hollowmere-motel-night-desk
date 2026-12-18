@@ -220,6 +220,35 @@ if (med('natten')) {
   await pg.context().close();
 }
 
+// ---------- p1: mätningen av butiken, köpen och avbrutna nätter ----------
+if (med('matt')) {
+  const pg = await sida(LANG_SAVE, '&dag=2026-12-18&testkop=1', { own: { guestbook: 1 } });
+  await ev(pg, () => { const o = window.stats8.h; window.stats8.h = (h) => { window.__st8.push('S:' + h); return o.call(window.stats8, h); }; });
+  await stang(pg); await ev(pg, () => { window.__st8.length = 0; });
+  await visa(pg, 'shop', { from: 'lobbyn' }); await vent(pg, 300);
+  let st = await ev(pg, () => [...window.__st8]);
+  kolla(st.filter((h) => h === 'butik_oppnad').length === 1 && st.includes('butik_fran_lobbyn'), `butiken från lobbyn mäts en gång: ${st.join(', ')}`);
+  await ev(pg, () => { window.__st8.length = 0; }); await visa(pg, 'shop', { mark: 'toolbox', from: 'morker' }); await vent(pg, 300);
+  st = await ev(pg, () => [...window.__st8]);
+  kolla(st.includes('butik_fran_morker') && st.includes('erbjudande_visat') && st.includes('erbjudande_toolbox'), `erbjudandet mäts: ${st.join(', ')}`);
+  await ev(pg, () => { window.__st8.length = 0; }); await stang(pg);
+  await ev(pg, () => { window.__hm.G.show('shop'); }); await vent(pg, 300);
+  st = await ev(pg, () => [...window.__st8]);
+  kolla(st.filter((h) => h === 'butik_oppnad').length === 1 && st.includes('butik_fran_okand'), `butik utan data mäts en gång: ${st.join(', ')}`);
+  await stang(pg); await ev(pg, () => { window.__st8.length = 0; });
+  const res = await ev(pg, async () => (await import('/js/shop.js')).buy('lakewing'));
+  st = await ev(pg, () => [...window.__st8]);
+  kolla(res === 'ok' && st.includes('S:kop') && st.includes('S:kop_lakewing'), `köpet mäts med produkt: ${st.join(', ')}`);
+  await ev(pg, () => window.__hm.playNight(9)); await vent(pg, 300); await stang(pg);
+  await pg.waitForFunction(() => window.__hm.N?.phase === 'desk', null, { timeout: 15000 });
+  await ev(pg, () => { window.__st8.length = 0; }); await visa(pg, 'pause');
+  const knapp = (await hits(pg)).filter((h) => h.w > 100).sort((a, b) => b.y - a.y)[0];
+  await tap(pg, ...mitt(knapp)); await vent(pg, 300);
+  st = await ev(pg, () => [...window.__st8]);
+  kolla(st.includes('natt_avbruten') && st.includes('natt_avbruten_9'), `avbruten natt mäts: ${st.join(', ')}`);
+  await pg.context().close();
+}
+
 // ---------- m10: «1 dag i rad» ----------
 if (med('svit')) {
   const pg = await sida(LANG_SAVE, '&dag=2026-12-18');

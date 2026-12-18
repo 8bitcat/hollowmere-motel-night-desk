@@ -24,13 +24,13 @@ const opened = (n) => (isLake(n) ? lakeOpen() && n <= lakeNight() : n <= S.night
 
 // ---------- spela ----------
 export function playNight(n) {
-  if (n === SECRET_NIGHT) { if (!owns('secret')) { G.show('shop', { mark: 'secret' }); return; } if (!Object.keys(S.endings).length) { say1(L(['Reach an ending first.', 'Nå ett slut först.'])); return; } }
+  if (n === SECRET_NIGHT) { if (!owns('secret')) { G.show('shop', { mark: 'secret', from: 'last_natt' }); return; } if (!Object.keys(S.endings).length) { say1(L(['Reach an ending first.', 'Nå ett slut först.'])); return; } }
   else if (isLake(n)) {
     if (!lakeOpen()) { say1(L(['The Lake Wing opens after night 7.', 'Sjöflygeln öppnar efter natt 7.'])); return; }
-    if (lockedByPay(n)) { G.show('shop', { mark: 'lakewing', pitch: L(['The ice holds six more nights …', 'Isen håller sex nätter till …']) }); return; }
+    if (lockedByPay(n)) { G.show('shop', { mark: 'lakewing', from: 'last_natt', pitch: L(['The ice holds six more nights …', 'Isen håller sex nätter till …']) }); return; }
     if (n > lakeNight()) { say1(L(['Survive the night before first.', 'Klara natten före först.'])); return; }
   }
-  else if (lockedByPay(n)) { G.show('shop', { mark: 'guestbook', pitch: L(['The guestbook continues after night 7 …', 'Gästboken fortsätter efter natt 7 …']) }); return; }
+  else if (lockedByPay(n)) { G.show('shop', { mark: 'guestbook', from: 'last_natt', pitch: L(['The guestbook continues after night 7 …', 'Gästboken fortsätter efter natt 7 …']) }); return; }
   else if (n > S.night) { say1(L(['Survive the night before first.', 'Klara natten före först.'])); return; }
   startNight(n);
 }
@@ -112,7 +112,7 @@ export function drawHome(c) {
     ['gift', L(['Gift', 'Gåva']), () => G.show('gift'), giftReady() || eventGiftReady()],
     ['tasks', L(['Tasks', 'Uppdrag']), () => G.show('missions'), missionsReady() || !S.seen.missions],
     ['book', L(['Book', 'Gästbok']), () => G.go('book'), false],
-    ['shop', L(['Shop', 'Butik']), () => G.show('shop'), shopNews()],
+    ['shop', L(['Shop', 'Butik']), () => G.show('shop', { from: 'lobbyn' }), shopNews()],
     ['friends', L(['Friends', 'Vänner']), () => G.show('friends'), false],
     ['gear', L(['Options', 'Inställn.']), () => G.show('settings'), false],
   ];
@@ -280,7 +280,7 @@ export function lostSprite(k) {
 
 // ---------- rutorna ----------
 export const M = {};
-export function drawModal(c) { (M[G.modal] || (() => G.close()))(c, G.mdata || {}); }
+export function drawModal(c) { (M[G.modal] || (() => G.close()))(c, G.mdata || (G.mdata = {})); }
 
 M.nightinfo = (c, d) => {
   const n = d.n, r = modal(c, 220, 190, isLake(n) ? L(['Lake Wing {0}', 'Sjöflygeln {0}'], lakeNo(n)) : L(['Night {0}', 'Natt {0}'], n), G.close, 'paper');
@@ -370,7 +370,7 @@ M.pause = (c) => {
   const r = modal(c, 196, 132, L(['Paused', 'Paus']), G.close, 'metal');
   button(c, r.x, r.y + 2, r.w, 26, L(['Continue', 'Fortsätt']), G.close, { kind: 'brass', icon: 'play' });
   button(c, r.x, r.y + 34, r.w, 24, L(['Settings', 'Inställningar']), () => { G.modal = 'settings'; }, { kind: 'dark', icon: 'gear' });
-  button(c, r.x, r.y + 64, r.w, 24, L(['Leave the desk', 'Lämna disken']), () => { G.close(); goHome(); }, { kind: 'red', icon: 'back' });
+  button(c, r.x, r.y + 64, r.w, 24, L(['Leave the desk', 'Lämna disken']), () => { if (N && !N.daily) { G.st8('natt_avbruten'); G.st8(`natt_avbruten_${N.n}`); } G.close(); goHome(); }, { kind: 'red', icon: 'back' });
   para(c, L(['Leaving ends the night.', 'Lämnar du avslutas natten.']), r.x, r.y + 94, r.w, { color: PAL.sage, align: 'c' });
 };
 
@@ -382,6 +382,8 @@ M.shop = (c, d) => {
   const pitchH = d.pitch ? wrap(d.pitch, iw).length * LINE + 4 : 0;
   const listH = pitchH + ORDER.reduce((a, k) => a + cardH(k) + 6, 0);
   const r = modal(c, 236, listH + 28 + 25 + foot + 24, L(['The motel shop', 'Motellets butik']), G.close, 'metal');
+  // p1: mät att butiken öppnats, varifrån, och vilket erbjudande som visades
+  if (!d.matt) { d.matt = true; const fran = d.from || (d.mark ? 'erbjudande' : 'okand'); G.st8('butik_oppnad'); G.st8('butik_fran_' + fran); if (d.mark) { G.st8('erbjudande_visat'); G.st8('erbjudande_' + d.mark); } }
   for (const k of ORDER) if (PRODUCTS[k].isNew && S.seen.shopNy !== PRODUCTS[k].isNew) { S.seen.shopNy = PRODUCTS[k].isNew; persist(); }
   const fixedH = 28 + 25 + foot + 4, boxH = r.h - fixedH;
   // det markerade köpet rullas fram första gången rutan visas
@@ -516,7 +518,7 @@ M.ending = (c, d) => {
   text(c, L(['Endings found: {0} / 5', 'Funna slut: {0} / 5'], Object.keys(S.endings).length), r.x + r.w / 2, r.y + r.h - 40, { align: 'c', color: PAL.brass3 });
   button(c, r.x, r.y + r.h - 26, r.w, 24, L(['The End', 'Slut']), () => {
     G.close();
-    if (!d.again) { G.onEnding?.(d); if (!owns('secret') && Object.keys(S.endings).length === 1) G.show('shop', { mark: 'secret', pitch: L(['The archive has one more page: the owner\'s own night, 1961.', 'Arkivet har en sida till: ägarens egen natt, 1961.']) }); goHome(); }
+    if (!d.again) { G.onEnding?.(d); if (!owns('secret') && Object.keys(S.endings).length === 1) G.show('shop', { mark: 'secret', from: 'slut', pitch: L(['The archive has one more page: the owner\'s own night, 1961.', 'Arkivet har en sida till: ägarens egen natt, 1961.']) }); goHome(); }
   }, { kind: 'brass' });
 };
 
@@ -717,7 +719,7 @@ M.decor = (c) => {
       if (on) return;
       if (own) { useDecor(k); play('lampa'); return; }
       if (dd.prize) { say1(L(['Find all 12 things in Lost & Found.', 'Hitta alla 12 saker i hittegodset.'])); return; }
-      if (dd.iap) { G.modal = 'shop'; G.mdata = { mark: dd.iap }; return; }
+      if (dd.iap) { G.modal = 'shop'; G.mdata = { mark: dd.iap, from: 'dekor' }; return; }
       if (buyDecor(k)) { play('mynt'); G.st8('dekor'); say1(L(['Bought: {0}', 'Köpt: {0}'], L(dd.name)), 'good'); } else say1(L(['Not enough wages yet.', 'Inte tillräckligt med lön än.']));
     }, { kind: on ? 'dark' : own ? 'crt' : dd.cost && S.pay >= dd.cost ? 'brass' : 'dark', disabled: on, icon: !own && dd.cost ? 'key' : null });
     y += 30;
