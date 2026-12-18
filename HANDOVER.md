@@ -1,10 +1,11 @@
-# Överlämning Hollowmere – 1.3 hos Apple, 31 av rapportens 32 förslag ute (2026-12-18)
+# Överlämning Hollowmere – 1.3 ute, p4 (PPO) hos Apple (2026-12-18 kväll)
 
 ## Läget nu
 
 | | Läge |
 |---|---|
-| App Store | **1.2** ute. **1.3** (bygge 5) och paketköpet `motel` ($9.99) är inskickade 18 dec. Inskick 86390226-3916-44a4-b3e1-5cfc346c4899, WAITING_FOR_REVIEW. Släpps AFTER_APPROVAL |
+| App Store | **1.3** (bygge 5) och paketköpet `motel` ($9.99) godkända och ute 18 dec (inskick 86390226) |
+| PPO-test (p4) | Experiment 8981e2b5, variant «Avslojandena forst», inskick 06d48668, WAITING_FOR_REVIEW. Ej startat |
 | App Store-händelse | «Stormnatten 2027» (6849164475, SPECIAL_EVENT). Publiceras 23 jan och pågår 6–20 feb. Inskick a7105f5a-7c68-4ac3-9f04-eb9b90f8646a, WAITING_FOR_REVIEW. 15 språk, 174 länder utan Kina |
 | Självuppdatering | **1.3.6** ute (Pages, sha256 52ad4d41…) |
 | Servern | hollowmere.8bitcat.io, version b1927f7b. Servertestet 65/65 |
@@ -25,16 +26,14 @@
 
 ## Väntar och på vad
 
-- **Apple:** granskningen av 1.3, paketköpet `motel` och stormhändelsen.
+- **Apple:** granskningen av PPO-experimentet och stormhändelsen.
 
 ## Nästa steg när jag väcks
 
 1. Kolla läget med `node app/tools/asc-app.mjs inskick` och `node app/tools/asc-event.mjs lage`.
-2. **När 1.3 står READY_FOR_SALE:** starta p4 (PPO-testet med avslöjandena som produktsidebilder):
-   - `node app/tools/asc-ppo.mjs skapa`
-   - `node app/tools/asc-ppo.mjs bilder avslojanden`
-   - `node app/tools/asc-ppo.mjs skicka 1.3`
+2. **När PPO-experimentet är godkänt** (`node app/tools/asc-ppo.mjs lage`, skapat, bilder uppladdade och inskickat 18 dec):
    - `node app/tools/asc-ppo.mjs starta 1.3`
+   - Skicka ingen ny App Store-version medan testet går (den avbryter testet). Utvärdera tidigast efter 14 dagar.
    - Sedan `node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --rapport hollowmere-motel-night-desk --klar p4`, en rad i BESLUT.md och en notis med klart.mjs.
 3. **Avslår Apple något** (1.3, köpet eller händelsen): rätta det och skicka in igen utan att fråga. Bocka av mot APPLE-FEL.md först.
 
