@@ -1,15 +1,15 @@
-# Överlämning Hollowmere – avslutande: 1.3 ute, p4 (PPO) och Stormnatten hos Apple (2026-12-18 kväll)
+# Överlämning Hollowmere – avslutande: alla 32 delar klara, PPO-testet går (2026-12-19)
 
 ## Läget nu
 
 | | Läge |
 |---|---|
 | App Store | **1.3** (bygge 5) och paketköpet `motel` ($9.99) godkända och ute 18 dec (inskick 86390226) |
-| PPO-test (p4) | Experiment 8981e2b5-fd8e-48ea-a1fb-43e1a9d9d36e «Skarmbilder: avslojandena forst (dec 2026)», variant «Avslojandena forst» (d1cd25e4), 6 bilder en-US + sv, 50 % trafik. Inskick 06d48668-ca15-4b02-82a6-316f24786ede, WAITING_FOR_REVIEW. Ej startat |
-| App Store-händelse | «Stormnatten 2027» (6849164475, SPECIAL_EVENT). Publiceras 23 jan och pågår 6–20 feb. Inskick a7105f5a-7c68-4ac3-9f04-eb9b90f8646a, WAITING_FOR_REVIEW. 15 språk, 174 länder utan Kina |
+| PPO-test (p4) | Experiment 8981e2b5-fd8e-48ea-a1fb-43e1a9d9d36e «Skarmbilder: avslojandena forst (dec 2026)», variant «Avslojandena forst» (d1cd25e4), 6 bilder en-US + sv, 50 % trafik. Inskick 06d48668-ca15-4b02-82a6-316f24786ede, godkänt och **igång sedan 18 dec**, slut senast 18 mar 2027 |
+| App Store-händelse | «Stormnatten 2027» (6849164475, SPECIAL_EVENT). Publiceras 23 jan och pågår 6–20 feb. Inskick a7105f5a, **godkänd**. 15 språk, 174 länder utan Kina |
 | Självuppdatering | **1.3.6** ute (Pages, sha256 52ad4d41…) |
 | Servern | hollowmere.8bitcat.io, version b1927f7b. Servertestet 65/65 |
-| Rapporten | https://kingensdator.taildec823.ts.net/rapport/hollowmere-motel-night-desk/ – 31/32 klara, p6 hoppad, p4 väntar |
+| Rapporten | https://kingensdator.taildec823.ts.net/rapport/hollowmere-motel-night-desk/ – 32/32 (p6 hoppad, p4 klar 19 dec) |
 | Byggkön och grafikkortet | Inget jobb i kön, ingen vakt eller loop och inget bakgrundsskal i sessionen |
 
 ## Klart (rapportens förslag)
@@ -23,29 +23,25 @@
 - **s7** arkivet: tolv brev och tidningsurklipp bakom hittegodset (1.3.5).
 - **s4** skicka en gäst till en vän, med servervägarna `/gast`, `/gaster` och `/gast/svar` (1.3.6).
 - **p6 hoppad:** det hade ändrat priset på ett köp som redan är ute.
-- **p4** skapat, bilder uppladdade och inskickat 18 dec (väntar på Apple, startas sedan).
+- **p4** PPO-testet går sedan 18 dec. Ikonen och undertiteln väntar till 1.4, efter testet (BESLUT.md 19 dec).
 
 ## Väntar och på vad
 
-- **Apple:** granskningen av PPO-experimentet och stormhändelsen.
+- **Apple:** inget i granskning. PPO-testet samlar data.
 
 ## Nästa steg när jag väcks
 
-1. Kolla läget med `node app/tools/asc-app.mjs inskick` och `node app/tools/asc-event.mjs lage`.
-2. **När PPO-experimentet är godkänt** (`node app/tools/asc-ppo.mjs lage`, skapat, bilder uppladdade och inskickat 18 dec):
-   - `node app/tools/asc-ppo.mjs starta 1.3`
-   - Skicka ingen ny App Store-version medan testet går (den avbryter testet).
-   - Låt testet gå minst 2–3 veckor eller tills ASC visar ett säkert resultat (≈90 %). Gör sedan den bästa bilduppsättningen till standard (App Store-läget 18 dec).
-   - Sedan `node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --rapport hollowmere-motel-night-desk --klar p4`, en rad i BESLUT.md och en notis med klart.mjs.
-3. **När Stormnatten är godkänd:** säg till App Store-läget med SendMessage.
-4. **Avslår Apple något** (PPO-experimentet eller händelsen): rätta det och skicka in igen utan att fråga. Bocka av mot APPLE-FEL.md först.
+1. Skicka ingen ny App Store-version medan PPO-testet går, eftersom en ny version avbryter testet.
+2. **Tidigast 8 jan 2027 (helst 4–6 veckor):** läs resultatet i App Store Connect → Product Page Optimization. Visar Apple varianten som «performing better» med ≈90 %: gör avslöjandebilderna till standard (`app/store/ppo-avslojanden/`). Annars står originalet kvar. Stoppa sedan testet med `node app/tools/asc-ppo.mjs stoppa`.
+3. **Därefter 1.4:** kolla NAMNVAL.md och `likhetskoll.py`. Lägg till ikonen med gästen i lampans ljus som alternativ ikon i bygget för ett nytt PPO-ikontest, och pröva undertiteln «Granska gästerna. Följ reglerna.» Kolla att Sonniss-slingorna finns (se nedan) före bygget.
+4. **Avslår Apple något:** rätta det och skicka in igen utan att fråga. Bocka av mot APPLE-FEL.md först.
 
 ## Öppna frågor
 
 - Inga som väntar på Carl.
 - De rekommenderade valen står i BESLUT.md:
   - Paketet kostar $9.99 och visas bara för den som inte köpt något.
-  - PPO-testet startar efter 1.3.
+  - PPO-testet startade efter 1.3. Ikonen och undertiteln tas i 1.4.
   - Namnet behålls.
   - Stormnatten ger dubbel lön en gång per dag.
   - Det dolda slutet räknas inte bland de fem.
