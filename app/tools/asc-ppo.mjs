@@ -11,7 +11,7 @@
 //   node app/tools/asc-ppo.mjs starta <version>       startar testet när Apple godkänt det
 //   node app/tools/asc-ppo.mjs stoppa                 avslutar testet
 //
-// ORDNING: testet går på den version som är ute, och en ny App Store-version avbryter det. 1.3 skickas in 18 dec, så:
+// ORDNING: testet går på den version som är ute, och en ny App Store-version avbryter det inte (kollat 23 dec 2026). 1.3 skickas in 18 dec, så:
 //   skapa + bilder när 1.3 är READY_FOR_SALE → skicka 1.3 → starta 1.3 när experimentet är godkänt.
 //
 // Testet «Skarmbilder: avslojandena forst (dec 2026)»: originalet (gäst vid disken, lampan, regelkortet, avslöjandet,
@@ -163,7 +163,7 @@ async function bilder(bara) {
   }
 }
 
-// Testet visas på den version som är ute. Släpps en ny version medan ett test går avbryts testet, så skicka/starta
+// Testet visas på den version som är ute. En ny version avbryter inte ett test som går (kollat 23 dec 2026), men skicka/starta
 // kräver versionen som argument och att den är READY_FOR_SALE (och att ingen nyare version väntar i granskningen).
 async function kollaVersion(ver) {
   if (!/^\d+\.\d+(\.\d+)?$/.test(ver || '')) throw new Error('ange versionen som testet ska gå på, t.ex. 1.1');
@@ -171,7 +171,7 @@ async function kollaVersion(ver) {
   const den = v.find((x) => x.attributes.versionString === ver);
   if (den?.attributes.appStoreState !== 'READY_FOR_SALE') throw new Error(`${ver} är ${den?.attributes.appStoreState || 'okänd'} – vänta tills den är READY_FOR_SALE`);
   const vantar = v.filter((x) => ['WAITING_FOR_REVIEW', 'IN_REVIEW', 'PENDING_DEVELOPER_RELEASE', 'PROCESSING_FOR_APP_STORE'].includes(x.attributes.appStoreState));
-  if (vantar.length) throw new Error(`${vantar.map((x) => x.attributes.versionString).join(', ')} väntar på att släppas – testet skulle avbrytas; vänta`);
+  if (vantar.length) throw new Error(`${vantar.map((x) => x.attributes.versionString).join(', ')} väntar på att släppas – starta testet på den versionen i stället; vänta`);
   console.log(`version ${ver} är ute – ok`);
 }
 
