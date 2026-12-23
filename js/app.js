@@ -2,7 +2,7 @@
 // Modulerna pratar med varandra genom G i stället för att importera varandra.
 import { V, PAL, rect, panel, icon, blit } from './gfx.js';
 import { text, para, wrap, textW, LINE } from './font.js';
-import { hit, block } from './ui.js';
+import { hit, block, skylt } from './ui.js';
 import { L } from './i18n.js';
 import { play, blip } from './sound.js';
 import { photoSprite } from './guests.js';
@@ -53,9 +53,9 @@ export function drawTalk(c) {
   panel(c, x, y, w, h, K);
   // porträtt: gästens foto, telefonen eller portiern
   rect(c, x + 5, y + 6, 30, 32, PAL.ink); rect(c, x + 6, y + 7, 28, 30, phone ? PAL.crt3 : PAL.sage);
-  if (ln.g) blit(c, photoSprite(ln.g), x + 6, y + 6, 2); else icon(c, phone ? 'phone' : ln.who === 'vale' ? 'key' : 'lamp', x + 12, y + 14, phone ? PAL.crt0 : PAL.ink, phone ? PAL.crt2 : PAL.pale2);
+  if (ln.g) blit(c, photoSprite(ln.g), x + 6, y + 6); else icon(c, phone ? 'phone' : ln.who === 'vale' ? 'key' : 'lamp', x + 12, y + 14, phone ? PAL.crt0 : PAL.ink, phone ? PAL.crt2 : PAL.pale2);
   const nm = ln.name ? L(ln.name) : '';
-  if (nm) { const nw = textW(nm) + 10; rect(c, x + 40, y - 6, nw, 13, PAL.ink); rect(c, x + 41, y - 5, nw - 2, 11, phone ? PAL.crt2 : PAL.red); text(c, nm, x + 45, y - 3, { color: PAL.white }); }
+  if (nm) { const nw = textW(nm) + 10; skylt(c, x + 40, y - 8, nw, phone ? 'crt' : 'red'); text(c, nm, x + 45, y - 3, { color: PAL.white }); }
   para(c, str, x + 41, y + 11, w - 48, { color: ink, n: done ? null : n });
   if (done && Math.floor(G.t * 2.5) % 2) text(c, '»', x + w - 11, y + h - 13, { color: phone ? PAL.crt1 : PAL.red });
 }

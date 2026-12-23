@@ -1,6 +1,8 @@
 // Gästerna: byggs av delar (huvud 12×12, frisyr, ögon, rock, hand) ur ett frö, så att varje natt får nya ansikten.
 // En gäst som inte är människa bryter mot exakt EN av nattens regler – och det syns, om man tittar efter.
-import { PAL, SKIN, SKIN_LO, HAIR, EYES, COAT, COAT_LO, sprite, rect } from './gfx.js';
+import { PAL, SKIN, HAIR, EYES, COAT, sprite, rect } from './gfx.js';
+import { Pix, half, ramp } from './kit.js';
+import { headTo, bodyTo, handTo } from './gastbild.js';
 import { FIRST, LAST, HELLO, HELLO6, RULE_NIGHT, YEAR } from './data.js';
 
 // ---------- slump med frö ----------
@@ -124,93 +126,39 @@ export function makeGuest(r, n, rules, rule, used, i) {
 }
 export const isHuman = (g) => !g.rule;
 
-// ---------- ritningen ----------
+// ---------- ritningen (js/gastbild.js ritar, här cachas bilderna) ----------
 const TOP = 8;               // marginal ovanför huvudet (de långa sticker upp här)
-export const GW = 40, GH = 78, MARK = TOP + 3;   // gästens bild i egna pixlar; mässingsmärket på dörrkarmen
-const MOUTH = '#5e3a34';
-// huvudet 12×12, ritas med övre vänstra hörnet i (x,y). st = { blink, talk, glow }
-function head(k, g, L, x, y, st = {}) {
-  const sk = SKIN[L.skin], lo = SKIN_LO[L.skin], hc = HAIR[L.hair];
-  const px = (a, b, col) => { k.fillStyle = col; k.fillRect(x + a, y + b, 1, 1); };
-  const span = (row, a, b, col) => { k.fillStyle = col; k.fillRect(x + a, y + row, b - a + 1, 1); };
-  // frisyrens baksida (långt hår bakom huvudet)
-  if (L.style === 1) { span(3, -1, 12, hc); for (let rr = 4; rr < 16; rr++) { px(-1, rr, hc); px(0, rr, hc); px(11, rr, hc); px(12, rr, hc); } }
-  if (L.style === 3) { span(-3, 4, 7, hc); span(-2, 3, 8, hc); span(-1, 4, 7, hc); }
-  // ansiktet
-  const shape = [[2, 9], [1, 10], [0, 11], [0, 11], [0, 11], [0, 11], [0, 11], [0, 11], [0, 11], [0, 11], [1, 10], [3, 8]];
-  shape.forEach(([a, b], row) => { span(row, a, b, sk); px(b, row, lo); });
-  px(0, 6, lo); px(11, 6, lo);                     // öron
-  // hår
-  if (L.style === 0 || L.style === 1 || L.style === 3) { span(0, 2, 9, hc); span(1, 1, 10, hc); span(2, 0, 11, hc); px(0, 3, hc); px(11, 3, hc); px(0, 4, hc); px(11, 4, hc); }
-  if (L.style === 2) { px(4, 0, hc); px(5, 0, hc); px(7, 0, hc); for (let rr = 3; rr < 7; rr++) { px(0, rr, hc); px(11, rr, hc); } }
-  if (L.style === 4) {   // hatt i rockens mörka färg, håret syns vid tinningarna
-    const hat = COAT_LO[(L.coat + 3) % COAT_LO.length];
-    span(-2, 2, 9, hat); span(-1, 2, 9, hat); span(0, 2, 9, hat); span(1, 2, 9, PAL.ink); span(2, -1, 12, hat);
-    for (let rr = 3; rr < 6; rr++) { px(0, rr, hc); px(11, rr, hc); }
-  }
-  // ögonbryn (hårfärgen) och ögon (färgen jämförs med fotot)
-  span(4, 2, 4, hc); span(4, 7, 9, hc);
-  if (st.blink) { span(5, 2, 4, lo); span(5, 7, 9, lo); } else {
-    const milk = g.milk && !st.photo;
-    const ec = st.glow ? '#dff58a' : milk ? '#dfe8e2' : EYES[L.eyes];
-    span(5, 2, 4, PAL.white); span(5, 7, 9, PAL.white);
-    px(3, 5, ec); px(4, 5, ec); px(7, 5, ec); px(8, 5, ec);
-    if (!milk) { px(st.glow ? 3 : 4, 5, st.glow ? '#ffffff' : PAL.ink); px(st.glow ? 8 : 7, 5, st.glow ? '#ffffff' : PAL.ink); }
-  }
-  if (L.glasses) { const fr = '#9aa39a'; px(1, 5, fr); px(5, 5, fr); px(6, 5, fr); px(10, 5, fr); span(6, 2, 4, fr); span(6, 7, 9, fr); }   // tunna silverbågar
-  px(5, 7, lo); px(6, 7, lo); px(6, 8, lo);        // näsa
-  if (L.beard) { span(8, 1, 3, hc); span(8, 8, 10, hc); span(9, 1, 10, hc); span(10, 2, 9, hc); span(11, 3, 8, hc); }
-  if (st.talk) {
-    if (g.teeth) { for (let a = 3; a <= 8; a++) { px(a, 9, a % 2 ? PAL.white : PAL.ink); px(a, 10, a % 2 ? PAL.ink : PAL.white); } }
-    else { span(9, 4, 7, PAL.ink); span(10, 4, 7, MOUTH); px(5, 9, PAL.pale); px(6, 9, PAL.pale); }
-  } else span(9, 4, 7, MOUTH);
-  if (g.weed) { px(1, 2, PAL.weed); px(1, 3, PAL.weed); px(1, 4, PAL.weed); px(10, 1, PAL.weed); px(10, 2, PAL.weed); px(9, 3, PAL.weed); px(9, 4, '#6f9a4f'); }
-}
-// hela gästen (huvud + rock) i en liten bild GW×GH. → canvas
+// Måtten räknas i dubbla bildpunkter: gästen är GW*2 × GH*2 = 80×156 på skärmen. MARK = mässingsmärket på dörrkarmen.
+export const GW = 40, GH = 78, MARK = TOP + 3;
 export function guestSprite(g, st = {}) {
   const key = `g${g.seed}:${st.blink ? 1 : 0}${st.talk ? 1 : 0}${st.glow ? 1 : 0}`;
-  return sprite(key, GW, GH, (k) => {
-    const L = g.look, hx = 14, hy = TOP + L.hy;
-    const cc = COAT[L.coat], cl = COAT_LO[L.coat];
-    // hals och rock
-    k.fillStyle = SKIN_LO[L.skin]; k.fillRect(hx + 4, hy + 11, 4, 4);
-    const by = hy + 14;
-    for (let row = 0; row < GH - by; row++) {
-      const half = Math.min(13, 9 + Math.floor(row / 2));
-      k.fillStyle = cc; k.fillRect(20 - half, by + row, half * 2, 1);
-      k.fillStyle = cl; k.fillRect(20 - half, by + row, 2, 1); k.fillRect(20 + half - 2, by + row, 2, 1);
-      if (row < 9) { const v = Math.max(0, 4 - Math.floor(row / 2)); k.fillStyle = PAL.pale2; k.fillRect(20 - v, by + row, v * 2, 1); }
-    }
-    k.fillStyle = cl; k.fillRect(19, by + 6, 2, GH - by - 6);
-    k.fillStyle = PAL.brass; k.fillRect(18, by + 12, 1, 1); k.fillRect(18, by + 18, 1, 1); k.fillRect(18, by + 24, 1, 1);
-    // krage
-    k.fillStyle = cl; k.fillRect(11, by, 4, 2); k.fillRect(25, by, 4, 2);
-    if (g.drip) { k.fillStyle = PAL.lake; for (const [a, b] of [[9, 6], [10, 7], [30, 9], [29, 10], [12, 18], [27, 20], [9, 22], [31, 25]]) k.fillRect(a, by + b, 1, 2); }
-    if (g.weed) { k.fillStyle = PAL.weed; k.fillRect(12, by + 1, 1, 4); k.fillRect(13, by + 2, 1, 2); k.fillRect(27, by + 1, 1, 3); }
-    head(k, g, L, hx, hy, st);
+  return sprite(key, GW * 2, GH * 2, (k) => {
+    const p = new Pix(GW * 2, GH * 2), y = (TOP + g.look.hy) * 2;
+    bodyTo(p, g, g.look, y + 28); headTo(p, g, g.look, 28, y, 1, st);
+    p.selout(0.5).draw(k);
   });
 }
-// fotot på legitimationen: bara huvudet (enligt photo), 14×14
-export function photoSprite(g) {
-  return sprite(`p${g.seed}`, 14, 16, (k) => { k.fillStyle = PAL.sage; k.fillRect(0, 0, 14, 16); head(k, g, { ...g.photo, hy: 0 }, 1, 3, { photo: true }); });
-}
-// handen på disken: fingrar (räknas), 14×8
-export function handSprite(g) {
-  return sprite(`h${g.seed}`, 16, 9, (k) => {
-    const sk = SKIN[g.look.skin], lo = SKIN_LO[g.look.skin], n = g.fingers;
-    k.fillStyle = COAT_LO[g.look.coat]; k.fillRect(0, 0, 16, 3);           // ärmen
-    k.fillStyle = sk; k.fillRect(2, 3, 12, 3);                             // handryggen
-    k.fillStyle = lo; k.fillRect(2, 5, 12, 1);
-    const w = n * 2 - 1, x0 = 8 - Math.floor(w / 2);
-    for (let f = 0; f < n; f++) {
-      const len = f === 0 || f === n - 1 ? 2 : 3;
-      k.fillStyle = sk; k.fillRect(x0 + f * 2, 6, 1, len); k.fillStyle = lo; k.fillRect(x0 + f * 2, 5 + len, 1, 1);
-      if (g.frost) { k.fillStyle = '#e4f6fb'; k.fillRect(x0 + f * 2, 5 + len, 1, 1); k.fillStyle = '#b9dfe9'; k.fillRect(x0 + f * 2, 4 + len, 1, 1); }
-    }
-    if (g.frost) { k.fillStyle = '#d6eef5'; k.fillRect(3, 4, 2, 1); k.fillRect(10, 3, 2, 1); }
-    // ringen sitter på ringfingret (näst sista): guld eller ärggrön, med en blänk
-    if (g.ring) { const fx = x0 + (n - 2) * 2; k.fillStyle = g.ring === 2 ? '#4fae7c' : '#f0c23a'; k.fillRect(fx - 1, 6, 3, 1); k.fillStyle = g.ring === 2 ? '#9fe6bf' : '#fff0a0'; k.fillRect(fx + 1, 6, 1, 1); }
+// halva storleken (40×78): registret, spegelbilden i fönstret och kamera 2
+export const guestSmall = (g, st = {}) => { const k = `gs${g.seed}:${st.glow ? 1 : 0}`; return small(k, () => guestSprite(g, st)); };
+const smallC = new Map();
+const small = (k, f) => { let s = smallC.get(k); if (!s) { s = half(f()); smallC.set(k, s); } return s; };
+// fotot på legitimationen: 28×32, eller 42×48 med förstoringsglaset (u = 1.5)
+export function photoSprite(g, u = 1) {
+  return sprite(`p${g.seed}:${u}`, 28 * u, 32 * u, (k) => {
+    const p = new Pix(28 * u, 32 * u), C = ramp(COAT[g.look.coat], 0.24);
+    p.fill(0, 0, 28 * u, 32 * u, (x, y) => (x + y * 0.4 < 15 * u ? '#8aa093' : '#7a9085'));
+    p.fill(0, 28 * u, 28 * u, 32 * u, (x, y) => (Math.abs(x - 14 * u) < (y - 25 * u) * 3 ? C[x < 14 * u ? 2 : 3] : null));
+    headTo(p, g, { ...g.photo, hy: 0 }, 2 * u, 5 * u, u, { photo: true }); p.draw(k);
   });
+}
+export const photoSmall = (g) => small(`ps${g.seed}`, () => photoSprite(g));
+// ansiktet i närbild (regelkorten): 42×48
+export function faceSprite(g, st = {}) {
+  return sprite(`f${g.seed}:${st.talk ? 1 : 0}${st.glow ? 1 : 0}`, 42, 48, (k) => { const p = new Pix(42, 48); headTo(p, g, { ...g.look, hy: 0 }, 3, 6, 1.5, st); p.selout(0.5).draw(k); });
+}
+// handen på disken: fingrarna räknas. 36×20 vid u = 1
+export function handSprite(g, u = 1) {
+  return sprite(`h${g.seed}:${u}`, Math.round(36 * u), Math.round(20 * u), (k) => { const p = new Pix(Math.round(36 * u), Math.round(20 * u)); handTo(p, g, u); p.selout(0.45).draw(k); });
 }
 // namnteckning: en krumelur ur ett frö, w×h
 export function signature(c, seed, x, y, w = 30, h = 8, col = PAL.ink) {
@@ -227,10 +175,10 @@ export function signature(c, seed, x, y, w = 30, h = 8, col = PAL.ink) {
   if (r.chance(0.6)) c.fillRect(Math.round(x + r.int(w)), Math.round(y + h - 1), Math.round(w * 0.4), 1);
 }
 // skuggan/spegelbilden: gästens siluett i en färg
-export function silhouette(g, col) {
-  return sprite(`s${g.seed}${col}`, GW, GH, (k) => {
-    k.drawImage(guestSprite(g, {}), 0, 0);
-    k.globalCompositeOperation = 'source-in'; k.fillStyle = col; k.fillRect(0, 0, GW, GH);
+export function silhouette(g, col, liten = false) {
+  return sprite(`s${liten ? 's' : ''}${g.seed}${col}`, liten ? GW : GW * 2, liten ? GH : GH * 2, (k) => {
+    k.drawImage(liten ? guestSmall(g) : guestSprite(g, {}), 0, 0);
+    k.globalCompositeOperation = 'source-in'; k.fillStyle = col; k.fillRect(0, 0, GW * 2, GH * 2);
   });
 }
 export const headTop = (g) => TOP + g.look.hy - (g.look.style === 4 ? 2 : g.look.style === 3 ? 3 : 0);

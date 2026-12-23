@@ -107,6 +107,22 @@ function atlas(color) {
   atlases.set(color, a);
   return a;
 }
+// stor text (skala 2): varje tecken räknas om till dubbel storlek med rundade hörn (EPX), så att bildpunkten är lika
+// stor som i resten av spelet
+const stora = new Map();
+function atlas2(color) {
+  let a = stora.get(color); if (a) return a;
+  a = document.createElement('canvas'); a.width = atlasW * 2; a.height = AH * 2; const c = a.getContext('2d'); c.fillStyle = color;
+  for (const g of Object.values(glyphs)) {
+    const on = (x, y) => x >= 0 && y >= 0 && x < g.w && g.rows[y]?.[x] === '#';
+    for (let y = 0; y < AH; y++) for (let x = 0; x < g.w; x++) {
+      const P = on(x, y), A = on(x, y - 1), B = on(x + 1, y), C = on(x - 1, y), D = on(x, y + 1);
+      const e = [C === A && C !== D && A !== B ? A : P, A === B && A !== C && B !== D ? B : P, D === C && D !== B && C !== A ? C : P, B === D && B !== A && D !== C ? D : P];
+      e.forEach((v, i) => { if (v) c.fillRect((g.x + x) * 2 + (i & 1), y * 2 + (i >> 1), 1, 1); });
+    }
+  }
+  stora.set(color, a); return a;
+}
 export const LINE = 11;
 // finns alla tecken i typsnittet? (priser från App Store kan ha valutatecken vi inte ritat)
 export const known = (s) => [...String(s)].every((ch) => ch === ' ' || glyphs[ch]);
@@ -116,11 +132,11 @@ export function textW(s, scale = 1) {
   return Math.max(0, w - 1) * scale;
 }
 function raw(c, s, x, y, color, scale) {
-  const a = atlas(color);
+  const big = scale === 2, a = big ? atlas2(color) : atlas(color);
   for (const ch of String(s)) {
     if (ch === ' ') { x += SPACE * scale; continue; }
     const g = glyphs[ch] || glyphs['?'];
-    c.drawImage(a, g.x, 0, g.w, AH, x, y - TOP * scale, g.w * scale, AH * scale);
+    if (big) c.drawImage(a, g.x * 2, 0, g.w * 2, AH * 2, x, y - TOP * 2, g.w * 2, AH * 2); else c.drawImage(a, g.x, 0, g.w, AH, x, y - TOP * scale, g.w * scale, AH * scale);
     x += (g.w + 1) * scale;
   }
 }
@@ -130,7 +146,7 @@ export function text(c, s, x, y, o = {}) {
   s = String(s);
   if (o.align === 'c') x -= Math.round(textW(s, scale) / 2); else if (o.align === 'r') x -= textW(s, scale);
   x = Math.round(x); y = Math.round(y);
-  if (o.outline) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]]) raw(c, s, x + dx * scale, y + dy * scale, o.outline, scale);
+  if (o.outline) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]]) raw(c, s, x + dx, y + dy, o.outline, scale);
   if (o.shadow) raw(c, s, x, y + scale, o.shadow, scale);
   raw(c, s, x, y, color, scale);
 }

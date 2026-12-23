@@ -1,9 +1,10 @@
 // Nattskiftet: receptionen, gästerna en i taget, papperen, lampan, telefonen från rum 6, knackningarna och gryningen.
 // Motorn kommer från Last Fire (eldvakten): nattens tidslopp, en resurs som ska räcka till gryningen (lampans ljus)
 // och hot som eskalerar (knackningar efter varje felbeslut). Granskningen av gästerna är ny.
-import { V, PAL, rect, panel, icon, blit, glow, cone, fog, rain, sprite, rows, COAT } from './gfx.js';
+import { V, PAL, rect, panel, icon, blit, glow, cone, fog, rain, sprite, COAT } from './gfx.js';
+import { vagg, utsikt, karm, lysror, tavla, bricknyckel, krok, matare, marke, disk, tak, klocka, telefon, kopp, skarm, gronDorr, korridor, drawStamp } from './scen.js';
 import { text, para, textW, LINE, wrap } from './font.js';
-import { hit, button, iconButton, scroll, endScroll, resetScroll, block, dot } from './ui.js';
+import { skylt, hit, button, iconButton, scroll, endScroll, resetScroll, block, dot } from './ui.js';
 import { G, say1, talk, talking } from './app.js';
 import { L } from './i18n.js';
 import { play, ambience, music, radio } from './sound.js';
@@ -111,10 +112,16 @@ function decide(give) {
 function drawFullt(c, P) {
   const age = G.t - N.stamp, s = age < 0.08 ? 1.6 - age * 7.5 : 1, a = age > 0.9 ? Math.max(0, 1 - (age - 0.9) / 0.3) : 1;
   const lab = L(['NO VACANCY', 'FULLT']), w = textW(lab) * 2 + 14, h = 24, x = P.cx + (P.cw - 40) / 2, y = P.docY + P.docH - 26;
-  c.save(); c.globalAlpha = 0.9 * a; c.translate(Math.round(x), y); c.rotate(-0.12); c.scale(s, s);
-  c.strokeStyle = PAL.red; c.lineWidth = 2; c.strokeRect(-w / 2, -h / 2, w, h); c.lineWidth = 1; c.strokeRect(-w / 2 + 3, -h / 2 + 3, w - 6, h - 6);
-  text(c, lab, 0, -7, { align: 'c', color: PAL.red, scale: 2 });
-  c.restore();
+  // stämpeln: gummitryck med slitna fläckar, lutar en bildpunkt per åttonde; större det första ögonblicket
+  const B = sprite('fullt' + lab, w + 8, h + 34, (k) => {
+    const q = document.createElement('canvas'); q.width = w; q.height = h; const m = q.getContext('2d');
+    rect(m, 1, 0, w - 2, h, '#b02a2a'); rect(m, 0, 1, w, h - 2, '#b02a2a'); m.clearRect(2, 2, w - 4, h - 4); rect(m, 4, 4, w - 8, 1, '#b02a2a'); rect(m, 4, h - 5, w - 8, 1, '#b02a2a'); rect(m, 4, 4, 1, h - 8, '#b02a2a'); rect(m, w - 5, 4, 1, h - 8, '#b02a2a');
+    text(m, lab, w / 2, 5, { align: 'c', color: '#b02a2a', scale: 2 });
+    for (let i = 0; i < w / 5; i++) { const r = (i * 2654435761) >>> 0; m.clearRect(r % w, (r >> 9) % h, 2, 1); }
+    for (let xx = 0; xx < w; xx++) k.drawImage(q, xx, 0, 1, h, xx + 4, 24 - Math.floor(xx / 8), 1, h);
+  });
+  const lyft = Math.round((s - 1) * 14);
+  c.save(); c.globalAlpha = 0.92 * a * (s > 1 ? 0.7 : 1); c.drawImage(B, Math.round(x - w / 2 - 4), Math.round(y - h / 2 - 18 - lyft)); c.restore();
 }
 // lappen efter beslutet (2,5 s): vad som var rätt eller fel och vilken regel det gällde
 function note(kind, title, a, b) { N.note = { kind, title, a, b, t: G.t }; }
@@ -125,7 +132,7 @@ function drawNote(c, P) {
   const y = Math.round(P.docY + 30 + Math.max(0, 1 - age * 10) * 6);
   panel(c, x, y, w, h, 'paper');
   const red = n.kind === 'bad', tw = textW(n.title) + 18, tx = Math.round(x + w / 2 - tw / 2);
-  rect(c, tx, y - 7, tw, 16, PAL.ink); rect(c, tx + 1, y - 6, tw - 2, 14, red ? PAL.red2 : PAL.crt3); rect(c, tx + 2, y - 5, tw - 4, 12, red ? PAL.red : PAL.crt2);
+  skylt(c, tx, y - 7, tw, red ? 'red' : 'crt');
   text(c, n.title, x + w / 2, y - 3, { align: 'c', color: red ? PAL.white : PAL.crt0 });
   let yy = y + 12;
   la.forEach((l) => { text(c, l, x + 8, yy, { color: PAL.ink }); yy += LINE; });
@@ -261,14 +268,14 @@ export function lay() {
   const docY = sy + SH + 4, btnY = docY + TH + 1 + docH + 7;
   return { cx, cw, sy, SH, deskY, gx, gy, btnY, docY, docH };
 }
-// s6: mörkret runt lampans sken i stormnatten – en ring med rutmönster, sedan mörkt (ritas en gång per storlek)
+// s6: mörkret runt lampans sken i stormnatten – tre platta ringar, sedan mörkt (ritas en gång per storlek)
 let maskC = null, maskK = '';
 function stormMask(w, h, mx, my) {
   const k = `${w}x${h}@${mx},${my}`;
   if (maskK === k) return maskC;
   maskC = document.createElement('canvas'); maskC.width = w; maskC.height = h; maskK = k;
-  const m = maskC.getContext('2d'); m.fillStyle = 'rgba(5,8,8,0.84)';
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const d = Math.hypot(x - mx, (y - my) * 1.15); if (d > 74 || (d > 54 && (x + y) % 2) || (d > 64 && (x % 2 || y % 2))) m.fillRect(x, y, 1, 1); }
+  const m = maskC.getContext('2d'); m.fillStyle = '#050808';
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const d = Math.hypot(x - mx, (y - my) * 1.15); const a = d > 76 ? 0.86 : d > 66 ? 0.62 : d > 55 ? 0.34 : 0; if (a) { m.globalAlpha = a; m.fillRect(x, y, 1, 1); } }
   return maskC;
 }
 const bolting = () => N?.storm && (G.t - N.bolt < 0.22 || (G.t - N.bolt > 0.32 && G.t - N.bolt < 0.44));
@@ -279,6 +286,7 @@ export function drawNight(c) {
   const P = lay(), t = G.t, g = ['arrive', 'desk', 'reveal', 'leave'].includes(N.phase) ? cur() : null;   // a1: den som gått ritas inte igen
   G.talkY = P.btnY - 74;
   rect(c, 0, 0, V.W, V.H, PAL.ink);
+  c.drawImage(disk(V.W, V.H - P.deskY), 0, P.deskY);
   drawScene(c, P, g, t);
   drawHud(c, P);
   if (N.phase === 'knock') drawKnock(c, P);
@@ -292,18 +300,19 @@ export function drawNight(c) {
 
 function drawHud(c, P) {
   const y = P.sy - 17;
-  rect(c, 0, 0, V.W, P.sy - 2, PAL.ink);
+  c.drawImage(tak(V.W, P.sy), 0, 0);
   const title = N.endless ? L(['ENDLESS · {0}', 'OÄNDLIGT · {0}'], N.results.filter((r) => r.ok).length) : N.storm ? L(['STORM NIGHT', 'STORMNATTEN']) : N.friend ? L(["FRIEND'S GUEST", 'VÄNS GÄST']) : N.daily ? L(['DAILY GUEST', 'DAGENS GÄST']) : N.n === SECRET_NIGHT ? L(['SECRET NIGHT', 'HEMLIGA NATTEN']) : N.lake ? L(['LAKE WING {0}/8', 'SJÖFLYGELN {0}/8'], lakeNo(N.n)) : L(['NIGHT {0}', 'NATT {0}'], N.n);
-  text(c, title, P.cx + 6, y + 3, { color: PAL.red0 });
+  text(c, title, P.cx + 6, y + 3, { color: '#f08a6e' });
   if (N.endless) for (let k = 0; k < 3; k++) { const tx = P.cx + 10 + textW(title) + k * 7; rect(c, tx, y + 3, 5, 5, k < N.mistakes ? PAL.red0 : PAL.d3); }
   text(c, nightClock(), P.cx + P.cw / 2 - 4, y + 3, { align: 'c', color: PAL.crt0 });
   // lampans streck
   const segs = N.lampMax / SEG, bx = P.cx + P.cw - 34 - segs * 6;
-  icon(c, 'lamp', bx - 16, y - 1, N.lampOn ? PAL.brass0 : PAL.sage, N.lampOn ? PAL.brass : PAL.d1);
+  icon(c, 'lamp', bx - 18, y - 1, N.lampOn ? PAL.brass0 : PAL.sage, N.lampOn ? PAL.brass : PAL.d1);
   for (let i = 0; i < segs; i++) {
     const f = Math.max(0, Math.min(1, (N.lamp - i * SEG) / SEG));
-    rect(c, bx + i * 6, y + 2, 5, 9, PAL.ink); rect(c, bx + i * 6 + 1, y + 3, 3, 7, PAL.d3);
-    if (f > 0) rect(c, bx + i * 6 + 1, y + 3 + Math.round(7 * (1 - f)), 3, Math.round(7 * f), f < 0.35 && Math.floor(G.t * 4) % 2 ? PAL.red0 : PAL.brass);
+    const lx = bx + i * 6, ly = y + 2, col = f < 0.35 && Math.floor(G.t * 4) % 2 ? ['#ffb49a', '#d6533f'] : ['#fff2b4', '#d8b850'];
+    rect(c, lx, ly, 6, 11, '#060a0a'); rect(c, lx + 1, ly + 1, 4, 9, '#2a3834');
+    if (f > 0) { const hh = Math.max(1, Math.round(9 * f)); rect(c, lx + 1, ly + 10 - hh, 4, hh, col[1]); rect(c, lx + 1, ly + 10 - hh, 1, hh, col[0]); }
   }
   iconButton(c, P.cx + P.cw - 22, y - 2, 'pause', () => G.show('pause'), { size: 18, pad: 6 });
 }
@@ -320,43 +329,37 @@ function drawScene(c, P, g, t) {
   const dawnA = N.phase === 'dawn' ? Math.min(1, (G.t - N.t0) / 1.2) : 0;
   // väggen med tapetränder
   const wall = decorNow('wall').c;
-  rect(c, cx, sy, cw, SH, wall[0]);
-  for (let x = cx + 3; x < cx + cw; x += 7) rect(c, x, sy, 1, SH, wall[1]);
-  if (N.lake) rect(c, cx, sy, cw, SH, 'rgba(90,150,170,0.10)');
-  rect(c, cx, sy + 26, cw, 1, PAL.d1);
+  c.drawImage(vagg(cw, SH, wall, !!N.lake), cx, sy);
   // fönstret (dimma och regn ute, spegelbilden inne)
   const wx = cx + 5, wy = sy + 30, ww = 52, wh = 62;
-  rect(c, wx - 2, wy - 2, ww + 4, wh + 4, PAL.ink); rect(c, wx, wy, ww, wh, '#18252a');
-  if (N.lake) drawIce(c, wx, wy, ww, wh, t); else { fog(c, wx, wy, ww, wh, t, 0.3); rain(c, wx, wy, ww, wh, t); if (N.storm) rain(c, wx, wy, ww, wh, t * 1.7 + 3); }
+  c.drawImage(utsikt(N.lake ? 'is' : 'natt'), wx, wy);
+  if (N.lake) drawIce(c, wx, wy, ww, wh, t); else { fog(c, wx, wy + 22, ww, wh - 22, t, 0.32); rain(c, wx, wy, ww, wh, t); if (N.storm) rain(c, wx, wy, ww, wh, t * 1.7 + 3); }
   if (bolting()) { rect(c, wx, wy, ww, wh, 'rgba(230,240,255,0.55)'); const bx = wx + 14 + Math.floor(N.bolt * 7) % 24; for (let k = 0; k < 6; k++) rect(c, bx + (k % 2 ? 2 : -1) * (k > 2 ? 2 : 1), wy + k * 9, 2, 10, PAL.white); }
   if (g && g.reflection && ['desk', 'arrive', 'reveal', 'leave'].includes(N.phase)) {
     c.save(); c.beginPath(); c.rect(wx, wy, ww, wh); c.clip(); c.globalAlpha = 0.28 + 0.05 * Math.sin(t * 2);
-    blit(c, silhouette(g, PAL.pale2), wx + ww - 30, wy + 6, 1, true); c.restore();
+    blit(c, silhouette(g, '#cfe0d8', true), wx + ww - 38, wy + 6, 1, true); c.restore();
   }
   if (dawnA > 0) {
-    c.save(); c.globalAlpha = Math.min(1, dawnA * 1.4); rect(c, wx, wy, ww, wh, mix('#2c4664', '#d0909a', dawnA));
-    c.globalAlpha = dawnA; rect(c, wx, wy + wh - 14, ww, 14, mix('#5a6a8a', '#f2c08a', dawnA)); rect(c, wx + 30, wy + wh - 18, 12, 6, '#fff0c8'); c.restore();
+    c.save(); c.globalAlpha = Math.floor(dawnA * 5) / 5; c.drawImage(utsikt('gryning'), wx, wy); c.restore();
   }
-  rect(c, wx + ww / 2 - 1, wy, 2, wh, PAL.ink); rect(c, wx, wy + wh / 2 - 1, ww, 2, PAL.ink);
+  c.drawImage(karm(), wx - 5, wy - 4);
   // höjdmätaren i mässing bakom gästen
   const mx = gx - 8;
-  rect(c, mx, sy + 6, 3, deskY - sy - 6, PAL.brass3); rect(c, mx + 1, sy + 6, 1, deskY - sy - 6, PAL.brass2);
-  for (let yy = sy + 10; yy < deskY; yy += 8) rect(c, mx + 3, yy, 2, 1, PAL.brass2);
-  const markY = gy + MARK * 2;
-  rect(c, mx - 2, markY, 12, 2, PAL.brass); rect(c, mx - 2, markY + 2, 12, 1, PAL.brass3);
+  c.drawImage(matare(deskY - sy - 7), mx - 1, sy + 7);
+  c.drawImage(marke(), mx - 3, gy + MARK * 2 - 1);
   // nyckeltavlan: 8 krokar, rum 6 har röd bricka och hänger alltid kvar
   drawKeyboard(c, cx + cw - 54, sy + 32);
   // lysröret
   const tubeOn = !dark && !N.storm && !(dawnA > 0.5 || (dawnA > 0.3 && Math.floor(G.t * 14) % 2));
-  rect(c, cx + cw / 2 - 40, sy + 4, 80, 5, PAL.ink); rect(c, cx + cw / 2 - 38, sy + 5, 76, 3, tubeOn ? PAL.white : PAL.moss);
-  if (tubeOn) cone(c, cx + cw / 2, sy + 8, 70, 190, SH - 8, PAL.pale, 0.1);
+  c.drawImage(lysror(tubeOn), Math.round(cx + cw / 2 - 46), sy + 3);
+  if (tubeOn) cone(c, cx + cw / 2, sy + 13, 76, 180, SH - 13, '#e8ecc8', 0.12);
   // lampan lyser upp väggen bakom gästen (där skuggan syns)
-  if (N.lampOn) { glow(c, gx + GW, gy + 70, 70, PAL.brass0, 1.6); glow(c, gx + GW, gy + 70, 46, PAL.pale, 1.2); }
+  if (N.lampOn) { glow(c, gx + GW, gy + 66, 84, '#ffdf9a', 1.9); }
   // skuggan
   if (g && N.lampOn && ['desk', 'arrive', 'reveal'].includes(N.phase)) {
-    c.save(); c.globalAlpha = 0.55;
-    if (g.shadow >= 1) blit(c, silhouette(g, PAL.ink), gx + 12, gy - 4, 2);
-    if (g.shadow >= 2) blit(c, silhouette(g, PAL.ink), gx - 14, gy - 6, 2);
+    c.save(); c.globalAlpha = 0.6;
+    if (g.shadow >= 1) blit(c, silhouette(g, '#0b1010'), gx + 14, gy - 5);
+    if (g.shadow >= 2) blit(c, silhouette(g, '#0b1010'), gx - 16, gy - 6);
     c.restore();
   }
   if (N.cam2) drawCam2(c, P, g);
@@ -368,8 +371,7 @@ function drawScene(c, P, g, t) {
     const ex = gx + 50, ey = deskY - 12, f = Math.min(1, (G.t - N.leave.t) / 0.45), e = 1 - (1 - f) * (1 - f);
     const kx = Math.round(sx + (ex - sx) * e), ky = Math.round(sy0 + (ey - sy0) * e - Math.sin(f * Math.PI) * 18);
     c.save(); c.globalAlpha = f < 1 ? 1 : Math.max(0, 1 - (G.t - N.leave.t - 0.6) / 0.35);
-    rect(c, kx - 1, ky - 1, 5, 5, PAL.ink); rect(c, kx, ky, 3, 3, PAL.brass0); rect(c, kx + 1, ky + 1, 1, 1, PAL.ink);
-    rect(c, kx + 1, ky + 3, 1, 6, PAL.brass); rect(c, kx + 2, ky + 6, 2, 1, PAL.brass); rect(c, kx + 2, ky + 8, 2, 1, PAL.brass);
+    c.drawImage(bricknyckel(g.room || 1), kx - 3, ky - 4);
     if (f < 1) glow(c, kx + 1, ky + 2, 8, PAL.brass0, 1.2);
     c.restore();
   }
@@ -378,27 +380,27 @@ function drawScene(c, P, g, t) {
   // mörker när lysröret blinkar (och i stormnatten när lampan är släckt)
   if (dark) {
     rect(c, cx, sy, cw, SH, 'rgba(5,8,8,0.88)');
-    if (g && g.glowEyes && ['desk', 'arrive'].includes(N.phase)) { const hx = gx + 28, hy = gy + (8 + g.look.hy) * 2 + 10; rect(c, hx + 6, hy, 4, 2, '#dff58a'); rect(c, hx + 14, hy, 4, 2, '#dff58a'); glow(c, hx + 12, hy, 10, '#dff58a', 1.3); }
+    if (g && g.glowEyes && ['desk', 'arrive'].includes(N.phase)) { const hx = gx + 28, hy = gy + (8 + g.look.hy) * 2 + 10; rect(c, hx + 4, hy, 6, 3, '#dff58a'); rect(c, hx + 14, hy, 6, 3, '#dff58a'); rect(c, hx + 6, hy, 2, 1, '#ffffff'); rect(c, hx + 16, hy, 2, 1, '#ffffff'); glow(c, hx + 12, hy, 10, '#dff58a', 1.3); }
   }
   // disken
-  rect(c, cx, deskY, cw, sy + SH - deskY, '#3a2c22'); rect(c, cx, deskY, cw, 3, PAL.brass2); rect(c, cx, deskY, cw, 1, PAL.brass);
-  for (let x = cx + 10; x < cx + cw; x += 26) rect(c, x, deskY + 6, 1, 26, '#2c2119');
+  c.drawImage(disk(V.W, V.H - deskY), 0, deskY);
   // på disken: handen, pölen, klockan, kameran, telefonen
   if (g && ['desk', 'arrive', 'reveal'].includes(N.phase) && N.phase !== 'arrive') {
     const rf = N.phase === 'reveal' ? revF() : -1;
-    const hs = Math.max(hasGear('glass') ? 3 : 2, rf >= 0 ? revealScale(g, rf) : 0), hxp = gx + 46 - (hs > 3 ? (hs - 3) * 6 : 0), hyp = deskY - 4 - (hs > 3 ? (hs - 3) * 8 : 0);
-    if (g.drip) { N.puddle = Math.min(14, N.puddle + 0.02); rect(c, hxp - 4, deskY + 1, Math.round(N.puddle) + 10, 2, PAL.lake); }
-    blit(c, handSprite(g), hxp, hyp - 6, hs);
+    const hs = Math.max(hasGear('glass') ? 1.5 : 1, rf >= 0 ? revealScale(g, rf) : 0), hxp = gx + 46 - Math.round((hs - 1) * 9), hyp = deskY - 4 - Math.round((hs - 1) * 8);
+    if (g.drip) { N.puddle = Math.min(14, N.puddle + 0.02); const pw = Math.round(N.puddle * 1.6) + 26, px = hxp + 14 - (pw >> 1); rect(c, px + 2, deskY + 13, pw - 4, 5, '#2c5a5c'); rect(c, px, deskY + 14, pw, 3, '#2c5a5c'); rect(c, px + 3, deskY + 14, pw - 9, 1, '#8fd0c4'); rect(c, px + 6, deskY + 16, pw >> 2, 1, '#5f9a8c'); }
+    rect(c, hxp + 3, deskY + Math.round(9 * hs), Math.round(29 * hs), 2, 'rgba(12,8,6,0.45)');
+    blit(c, handSprite(g, hs), hxp - 2, hyp - Math.round(7 * hs));
     if (rf >= 0) revealDesk(c, P, g, rf, hxp, hyp, hs);
-    if (g.drip) for (let k = 0; k < 2; k++) { const ph = (t * 1.3 + k * 0.5) % 1; rect(c, hxp + 4 + k * 18, hyp + ph * 14, 1, 2, PAL.lake2); if (ph > 0.95) play('dropp', 0.25); }
+    if (g.drip) for (let k = 0; k < 2; k++) { const ph = (t * 1.3 + k * 0.5) % 1; const dy = Math.round(hyp + 6 + ph * 14); rect(c, hxp + 4 + k * 22, dy, 1, 2, '#8fd0c4'); rect(c, hxp + 4 + k * 22, dy + 2, 2, 1, '#d4fff4'); if (ph > 0.95) play('dropp', 0.25); }
   }
-  drawBell(c, gx + 96, deskY - 13, t);
+  drawBell(c, gx + 98, deskY - 8, t);
   drawMonitor(c, P, g, t);
   drawPhone(c, cx + cw - 34, deskY - 13, t);
   if (N.coffee) { const kx = cx + cw - 58, ky = deskY - 10;
-    if (N.lamp < SEG && Math.floor(t * 3) % 2) { glow(c, kx + 4, ky + 4, 12, PAL.brass0, 1.4); rect(c, kx - 2, ky - 2, 13, 13, 'rgba(239,224,160,0.25)'); } rect(c, kx, ky, 8, 9, PAL.pale); rect(c, kx + 1, ky + 1, 6, 2, '#4a3424'); rect(c, kx + 8, ky + 2, 2, 4, PAL.pale); if (Math.floor(t * 2) % 2) rect(c, kx + 3, ky - 4, 1, 2, PAL.sage2); hit(kx - 4, ky - 6, 18, 18, () => useCoffee()); }
+    if (N.lamp < SEG && Math.floor(t * 3) % 2) { glow(c, kx + 4, ky + 4, 12, PAL.brass0, 1.4); } c.drawImage(kopp(), kx - 1, ky + 7); for (let q = 0; q < 2; q++) rect(c, kx + 2 + q * 3 + (Math.floor(t * 2 + q) % 2), ky + 2 - Math.floor(t * 3 + q * 2) % 4, 1, 3, 'rgba(230,236,214,0.45)'); hit(kx - 4, ky - 6, 18, 18, () => useCoffee()); }
   if (N.lake) drawFrost(c, cx, sy, cw, SH);
-  if (dawnA > 0) { c.save(); c.globalAlpha = 0.16 * dawnA; rect(c, cx, sy, cw, SH, '#f0a890'); c.globalAlpha = 0.22 * dawnA; c.beginPath(); c.moveTo(wx + ww, wy); c.lineTo(wx + ww + 60, deskY); c.lineTo(wx + ww + 10, deskY); c.lineTo(wx, wy + wh); c.closePath(); c.fillStyle = '#ffe0b0'; c.fill(); c.restore(); }
+  if (dawnA > 0) { c.save(); c.globalAlpha = 0.16 * dawnA; rect(c, cx, sy, cw, SH, '#f0a890'); c.globalAlpha = 0.22 * dawnA; c.fillStyle = '#ffe0b0'; for (let y = wy; y < deskY; y++) { const f = (y - wy) / (deskY - wy), x0 = wx + ww * (0.1 + 0.9 * Math.max(0, f - 0.3)) + (f > 0.55 ? (f - 0.55) * 20 : 0), x1 = wx + ww + 60 * f; if (y > wy + 8) c.fillRect(Math.round(x0), y, Math.round(x1 - x0), 1); } c.restore(); }
   // lysrörsbrus och ljuset
   if (N.flick && G.t - N.flick < 1.2 && Math.floor(G.t * 18) % 3 === 0) rect(c, cx, sy, cw, SH, 'rgba(0,0,0,0.6)');
   if (N.phase === 'dark') {
@@ -412,16 +414,17 @@ function drawScene(c, P, g, t) {
 
 // Sjöflygeln: isen och snön utanför fönstret, frost i hörnen
 function drawIce(c, x, y, w, h, t) {
-  rect(c, x, y, w, h, '#1c3036');
-  rect(c, x, y + h - 16, w, 16, '#9fc4cc'); rect(c, x, y + h - 16, w, 1, '#d8eef2');
-  for (let i = 0; i < 6; i++) rect(c, x + ((i * 17) % w), y + h - 12 + (i % 3) * 3, 6 + (i % 2) * 5, 1, '#7aa6b0');
-  fog(c, x, y, w, h - 10, t, 0.22);
-  for (let i = 0; i < 16; i++) { const sx = x + ((i * 37 + Math.floor(t * 4 + i) * 3) % w), syy = y + ((i * 23 + t * (8 + (i % 4) * 3)) % (h - 14)); rect(c, sx, syy, 1, 1, '#eef6f6'); }
+  fog(c, x, y + 20, w, h - 24, t, 0.3);
+  for (let i = 0; i < 16; i++) { const sx = x + ((i * 37 + Math.floor(t * 4 + i) * 3) % w), syy = y + ((i * 23 + t * (8 + (i % 4) * 3)) % (h - 14)); rect(c, sx, syy, i % 4 ? 1 : 2, i % 4 ? 1 : 2, '#f4fbfb'); }
 }
 function drawFrost(c, x, y, w, h) {
-  c.save(); c.globalAlpha = 0.5; c.fillStyle = '#cfe9f0';
-  for (let i = 0; i < 22; i++) { const a = (i * 2654435761) >>> 0, l = 3 + (a % 9); c.fillRect(x + (a % 18), y + ((a >> 6) % 14), 1, 1); c.fillRect(x + w - 1 - ((a >> 3) % 18), y + ((a >> 9) % 14), 1, 1); if (i < 8) { c.fillRect(x, y + i * 2, l, 1); c.fillRect(x + w - l, y + i * 2, l, 1); } }
-  c.restore();
+  const F = sprite(`frost${w}x${h}`, w, h, (k) => {
+    for (const sida of [0, 1]) for (let i = 0; i < 9; i++) {   // isblommor som växer in från hörnen
+      let px = sida ? w - 1 : 0, py = i * 4, dx = (sida ? -1 : 1) * (0.8 + (i % 3) * 0.2), dy = 0.35 + (i % 4) * 0.12; const l = 26 - i * 2.4;
+      for (let j = 0; j < l; j++) { k.fillStyle = j < l * 0.5 ? 'rgba(232,248,252,0.85)' : 'rgba(180,220,232,0.6)'; k.fillRect(Math.round(px), Math.round(py), 1, 1); if (j % 4 === 2) { k.fillRect(Math.round(px), Math.round(py) - 2, 1, 2); k.fillRect(Math.round(px + dx), Math.round(py) + 1, 1, 2); } px += dx; py += dy; }
+    }
+  });
+  c.drawImage(F, x, y);
 }
 const revF = () => N.revealHold ?? Math.max(0, Math.min(1, (G.t - (N.reveal ?? N.t0)) / 1.4));   // revealHold: bara provet
 function drawGuest(c, P, g, t) {
@@ -437,11 +440,11 @@ function drawGuest(c, P, g, t) {
   c.beginPath(); c.rect(P.cx, P.sy, P.cw, deskY - P.sy); c.clip();
   let s = guestSprite(g, { blink: blinkNow, talk: talkNow });
   if (N.phase === 'reveal') revealGuest(c, P, g, s, revF(), G.t);   // a7: varje varelse på sitt sätt
-  else blit(c, s, gx + dx, gy, 2);
+  else blit(c, s, gx + dx, gy);
   // andedräkten i kylan
   if (g.breath && N.phase === 'desk' && N.rules.includes('breath')) {
     const ph = (G.t + g.blinkAt) % 3.2;
-    if (ph < 1.4) { c.globalAlpha = (1 - ph / 1.4) * 0.6 * alpha; const bx = gx + 42 + ph * 6, by = gy + (8 + g.look.hy + 9) * 2 - ph * 8; rect(c, bx, by, 4, 2, PAL.pale); rect(c, bx + 2, by - 2, 4, 2, PAL.pale); rect(c, bx + 5, by - 1, 3, 2, PAL.pale2); }
+    if (ph < 1.4) { c.globalAlpha = (1 - ph / 1.4) * 0.6 * alpha; const bx = gx + 54 + ph * 6, by = gy + (8 + g.look.hy + 9) * 2 - ph * 8; const o = Math.round(ph * 3); rect(c, bx, by, 6 + o, 3, '#dfe9e0'); rect(c, bx + 2, by - 2, 5 + o, 2, '#dfe9e0'); rect(c, bx + 1, by + 3, 4 + o, 1, '#a9bab2'); rect(c, bx + 7 + o, by - 4, 3, 2, '#c8d6cc'); }
   }
   c.restore();
   // UV-lampan (Portierns verktygslåda): det som är fel lyser lila
@@ -466,26 +469,25 @@ function drawBubble(c, P, b) {
   const s = L(b.text), lines = wrap(s, P.cw - 24), w = Math.max(...lines.map((l) => textW(l))) + 10, h = lines.length * LINE + 6;
   const x = Math.round(Math.min(P.cx + P.cw - w - 4, Math.max(P.cx + 4, P.gx + GW - w / 2))), y = P.sy + (lines.length > 1 ? 1 : 3);
   const n = Math.floor((G.t - b.t) * 30);
-  rect(c, x, y, w, h, PAL.ink); rect(c, x + 1, y + 1, w - 2, h - 2, b.g?.voice === 'fel' ? '#cfd9c0' : PAL.pale);
-  rect(c, x + w / 2, y + h, 4, 3, PAL.ink);
+  const E = '#241d16', F = b.g?.voice === 'fel' ? '#d3dcc0' : '#f3f0da', mx = Math.max(x + 6, Math.min(x + w - 12, P.gx + GW - 3));
+  rect(c, x + 2, y + h, w - 3, 1, 'rgba(4,8,8,0.4)');
+  rect(c, x + 2, y, w - 4, h, E); rect(c, x, y + 2, w, h - 4, E); rect(c, x + 1, y + 1, w - 2, h - 2, E); rect(c, x + 2, y + 1, w - 4, h - 2, F); rect(c, x + 1, y + 2, w - 2, h - 4, F); rect(c, x + 2, y + h - 2, w - 4, 1, mix(F, '#7a7a60', 0.35));
+  for (let i = 0; i < 5; i++) { rect(c, mx + (i >> 1), y + h - 1 + i, 7 - i, 1, E); if (i < 4) rect(c, mx + 1 + (i >> 1), y + h - 1 + i, 5 - i, 1, F); }
   let left = n;
   lines.forEach((ln, i) => { if (left <= 0) return; text(c, ln.slice(0, left), x + 5, y + 3 + i * LINE, { color: b.g?.voice === 'fel' ? PAL.red2 : PAL.ink }); left -= ln.length + 1; });
 }
 function drawKeyboard(c, x, y) {
-  panel(c, x, y, 48, 46, 'metal');
+  c.drawImage(tavla(), x - 1, y - 2);
   for (let i = 0; i < 8; i++) {
-    const kx = x + 6 + (i % 4) * 10, ky = y + 6 + Math.floor(i / 4) * 20;
-    rect(c, kx + 2, ky, 2, 2, PAL.brass2);
-    text(c, String(i + 1), kx + 1, ky + 3, { color: i === 5 ? PAL.red0 : PAL.sage });
-    const room = i + 1, taken = N.results.some((r) => r.give && r.g.room === room);
-    if (room === 6 || !taken) { rect(c, kx + 2, ky + 2, 1, 4, PAL.brass); rect(c, kx + 1, ky + 6, 3, 4, room === 6 ? PAL.red : PAL.brass); }
+    const kx = x + 3 + (i % 4) * 11, ky = y + 3 + Math.floor(i / 4) * 21, room = i + 1, taken = N.results.some((r) => r.give && r.g.room === room);
+    c.drawImage(krok(), kx + 2, ky);
+    if (room === 6 || !taken) c.drawImage(bricknyckel(room), kx, ky + 2); else text(c, String(room), kx + 5, ky + 8, { align: 'c', color: '#3f6a5e' });
   }
 }
 function drawBell(c, x, y, t) {
   const sw = N.bellSwing && t - N.bellSwing < 1.2 ? Math.round(Math.sin((t - N.bellSwing) * 30) * (1.2 - (t - N.bellSwing))) : 0;
-  const bc = decorNow('bell').c;
-  const B = sprite('bell' + bc[0], 16, 13, (k) => rows(k, ['.......##.......', '......#bb#......', '.......##.......', '.....######.....', '....#BBBBbb#....', '...#BBBBBBbb#...', '..#BBBBBBBBbb#..', '..#BBBBBBBBBb#..', '.#BBBBBBBBBBbb#.', '.##############.', '#wwwwwwwwwwwwww#', '################', '................'], { '#': PAL.ink, B: bc[0], b: bc[1], w: bc[2] }));
-  blit(c, B, x + sw, y);
+  blit(c, klocka(decorNow('bell').c), x + sw - 2, y);
+  if (N.bellSwing && t - N.bellSwing < 0.5) for (const s of [-1, 1]) for (let k = 0; k < 3; k++) rect(c, x + 8 + s * (12 + k * 2), y + 1 + k * 3, 1, 3, 'rgba(248,232,164,0.7)');
   hit(x - 2, y - 2, 20, 16, () => play('klocka', 0.5), { quiet: true });
 }
 function drawPhone(c, x, y, t) {
@@ -493,9 +495,8 @@ function drawPhone(c, x, y, t) {
   const dy = ring && Math.floor(t * 16) % 2 ? -2 : 0, dx = ring ? (Math.floor(t * 24) % 3) - 1 : 0;
   if (ring && Math.floor(t * 4) % 2) glow(c, x + 10, y + 6, 22, PAL.red0, 1.4);
   x += dx;
-  const Ph = sprite('telefon', 22, 13, (k) => rows(k, ['..################....', '.#rrrrrrrrrrrrrrrr#...', '#rr####rrrrrr####rr#..', '###..##########..###..', '....#rrrrrrrrrr#......', '...#rrrr#rr#rrrr#.....', '..#rrrrrrrrrrrrrr#....', '..#rr#r#r#r#r#rrr#....', '..#rrrrrrrrrrrrrr#....', '..################....', '......................', '......................', '......................'], { '#': PAL.ink, r: PAL.red }));
-  blit(c, Ph, x, y + dy);
-  rect(c, x + 7, y + 11 + dy, 1, 1, PAL.red0);
+  blit(c, telefon(), x - 1, y + 3 + dy);
+  if (ring) for (const s of [-1, 1]) for (let k = 0; k < 2; k++) if (Math.floor(t * 8 + k) % 2) rect(c, x + 13 + s * (16 + k * 3), y + 2 - k, 1, 6 + k * 2, '#ffb49a');
   if (ring) {
     hit(x - 10, y - 16, 38, 34, answer);
     // lappen: «Rum 6 ringer – tryck på telefonen», med sekunderna som är kvar
@@ -539,18 +540,13 @@ const LAKE_CALLS = [
 ];
 function drawMonitor(c, P, g, t) {
   const x = P.cx + 5, y = P.deskY - 44, w = 50, h = 40;
-  rect(c, x, y, w, h, PAL.ink); rect(c, x + 1, y + 1, w - 2, h - 2, '#2a3230');
-  const sx = x + 4, sy = y + 4, sw = w - 8, sh = h - 13;
-  rect(c, sx, sy, sw, sh, PAL.crt3);
-  // korridoren i perspektiv
-  c.fillStyle = PAL.crt2;
-  for (let i = 0; i < sh; i++) { const f = i / sh; const ww = Math.round(sw * (0.25 + 0.75 * Math.abs(f - 0.45) / 0.55)); if (f > 0.45) c.fillRect(Math.round(sx + (sw - ww) / 2), sy + i, ww, 1); }
-  rect(c, sx + sw / 2 - 5, sy + 6, 10, 8, PAL.crt2); rect(c, sx + 3, sy + 4, 3, 14, PAL.crt2); rect(c, sx + sw - 6, sy + 4, 3, 14, PAL.crt2);
-  if (g && g.cam && ['desk', 'arrive'].includes(N.phase)) { const col = PAL.crt0; rect(c, sx + sw / 2 - 1, sy + 7, 3, 3, col); rect(c, sx + sw / 2 - 2, sy + 10, 5, 7, PAL.crt1); }
+  c.drawImage(skarm(), x - 1, y - 1);
+  const sx = x + 3, sy = y + 3, sw = 42, sh = 27;
+  if (g && g.cam && ['desk', 'arrive'].includes(N.phase)) { const mx = sx + 18; rect(c, mx + 1, sy + 5, 5, 5, '#e4ffe0'); rect(c, mx, sy + 10, 7, 3, '#e4ffe0'); rect(c, mx - 1, sy + 12, 9, 9, '#b4dcae'); rect(c, mx + 1, sy + 21, 2, 4, '#b4dcae'); rect(c, mx + 4, sy + 21, 2, 4, '#b4dcae'); rect(c, mx + 2, sy + 7, 1, 1, '#14281c'); rect(c, mx + 4, sy + 7, 1, 1, '#14281c'); }
   if (N.flick && G.t - N.flick < 3) for (let k = 0; k < 6; k++) rect(c, sx, sy + ((t * 40 + k * 7) % sh), sw, 1, PAL.crt1);
-  for (let yy = sy; yy < sy + sh; yy += 2) rect(c, sx, yy, sw, 1, 'rgba(0,0,0,0.25)');
-  text(c, (L(['CAM ', 'KAM ']) + (N.cam2 ? 2 : 1)), x + 4, y + h - 9, { color: PAL.crt1 });
-  rect(c, x + w - 8, y + h - 7, 3, 3, Math.floor(t * 2) % 2 ? PAL.red0 : PAL.red2);
+  rect(c, sx, sy + (Math.floor(t * 9) % sh), sw, 1, 'rgba(210,255,210,0.14)');
+  text(c, (L(['CAM ', 'KAM ']) + (N.cam2 ? 2 : 1)), x + 4, y + h - 9, { color: '#efe0b8' });
+  rect(c, x + w - 9, y + h - 8, 5, 5, '#1c1410'); rect(c, x + w - 8, y + h - 7, 3, 3, Math.floor(t * 2) % 2 ? '#ff6a50' : '#6a1f1c');
   if (owns('toolbox')) hit(x, y, w, h, () => { N.cam2 = !N.cam2; play('kamera'); });
 }
 // extra kameran (verktygslådan): gästen bakifrån, skuggan syns utan lampa
@@ -560,13 +556,16 @@ function drawCam2(c, P, g) {
   panel(c, x - 2, y - 2, w + 4, h + 4, 'crt');
   rect(c, x, y, w, h, PAL.crt3);
   c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
-  if (g.shadow >= 1) { c.globalAlpha = 0.7; blit(c, silhouette(g, PAL.ink), x + 14, y + 2, 1); }
-  if (g.shadow >= 2) blit(c, silhouette(g, PAL.ink), x + 2, y + 2, 1);
-  c.globalAlpha = 1; blit(c, silhouette(g, PAL.crt1), x + 8, y + 4, 1, true);
+  if (g.shadow >= 1) { c.globalAlpha = 0.7; blit(c, silhouette(g, '#08120c', true), x + 14, y + 2); }
+  if (g.shadow >= 2) blit(c, silhouette(g, '#08120c', true), x + 2, y + 2);
+  c.globalAlpha = 1; c.drawImage(baksida(g), x + 8, y + 4);
   if (g.drip) for (let k = 0; k < 4; k++) rect(c, x + 16 + k * 5, y + 30 + ((G.t * 20 + k * 4) % 14), 1, 2, PAL.crt0);
   c.restore();
   text(c, L(['CAM 2', 'KAM 2']), x + 2, y + h - 9, { color: PAL.crt0 });
 }
+
+// gästen bakifrån i skärmens gröna toner (halva storleken)
+const baksida = (g) => sprite('bak' + g.seed, GW, GH, (k) => { k.drawImage(silhouette(g, '#8fb58a', true), 0, 0); k.globalCompositeOperation = 'source-atop'; rect(k, 24, 0, 16, GH, '#6c9468'); rect(k, 0, 8 + g.look.hy, 40, 9, '#5c845c'); rect(k, 12, 8 + g.look.hy, 6, 9, '#7aa676'); rect(k, 19, 24 + g.look.hy, 1, 50, '#4c724e'); rect(k, 8, 24 + g.look.hy, 3, 40, '#a9cfa0'); });
 
 // ---------- papperen: legitimation, bokningar, regler ----------
 // flikarnas och verktygens lägen (guiden pekar på dem)
@@ -577,9 +576,10 @@ function drawDocs(c, P, g) {
   const tabs = [['id', L(['ID', 'LEG'])], ['book', L(['BOOKINGS', 'BOKNING'])], ['rules', L(['RULES', 'REGLER'])]];
   tabs.forEach(([k, lab], i) => {
     const on = N.doc === k, [x, , w] = tabRect(P, i);
-    rect(c, x, docY, w, TH, PAL.ink); rect(c, x + 1, docY + 1, w - 2, TH - 1, on ? PAL.pale : PAL.d3);
-    if (!on) rect(c, x + 1, docY + 1, w - 2, 1, PAL.moss);
-    text(c, lab, x + w / 2, docY + Math.round((TH - 8) / 2), { align: 'c', color: on ? PAL.ink : PAL.sage2 });
+    const T = on ? ['#2a2a20', '#dfe5cb', '#f7f6e2', '#a8322f'] : ['#120d09', '#8a7a58', '#b8a67c', '#5e5138'];
+    rect(c, x + 2, docY, w - 4, TH, T[0]); rect(c, x, docY + 2, w, TH - 2, T[0]); rect(c, x + 2, docY + 1, w - 4, TH, T[1]); rect(c, x + 1, docY + 2, w - 2, TH - 1, T[1]); rect(c, x + 2, docY + 1, w - 4, 1, T[2]); rect(c, x + 1, docY + 3, 1, TH - 3, T[2]); rect(c, x + 5, docY + 4, w - 10, 1, T[3]);
+    if (!on) rect(c, x + 1, docY + TH - 3, w - 2, 3, '#6e6044');
+    text(c, lab, x + w / 2, docY + Math.round((TH - 7) / 2) + 1, { align: 'c', color: on ? PAL.ink : '#20180e' });
     if (k === 'rules' && newRules(N.n).length && !N.seenRules && !N.daily) dot(c, x + w - 7, docY - 2);
     hit(x, docY, w, TH, () => openDoc(k));
   });
@@ -594,7 +594,7 @@ function drawDocs(c, P, g) {
     const [tx, ty, tw] = toolRect(P, i);
     iconButton(c, tx + Math.floor((tw - 22) / 2), ty, ic, fn, o);
     if (globalThis.__ovf && textW(lab) > tw + 2) globalThis.__ovf.add(`verktyg ${tw}px: «${lab}» ${textW(lab)}px`);
-    text(c, lab, tx + tw / 2, ty + 24, { align: 'c', color: o.on ? PAL.brass0 : PAL.sage2 });
+    text(c, lab, tx + tw / 2, ty + 24, { align: 'c', color: o.on ? '#ffe9a0' : '#e6dcc0', outline: '#1c130d' });
     hit(tx, ty + 20, tw, 14, fn, { quiet: true });
   };
   tool(0, 'lamp', L(['LAMP', 'LAMPA']), toggleLamp, { on: N.lampOn, col: N.lampOn ? PAL.brass0 : PAL.pale });
@@ -635,8 +635,9 @@ function drawRules(c, x, y, w, h) {
 function drawId(c, x, y, w, h, g) {
   text(c, L(['HOLLOWMERE COUNTY · IDENTITY CARD', 'HOLLOWMERE LÄN · ID-KORT']), x + w / 2, y + 5, { align: 'c', color: PAL.red });
   const ps = hasGear('glass') ? 3 : 2, px = x + 8, py = y + 18;
-  rect(c, px - 1, py - 1, 14 * ps + 2, 16 * ps + 2, PAL.ink);
-  blit(c, photoSprite(g), px, py, ps);
+  rect(c, px - 2, py - 2, 14 * ps + 4, 16 * ps + 4, '#a9b593'); rect(c, px - 1, py - 1, 14 * ps + 2, 16 * ps + 2, '#2a2a20');
+  blit(c, photoSprite(g, ps / 2), px, py);
+  if (h > 120) { rect(c, x + w - 27, y + h - 27, 18, 18, '#cdd5b8'); rect(c, x + w - 25, y + h - 25, 14, 14, '#dfe5cb'); for (let i = 0; i < 5; i++) rect(c, x + w - 23 + i, y + h - 14 - i * 2, 10 - i * 2, 2, i % 2 ? '#a9b593' : '#b9c4a4'); }
   const fx = px + 14 * ps + 8, fw = x + w - fx - 6;
   const row = (lab, val, yy, mir) => {
     text(c, lab, fx, yy, { color: PAL.moss });
@@ -655,13 +656,6 @@ function drawId(c, x, y, w, h, g) {
   void fw;
 }
 // länets stämpel: en röd ring med en stjärna, lite sned
-function drawStamp(c, x, y) {
-  c.save(); c.globalAlpha = 0.9; c.fillStyle = '#c0392b';
-  for (let a = 0; a < 40; a++) { const v = (a / 40) * Math.PI * 2; for (const rr of [6, 5]) c.fillRect(Math.round(x + 6 + Math.cos(v) * rr), Math.round(y + 6 + Math.sin(v) * rr), 1, 1); }
-  c.fillRect(x + 6, y + 2, 1, 9); c.fillRect(x + 2, y + 6, 9, 1); c.fillRect(x + 4, y + 4, 5, 5);
-  c.fillStyle = '#e8d9c0'; c.fillRect(x + 5, y + 5, 3, 3);
-  c.restore();
-}
 function drawLedger(c, x, y, w, h, g) {
   text(c, L(['BOOKINGS · {0}', 'BOKNINGAR · {0}'], L(NIGHT_DATE(N.n), NIGHT_DAY(N.n))), x + 8, y + 5, { color: PAL.red });
   const sig = N.rules.includes('signature'), rh = sig ? 14 : 11;
@@ -694,17 +688,16 @@ function drawKnock(c, P) {
   const step = 0.8, i = Math.floor((G.t - k.t) / step), wait = G.t < k.t, active = k.state === 'show' && !wait ? k.seq[i % k.seq.length] : null;
   const head = wait ? L(['Listen! Someone is knocking …', 'Lyssna! Det knackar …']) : k.state === 'show' ? (k.reps > 1 && i >= k.seq.length ? L(['ONCE MORE – WATCH THE DOORS', 'EN GÅNG TILL – TITTA PÅ DÖRRARNA']) : L(['KNOCKING IN THE HALLWAY – WATCH THE DOORS', 'DET KNACKAR I KORRIDOREN – TITTA PÅ DÖRRARNA'])) : k.state === 'input' ? L(['LOCK THE DOORS IN THE SAME ORDER', 'LÅS DÖRRARNA I SAMMA ORDNING']) : k.state === 'win' ? L(['THE KNOCKING STOPS.', 'KNACKNINGARNA TYSTNAR.']) : L(['TOO LATE. A LIGHT GOES OUT.', 'FÖR SENT. ETT LJUS SLOCKNAR.']);
   para(c, head, x + 8, y + 7, w - 16, { color: k.state === 'fail' ? PAL.red0 : PAL.crt0, align: 'c' });
+  for (const rad of [0, 1]) c.drawImage(korridor(w - 8, 54, 7), x + 4, P.docY + 26 + rad * 54);
   for (const d of DOORS(P)) {
     const lit = (active === d.r && (G.t - k.t) % step < step * 0.7 && i < k.seq.length * k.reps) || (k.flash && k.flash.room === d.r && G.t - k.flash.t < 0.3);
-    rect(c, d.x, d.y, d.w, d.h, PAL.ink); rect(c, d.x + 1, d.y + 1, d.w - 2, d.h - 2, lit ? PAL.crt1 : PAL.crt3);
-    rect(c, d.x + 3, d.y + 3, d.w - 6, d.h - 6, lit ? PAL.crt0 : PAL.crt2);
-    rect(c, d.x + d.w - 8, d.y + d.h / 2, 2, 2, PAL.ink);
-    text(c, String(d.r), d.x + d.w / 2, d.y + 6, { align: 'c', color: d.r === 6 ? PAL.red : PAL.ink });
+    c.drawImage(gronDorr(d.w, d.h, !!lit, d.r === 6, false), d.x, d.y);
+    text(c, String(d.r), d.x + (d.w >> 1) + 1, d.y + 8, { align: 'c', color: d.r === 6 ? '#fff0d8' : '#12241a' });
+    if (lit) { glow(c, d.x + d.w / 2, d.y + d.h / 2, 30, '#d8ffd0', 0.9); for (let q = 0; q < 3; q++) { rect(c, d.x - 2 - q * 2, d.y + 14 + q * 2, 1, 10 - q * 3, '#d8f4cc'); rect(c, d.x + d.w + 1 + q * 2, d.y + 14 + q * 2, 1, 10 - q * 3, '#d8f4cc'); } }
     if (k.state === 'input') hit(d.x, d.y, d.w, d.h, () => knockTap(d.r), { quiet: true });
-    if (lit && d.r === active) { rect(c, d.x + 4, d.y + d.h - 12, 2, 6, PAL.ink); rect(c, d.x + 8, d.y + d.h - 10, 2, 4, PAL.ink); }
   }
   const done = k.input.length, total = k.seq.length;
-  for (let j = 0; j < total; j++) rect(c, x + w / 2 - total * 5 + j * 10, y + h - 14, 7, 7, j < done ? PAL.crt0 : PAL.crt2);
+  for (let j = 0; j < total; j++) { const lx = Math.round(x + w / 2 - total * 6 + j * 12), ly = y + h - 17; rect(c, lx, ly, 9, 9, '#0a1410'); rect(c, lx + 1, ly + 1, 7, 7, j < done ? '#8fd08a' : '#2c4a38'); if (j < done) { rect(c, lx + 1, ly + 1, 7, 1, '#e4ffdc'); rect(c, lx + 1, ly + 7, 7, 1, '#4c8a50'); } }
 }
 
 // ---------- s2: korridorkameran ----------
@@ -720,26 +713,25 @@ function drawCam(c, P) {
   // dörrarna fyller panelen (högre än i knackpusslet), med plats för fotspår under varje rad
   const rowH = Math.max(54, Math.floor((h - 30 - 18) / 2)), dw = Math.floor((w - 20) / 4);
   const doors = [1, 2, 3, 4, 5, 6, 7, 8].map((r, i) => ({ r, x: x + 10 + (i % 4) * dw + 3, y: y + 28 + Math.floor(i / 4) * rowH, w: dw - 6, h: rowH - 12 }));
+  for (const rad of [0, 1]) c.drawImage(korridor(w - 8, rowH, 12), x + 4, y + 26 + rad * rowH);
   for (const d of doors) {
     const o = sc[d.r - 1];
-    rect(c, d.x, d.y, d.w, d.h, PAL.ink); rect(c, d.x + 1, d.y + 1, d.w - 2, d.h - 2, PAL.crt3);
-    rect(c, d.x + 3, d.y + 3, d.w - 6, 5, o.lamp ? PAL.crt0 : PAL.ink);   // ljuset ovanför dörren
-    if (o.lamp) glow(c, d.x + d.w / 2, d.y + 5, 10, PAL.crt0, 0.35);
-    rect(c, d.x + 3, d.y + 9, d.w - 6, d.h - 12, PAL.crt2);
-    if (o.ajar) { rect(c, d.x + 3, d.y + 9, 6, d.h - 12, PAL.ink); if (Math.floor(G.t * 1.5) % 3) { rect(c, d.x + 5, d.y + 20, 1, 1, PAL.crt0); rect(c, d.x + 7, d.y + 20, 1, 1, PAL.crt0); } }
-    rect(c, d.x + d.w - 8, d.y + d.h / 2 + 2, 2, 2, PAL.ink);
-    text(c, String(d.r), d.x + d.w / 2, d.y + 11, { align: 'c', color: d.r === 6 ? PAL.red : PAL.ink });
-    rect(c, d.x + 3, d.y + d.h - 3, d.w - 6, 1, PAL.crt1);   // ljusstrimman under dörren
-    if (o.shadow) { rect(c, d.x + 5, d.y + d.h - 4, 5, 3, PAL.ink); rect(c, d.x + d.w - 12, d.y + d.h - 4, 5, 3, PAL.ink); rect(c, d.x + 4, d.y + d.h - 1, d.w - 8, 1, PAL.ink); }
-    if (o.sign) { rect(c, d.x + d.w - 11, d.y + d.h / 2 + 5, 7, 9, PAL.ink); rect(c, d.x + d.w - 10, d.y + d.h / 2 + 6, 5, 7, PAL.pale); rect(c, d.x + d.w - 9, d.y + d.h / 2 + 8, 3, 1, PAL.red); }
-    if (o.tray) { rect(c, d.x + 4, d.y + d.h - 7, 11, 3, PAL.ink); rect(c, d.x + 5, d.y + d.h - 6, 9, 1, PAL.pale2); rect(c, d.x + 7, d.y + d.h - 9, 3, 2, PAL.pale); }
-    if (o.steps) for (let s = 0; s < 4; s++) { const fx = d.x + 3 + s * Math.floor((d.w - 8) / 3), fy = d.y + d.h + 2 + (s % 2) * 4; rect(c, fx, fy, 4, 3, PAL.ink); rect(c, fx + 1, fy + 1, 2, 1, PAL.lake); }
+    c.drawImage(gronDorr(d.w, d.h - 7, false, d.r === 6, !!o.ajar), d.x, d.y + 7);
+    const lx = d.x + (d.w >> 1);   // lampan ovanför dörren
+    rect(c, lx - 5, d.y, 11, 6, '#0a1410'); rect(c, lx - 4, d.y + 1, 9, 4, o.lamp ? '#d8f4cc' : '#2c4a38'); if (o.lamp) { rect(c, lx - 3, d.y + 1, 7, 2, '#ffffff'); glow(c, lx, d.y + 6, 20, '#cfe8c8', 1.1); }
+    if (o.ajar && Math.floor(G.t * 1.5) % 3) { rect(c, d.x + 7, d.y + 26, 2, 1, '#e4ffdc'); rect(c, d.x + 11, d.y + 26, 2, 1, '#e4ffdc'); }
+    text(c, String(d.r), lx + 1, d.y + 15, { align: 'c', color: d.r === 6 ? '#fff0d8' : '#12241a' });
+    rect(c, d.x + 4, d.y + d.h - 2, d.w - 8, 1, '#a9cfa0');   // ljusstrimman under dörren
+    if (o.shadow) for (const fx of [d.x + 7, d.x + d.w - 15]) { rect(c, fx, d.y + d.h - 5, 8, 4, '#050b08'); rect(c, fx + 1, d.y + d.h - 6, 5, 1, '#050b08'); }
+    if (o.sign) { const qx = d.x + d.w - 17, qy = d.y + (d.h >> 1) + 2; rect(c, qx + 4, qy - 3, 1, 3, '#0a1410'); rect(c, qx, qy, 10, 13, '#0a1410'); rect(c, qx + 1, qy + 1, 8, 11, '#eef6d8'); rect(c, qx + 2, qy + 3, 6, 2, '#b8342e'); rect(c, qx + 2, qy + 7, 6, 1, '#5f7a5c'); rect(c, qx + 2, qy + 9, 4, 1, '#5f7a5c'); }
+    if (o.tray) { const qx = d.x + 3, qy = d.y + d.h - 5; rect(c, qx, qy, 18, 4, '#0a1410'); rect(c, qx + 1, qy + 1, 16, 2, '#cfe0bc'); rect(c, qx + 3, qy - 5, 5, 6, '#0a1410'); rect(c, qx + 4, qy - 4, 3, 5, '#eef6d8'); rect(c, qx + 10, qy - 2, 6, 3, '#0a1410'); rect(c, qx + 11, qy - 1, 4, 2, '#a9cfa0'); }
+    if (o.steps) for (let s = 0; s < 4; s++) { const fx = d.x + 3 + s * Math.floor((d.w - 8) / 3), fy = d.y + d.h + 1 + (s % 2) * 5; rect(c, fx, fy, 6, 3, '#07100c'); rect(c, fx + 1, fy + 1, 3, 1, '#8fd0c4'); rect(c, fx + 6, fy, 1, 1, '#07100c'); rect(c, fx + 6, fy + 2, 1, 1, '#07100c'); }
     if (k.state === 'find') hit(d.x, d.y, d.w, d.h, () => camTap(d.r), { quiet: true });
     if (end && d.r === k.room && Math.floor(G.t * 4) % 2) { const col = k.state === 'win' ? PAL.crt0 : PAL.red0; rect(c, d.x - 2, d.y - 2, d.w + 4, 2, col); rect(c, d.x - 2, d.y + d.h, d.w + 4, 2, col); rect(c, d.x - 2, d.y, 2, d.h, col); rect(c, d.x + d.w, d.y, 2, d.h, col); }
     if (k.state === 'fail' && k.tap === d.r && d.r !== k.room) text(c, '✗', d.x + d.w / 2, d.y + d.h / 2 - 4, { align: 'c', color: PAL.red0, scale: 2 });
   }
   if (k.state === 'static') for (let j = 0; j < 40; j++) rect(c, x + 4 + ((j * 53 + Math.floor(G.t * 90)) % (w - 8)), y + 24 + ((j * 29 + Math.floor(G.t * 70)) % (h - 30)), 6, 1, j % 2 ? PAL.crt0 : PAL.crt1);
-  for (let yy = y + 24; yy < y + h - 4; yy += 2) rect(c, x + 3, yy, w - 6, 1, 'rgba(0,0,0,0.12)');
+  rect(c, x + 4, y + 24 + (Math.floor(G.t * 26) % Math.max(1, h - 32)), w - 8, 2, 'rgba(210,255,210,0.07)');
   if (k.state === 'find') { const f = Math.max(0, 1 - (G.t - k.t) / 8); rect(c, x + 10, y + h - 12, w - 20, 4, PAL.crt3); rect(c, x + 10, y + h - 12, Math.round((w - 20) * f), 4, f < 0.3 ? PAL.red0 : PAL.crt0); }
   if (k.state === 'show' && !wait) { const f = Math.max(0, 1 - (G.t - k.t) / k.look); rect(c, x + 10, y + h - 12, Math.round((w - 20) * f), 4, PAL.crt1); }
 }

@@ -1,11 +1,12 @@
 // m12: bilden på regelkortet – rätt och fel bredvid varandra. Samma gäst två gånger (samma frö = samma utseende),
 // en gång som människa och en gång när hen bryter mot regeln, och bara det regeln handlar om visas.
 // Regler som bara syns i rörelse eller hörs (blinkar, andas, ekar, ringer, kameran, spegeln, rum 6) har ingen bild.
-import { PAL, rect } from './gfx.js';
+import { PAL, rect, glow } from './gfx.js';
 import { text, textW } from './font.js';
 import { L } from './i18n.js';
 import { YEAR } from './data.js';
-import { makeGuest, guestSprite, photoSprite, handSprite, silhouette, signature, headTop, rng, seedOf, GW, MARK } from './guests.js';
+import { makeGuest, guestSprite, guestSmall, faceSprite, photoSprite, handSprite, silhouette, signature, headTop, rng, seedOf, MARK } from './guests.js';
+import { marke, drawStamp } from './scen.js';
 
 const HAND = ['fingers', 'ring', 'frost', 'drip'], FACE = ['teeth', 'pupils', 'glow', 'weed', 'photo'], BODY = ['shadow', 'twoshadows', 'height'];
 const PAPER = ['expiry', 'born', 'mirror', 'stamp', 'signature', 'booking'];
@@ -25,41 +26,39 @@ function pair(k) {
   if (k === 'booking') b.booked = false;
   return (pairs[k] = [a, b]);
 }
-const crop = (c, img, sx, sy, sw, sh, dx, dy, s) => c.drawImage(img, sx, sy, sw, sh, dx, dy, sw * s, sh * s);
+const crop = (c, img, sx, sy, sw, sh, dx, dy) => c.drawImage(img, sx, sy, sw, sh, dx, dy, sw, sh);
 
 // en ruta: gästen g (ok = människa) i x,y,w×h
 function cell(c, k, g, ok, x, y, w, h) {
   const cx = x + Math.floor(w / 2);
   if (HAND.includes(k)) {
-    crop(c, handSprite(g), 0, 0, 16, 9, cx - 24, y + 10, 3);
-    if (k === 'drip' && !ok) { rect(c, cx - 18, y + h - 6, 34, 2, PAL.lake); for (const dx of [-12, 0, 10]) rect(c, cx + dx, y + 40, 1, 3, PAL.lake2); }
+    rect(c, x + 1, y + 25, w - 2, h - 26, '#573b29'); rect(c, x + 1, y + 24, w - 2, 1, '#fbeeb2'); rect(c, x + 1, y + 25, w - 2, 2, '#a88a3e'); rect(c, x + 1, y + 36, w - 2, 1, '#3e2a1d');
+    if (k === 'drip' && !ok) { rect(c, cx - 26, y + 36, 52, 5, '#2c5a5c'); rect(c, cx - 28, y + 37, 56, 3, '#2c5a5c'); rect(c, cx - 22, y + 37, 36, 1, '#8fd0c4'); }
+    c.drawImage(handSprite(g, 1.5), cx - 27, y + 6);
+    if (k === 'drip' && !ok) for (const [dx, dy] of [[-15, 33], [-1, 36], [12, 34]]) { rect(c, cx + dx, y + dy, 1, 2, '#8fd0c4'); rect(c, cx + dx, y + dy + 2, 2, 2, '#d4fff4'); }
   } else if (FACE.includes(k)) {
-    const top = Math.max(0, headTop(g) - 1), img = guestSprite(g, { talk: k === 'teeth' });
-    if (k === 'photo') { crop(c, img, 12, top, 16, 20, cx - 34, y + 4, 2); rect(c, cx + 3, y + 5, 30, 34, PAL.ink); crop(c, photoSprite(g), 0, 0, 14, 16, cx + 4, y + 6, 2); }
-    else if (k === 'weed') crop(c, img, 10, top + 6, 20, 22, cx - 20, y + 2, 2);
+    if (k === 'photo') { const top = Math.max(0, headTop(g) * 2 - 2); crop(c, guestSprite(g, {}), 24, top, 32, 40, cx - 34, y + 3); rect(c, cx + 2, y + 5, 32, 36, '#a9b593'); rect(c, cx + 3, y + 6, 30, 34, '#2a2a20'); c.drawImage(photoSprite(g), cx + 4, y + 7); }
+    else if (k === 'weed') { const top = Math.max(0, headTop(g) * 2 - 2); crop(c, guestSprite(g, {}), 14, top, 52, 42, cx - 26, y + 1); }
     else {
       // närbild av ansiktet: ögonen och munnen (ögon som lyser syns mot mörker)
-      const fy = 8 + g.look.hy;
-      if (k === 'glow') rect(c, x + 1, y + 1, w - 2, h - 2, '#141c1c');
-      if (k === 'glow') c.globalAlpha = 0.55;
-      crop(c, img, 13, fy, 14, 14, cx - 21, y + 1, 3);
-      c.globalAlpha = 1;
-      if (k === 'glow' && !ok) { const ey = y + 1 + 5 * 3; rect(c, cx - 21 + 3 * 3, ey, 6, 3, '#dff58a'); rect(c, cx - 21 + 8 * 3, ey, 6, 3, '#dff58a'); }
+      if (k === 'glow') { rect(c, x + 1, y + 1, w - 2, h - 2, '#141c1c'); c.globalAlpha = 0.5; }
+      crop(c, faceSprite(g, { talk: k === 'teeth' }), 0, 5, 42, 43, cx - 21, y + 1); c.globalAlpha = 1;
+      if (k === 'glow' && !ok) for (const ex of [4, 14]) { const ax = cx - 21 + 3 + Math.round(ex * 1.5), ay = y + 1 + 6 + 15 - 5; glow(c, ax + 4, ay + 2, 10, '#dff58a', 2); rect(c, ax, ay, 9, 4, '#dff58a'); rect(c, ax + 3, ay, 3, 2, '#ffffff'); }
     }
   } else if (BODY.includes(k)) {
-    const top = Math.max(0, headTop(g) - 2), img = guestSprite(g, {});
     c.save(); c.beginPath(); c.rect(x + 1, y + 1, w - 2, h - 2); c.clip();
     if (k === 'height') {
-      // hela gästen i halv storlek mot mässingsmärket
-      const gx = cx - 10, gy = y + 4;
-      rect(c, gx - 6, gy, 2, h - 8, PAL.brass3); rect(c, gx - 8, gy + Math.round(MARK / 2), 26, 1, PAL.brass);
-      c.drawImage(img, 0, 0, GW, 78, gx, gy, GW / 2, 39);
+      // halva storleken: huvudet mot mässingsmärket
+      const gx = cx - 16, gy = y + 3; rect(c, gx - 8, y + 1, 5, h - 2, '#8c6e2e'); rect(c, gx - 8, y + 1, 1, h - 2, '#e0c668'); for (let yy = y + 5; yy < y + h; yy += 5) rect(c, gx - 3, yy, 3, 1, '#8c6e2e');
+      c.drawImage(guestSmall(g), gx, gy); c.drawImage(marke(), gx - 10, gy + MARK - 2);
     } else {
-      c.globalAlpha = 0.6;
-      if (g.shadow >= 1) crop(c, silhouette(g, PAL.ink), 4, top, 32, 44, cx - 10, y + 2, 1);
-      if (g.shadow >= 2) crop(c, silhouette(g, PAL.ink), 4, top, 32, 44, cx - 26, y + 1, 1);
+      const top = Math.max(0, headTop(g) - 2);
+      rect(c, x + 1, y + 1, w - 2, h - 2, '#b8b088'); rect(c, x + 6, y + 1, w - 12, h - 2, '#ded6a8');
+      c.globalAlpha = 0.72;
+      if (g.shadow >= 1) crop(c, silhouette(g, '#1a1c1a', true), 0, top, 40, 44, cx - 9, y + 2);
+      if (g.shadow >= 2) crop(c, silhouette(g, '#1a1c1a', true), 0, top, 40, 44, cx - 33, y + 1);
       c.globalAlpha = 1;
-      crop(c, img, 4, top, 32, 44, cx - 18, y + 4, 1);
+      crop(c, guestSmall(g), 0, top, 40, 44, cx - 21, y + 5);
     }
     c.restore();
   } else {
@@ -70,8 +69,8 @@ function cell(c, k, g, ok, x, y, w, h) {
     else if (k === 'born') { lab(L(['BORN', 'FÖDD'])); text(c, String(ok ? 1934 : 1871), cx, mid + 11, { align: 'c', color: PAL.ink }); }
     else if (k === 'mirror') { lab(L(['NAME', 'NAMN'])); const s = g.name; if (ok) text(c, s, cx, mid + 11, { align: 'c', color: PAL.ink }); else { const tw = textW(s); c.save(); c.translate(cx * 2, 0); c.scale(-1, 1); text(c, s, cx - tw / 2, mid + 11, { color: PAL.ink }); c.restore(); } }
     else if (k === 'stamp') {
-      rect(c, cx - 15, y + 5, 30, 34, PAL.ink); crop(c, photoSprite(g), 0, 0, 14, 16, cx - 14, y + 6, 2);
-      if (ok) { c.save(); c.globalAlpha = 0.9; c.fillStyle = '#c0392b'; for (let a2 = 0; a2 < 40; a2++) { const v = (a2 / 40) * Math.PI * 2; for (const rr of [6, 5]) c.fillRect(Math.round(cx + 10 + Math.cos(v) * rr), Math.round(y + 34 + Math.sin(v) * rr), 1, 1); } c.fillRect(cx + 8, y + 32, 5, 5); c.restore(); }
+      rect(c, cx - 16, y + 4, 32, 36, '#a9b593'); rect(c, cx - 15, y + 5, 30, 34, '#2a2a20'); c.drawImage(photoSprite(g), cx - 14, y + 6);
+      if (ok) drawStamp(c, cx + 6, y + 25);
     } else if (k === 'signature') {
       text(c, L(['ID', 'LEG']), x + 5, y + 8, { color: PAL.moss }); signature(c, g.sig, x + 22, y + 6, Math.min(50, w - 28), 9, PAL.ink);
       text(c, L(['BOOKINGS', 'BOKNING']).slice(0, 3), x + 5, y + 26, { color: PAL.moss }); signature(c, g.bookSig, x + 22, y + 24, Math.min(50, w - 28), 9, PAL.ink);
@@ -87,11 +86,11 @@ export function ruleArt(c, k, x, y, w) {
   if (!hasArt(k)) return 0;
   const [a, b] = pair(k), cw = Math.floor((w - 6) / 2), h = ART_H - 8;
   [[a, true, x], [b, false, x + cw + 6]].forEach(([g, ok, bx]) => {
-    rect(c, bx, y, cw, h, PAL.ink); rect(c, bx + 1, y + 1, cw - 2, h - 2, ok ? '#d9e3c9' : '#ead7c8');
+    rect(c, bx + 1, y - 1, cw - 2, h + 2, ok ? '#3f6e48' : '#96302c'); rect(c, bx - 1, y + 1, cw + 2, h - 2, ok ? '#3f6e48' : '#96302c'); rect(c, bx, y, cw, h, '#1f1a14'); rect(c, bx + 1, y + 1, cw - 2, h - 2, ok ? '#e4ead2' : '#f0dece');
     c.save(); c.beginPath(); c.rect(bx + 1, y + 1, cw - 2, h - 2); c.clip();
     cell(c, k, g, ok, bx, y, cw, h);
     c.restore();
-    rect(c, bx + cw - 13, y + 2, 11, 11, ok ? PAL.crt2 : PAL.red); text(c, ok ? '✓' : '✗', bx + cw - 8, y + 3, { align: 'c', color: PAL.white });
+    rect(c, bx + cw - 14, y + 1, 13, 13, '#1f1a14'); rect(c, bx + cw - 13, y + 2, 11, 11, ok ? '#4f8a58' : '#b8342e'); rect(c, bx + cw - 13, y + 2, 11, 1, ok ? '#a8d29c' : '#ee9076'); text(c, ok ? '✓' : '✗', bx + cw - 8, y + 3, { align: 'c', color: PAL.white });
   });
   return ART_H;
 }

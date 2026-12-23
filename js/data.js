@@ -264,8 +264,8 @@ export const GEAR = {
   battery: { cost: 90, icon: 'lamp', name: ['Stronger lamp', 'Starkare lampa'], what: ['One more bar of light every night.', 'Ett streck ljus till varje natt.'] },
   coffee: { cost: 60, icon: 'coffee', name: ['Coffee machine', 'Kaffebryggare'], what: ['Once a night: a cup brings back one bar of light.', 'En gång per natt: en kopp ger tillbaka ett streck ljus.'] },
   camera: { cost: 120, icon: 'camera', name: ['New camera', 'Ny kamera'], what: ['A sharper hallway camera: the knocks are shown twice.', 'Skarpare korridorkamera: knackningarna visas två gånger.'] },
-  glass: { cost: 80, icon: 'info', name: ['Magnifier', 'Förstoringsglas'], what: ['The ID photo and the guest\'s hand are shown larger.', 'Fotot på legitimationen och gästens hand visas större.'] },
-  radio: { cost: 40, icon: 'music', name: ['Old radio', 'Gammal radio'], what: ['Company through the night. The calls from room 6 come clearer.', 'Sällskap genom natten. Samtalen från rum 6 hörs tydligare.'] },
+  glass: { cost: 80, icon: 'glass', name: ['Magnifier', 'Förstoringsglas'], what: ['The ID photo and the guest\'s hand are shown larger.', 'Fotot på legitimationen och gästens hand visas större.'] },
+  radio: { cost: 40, icon: 'radio', name: ['Old radio', 'Gammal radio'], what: ['Company through the night. The calls from room 6 come clearer.', 'Sällskap genom natten. Samtalen från rum 6 hörs tydligare.'] },
 };
 export const GEAR_ORDER = ['battery', 'coffee', 'glass', 'camera', 'radio'];
 

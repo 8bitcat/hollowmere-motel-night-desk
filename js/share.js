@@ -4,6 +4,7 @@ import { PAL, rect, blit, glow, fog } from './gfx.js';
 import { text } from './font.js';
 import { L } from './i18n.js';
 import { guestSprite } from './guests.js';
+import { vagg, disk, klocka } from './scen.js';
 import { streakNow, today } from './state.js';
 import { APP_STORE_ID } from './config.js';
 
@@ -13,12 +14,11 @@ export function shareText(d) {
 export function shareCanvas(d) {
   const W = 216, H = 216, k = document.createElement('canvas'); k.width = W; k.height = H;
   const c = k.getContext('2d'); c.imageSmoothingEnabled = false;
-  rect(c, 0, 0, W, H, PAL.ink);
-  for (let x = 3; x < W; x += 7) rect(c, x, 0, 1, H, PAL.d2);
+  c.drawImage(vagg(W, 222, ['#1d2826', '#26332f'], false), 0, 0);
   fog(c, 0, 40, W, 140, 3.3, 0.3);
   glow(c, W / 2, 100, 60, PAL.pale, 1.2);
-  blit(c, guestSprite(d.g, {}), W / 2 - 40, 30, 2);
-  rect(c, 0, 150, W, 66, '#3a2c22'); rect(c, 0, 150, W, 2, PAL.brass);
+  blit(c, guestSprite(d.g, {}), W / 2 - 40, 30);
+  c.drawImage(disk(W, 66), 0, 150); c.drawImage(klocka(['#c8b45a', '#efe0a0', '#5e5124']), 158, 140);
   text(c, 'HOLLOWMERE', W / 2, 10, { align: 'c', scale: 2, color: PAL.pale, outline: PAL.ink });
   text(c, L(['Did you let them in?', 'Släppte du in hen?']), W / 2, 162, { align: 'c', color: PAL.white, scale: 1, outline: PAL.ink });
   text(c, d.ok ? L(['I got it right.', 'Jag gjorde rätt.']) : L(['I got it wrong …', 'Jag gjorde fel …']), W / 2, 178, { align: 'c', color: d.ok ? PAL.crt0 : PAL.red0, outline: PAL.ink });

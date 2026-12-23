@@ -1,6 +1,6 @@
 // Startskärmen (motellet i dimman), gästboken (nätterna 1–20 + arkivet) och alla rutor: nattens nya regel, berättelsen,
 // gryningen, mörkret, paus, butiken och förrådet, dagens gåva, dagens gäst, kompisar, inställningar, fler spel, slut.
-import { V, PAL, rect, panel, icon, glow, fog, rain, blit, sprite, rows } from './gfx.js';
+import { V, PAL, rect, panel, icon, glow, fog, rain, blit, sprite } from './gfx.js';
 import { text, para, textW, LINE, wrap } from './font.js';
 import { hit, button, iconButton, modal, scroll, endScroll, dot, scrollTo } from './ui.js';
 import { G, say1 } from './app.js';
@@ -12,7 +12,9 @@ import { buy, restore, priceText, canBuy, priceKnown } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { vanner } from './vanner.js';
 import { startNight, N, quitNight, replyCall } from './night.js';
-import { guestSprite, photoSprite, GW, makeGuest, makeNight, rng, seedOf, silhouette } from './guests.js';
+import { guestSprite, guestSmall, photoSmall, headTop, GW, makeGuest, makeNight, rng, seedOf, silhouette } from './guests.js';
+import { rumsdorr, motellet, brygga, tapet, sak, issjo, klocka, vagg } from './scen.js';
+import { half } from './kit.js';
 import { gcAvailable, gcShow } from './gamecenter.js';
 import { VERSION, APP_STORE_ID, WEB } from './config.js';
 import { ruleArt, hasArt, ART_H } from './ruleart.js';
@@ -51,56 +53,24 @@ export function playStorm() {
 export function playDaily() { if (dailyDone()) { G.show('dailydone'); return; } startNight(0, { daily: true }); }
 
 // ---------- startskärmen: motellet i dimman ----------
-function motel(c, x, y, w, h, t) {
-  // himmel i band
-  const sky = [PAL.ink, '#121a1a', PAL.d1, PAL.d2];
-  sky.forEach((col, i) => rect(c, x, y + Math.round(i * h * 0.12), w, Math.ceil(h * 0.12) + 1, col));
-  rect(c, x, y + h * 0.48, w, h * 0.52, PAL.d2);
-  for (let i = 0; i < 18; i++) { const hh = (i * 2654435761) >>> 0; if ((t * 0.7 + i) % 9 > 0.3) rect(c, x + hh % w, y + (hh >> 8) % Math.round(h * 0.3), 1, 1, PAL.sage); }
-  glow(c, x + w * 0.8, y + 18, 12, PAL.pale, 0.8); rect(c, x + w * 0.8 - 3, y + 15, 6, 6, PAL.pale2);
-  // träd i silhuett
-  for (let i = 0; i < 9; i++) { const tx = x + i * (w / 8) - 6, th = 30 + ((i * 37) % 22); for (let k = 0; k < th; k += 3) rect(c, tx + 6 - k / 5, y + h * 0.5 - th + k, k / 2.5 + 2, 3, PAL.ink); }
-  // motellet: en låg länga med åtta dörrar och receptionen till vänster
-  const by = y + h * 0.5, bw = Math.round(w * 0.86), bx = Math.round(x + (w - bw) / 2);
-  rect(c, bx - 4, by - 30, bw + 8, 4, PAL.moss); rect(c, bx, by - 26, bw, 30, PAL.d3);
-  rect(c, bx, by - 26, 46, 30, '#2e3d38');
-  const off = Math.floor((t * 0.3) % 8);
-  rect(c, bx + 8, by - 18, 30, 12, PAL.brass2); glow(c, bx + 23, by - 12, 26, PAL.brass, 0.9); rect(c, bx + 9, by - 17, 28, 10, PAL.brass0);
-  for (let i = 0; i < 8; i++) {
-    const dx = bx + 54 + i * Math.floor((bw - 60) / 8);
-    const fix = roomDone(i + 1) && i !== 5;   // s5: rustade rum får ny dörr och tänd lampa (rum 6 är rött igen nästa morgon)
-    rect(c, dx, by - 20, 9, 20, PAL.ink); rect(c, dx + 1, by - 19, 7, 19, i === 5 ? PAL.red2 : fix ? '#3d5a4f' : PAL.d1);
-    if (fix) { rect(c, dx + 1, by - 19, 7, 1, PAL.brass2); rect(c, dx + 6, by - 10, 1, 2, PAL.brass0); }
-    text(c, String(i + 1), dx + 3, by - 30 + 1, { color: i === 5 ? PAL.red0 : fix ? PAL.brass0 : PAL.sage });
-    if (fix || ((i === 2 || i === 6) && Math.floor(t * 0.5 + i) % 5)) { rect(c, dx + 11, by - 17, 5, 5, PAL.brass); glow(c, dx + 13, by - 15, 8, PAL.brass, fix ? 0.8 : 0.6); }
-    if (fix && i === 4) { rect(c, dx + 10, by - 11, 7, 2, PAL.moss); rect(c, dx + 11, by - 13, 1, 2, PAL.red0); rect(c, dx + 14, by - 13, 1, 2, PAL.brass0); }
-    if (i === 5 && off === 3) rect(c, dx + 2, by - 16, 5, 6, PAL.pale2);
-  }
-  // skylten: HOLLOWMERE och ett blinkande LEDIGT/VACANCY
-  const sx = bx + 4, sy = by - 66;
-  rect(c, sx + 18, sy + 20, 2, 16, PAL.ink);
-  panel(c, sx, sy, 60, 22, 'metal');
-  text(c, 'MOTEL', sx + 30, sy + 6, { align: 'c', color: PAL.crt0 });
-  const vac = roomsDone() >= ROOMS.length || Math.floor(t * 1.4) % 7 !== 0;   // s5: alla rum klara → skylten slutar blinka
-  text(c, L(['VACANCY', 'LEDIGT']), sx + 30, sy + 26 + 0, { align: 'c', color: vac ? PAL.red0 : PAL.red2, outline: PAL.ink });
-  if (vac) glow(c, sx + 30, sy + 30, 18, PAL.red0, 0.8);
-  // sjön med spegling och dimma
-  const ly = by + 8;
-  rect(c, x, ly, w, y + h - ly, '#16302c');
-  for (let i = 0; i < 12; i++) { const yy = ly + 3 + i * 4, xx = x + ((i * 53 + Math.floor(t * 6)) % w); rect(c, xx, yy, 8 + (i % 3) * 4, 1, PAL.lake); }
-  rect(c, bx + 9, ly + 3, 28, 1, PAL.brass2); rect(c, bx + 12, ly + 7, 22, 1, PAL.brass3);
-  fog(c, x, y + h * 0.3, w, h * 0.7, t, 0.26);
-  hit(bx, by - 30, bw, 34, () => G.show('rooms'), { quiet: true });   // s5: tryck på motellet → rummen
+// s5: rustade rum får ny dörr och tänd lampa (rum 6 är rött igen nästa morgon); alla klara → skylten slutar blinka
+function motel(c, w, topp, h, t) {
+  const rum = ROOMS.map((_, i) => (roomDone(i + 1) ? 1 : 0)), vac = roomsDone() >= ROOMS.length || Math.floor(t * 1.4) % 7 !== 0;
+  while (rum.length < 8) rum.push(roomDone(rum.length + 1) ? 1 : 0);
+  const { bx, by, bw } = motellet(c, w, topp, h, { rum, vac, skylt: L(['VACANCY', 'LEDIGT']), t });
+  fog(c, 0, by - 26, w, topp + h - by + 26, t, 0.3);
+  hit(bx, by - 36, bw, 40, () => G.show('rooms'), { quiet: true });   // tryck på motellet → rummen
 }
 export function drawHome(c) {
   const t = G.t, cx = V.cx, cw = V.cw;
   rect(c, 0, 0, V.W, V.H, PAL.ink);
   const mh = Math.round(Math.min(220, V.H * 0.46));
-  motel(c, 0, V.top, V.W, mh, t);
+  motel(c, V.W, V.top, mh, t);
+  c.drawImage(brygga(V.W, V.H - V.top - mh), 0, V.top + mh);
   // logga
   const ly = V.top + 14;
-  text(c, 'HOLLOWMERE', V.W / 2, ly, { align: 'c', scale: 2, color: PAL.pale, outline: PAL.ink });
-  text(c, L(['MOTEL · NIGHT DESK', 'MOTEL · NATTPORTIER']), V.W / 2, ly + 22, { align: 'c', color: PAL.brass, outline: PAL.ink });
+  text(c, 'HOLLOWMERE', V.W / 2, ly, { align: 'c', scale: 2, color: '#f6ecc4', outline: '#2a1a18' });
+  text(c, L(['MOTEL · NIGHT DESK', 'MOTEL · NATTPORTIER']), V.W / 2, ly + 22, { align: 'c', color: '#ecca6c', outline: '#1c1412' });
   // lönen och sviten
   icon(c, 'key', cx + 4, V.top + mh - 20, PAL.brass, PAL.brass2); text(c, `${S.pay}`, cx + 21, V.top + mh - 16, { color: PAL.brass0, outline: PAL.ink });
   const nr = nextRoom();   // s5: lönen har ett mål – nästa rum
@@ -114,7 +84,7 @@ export function drawHome(c) {
   button(c, cx + 8, y, cw - 16, 34, '', () => playCurrent(), { kind: 'brass' });
   icon(c, paid ? 'lock' : 'moon', cx + 18, y + 8, PAL.ink, PAL.brass);
   text(c, L(['TAKE THE NIGHT SHIFT', 'TA NATTSKIFTET']), cx + 40, y + 7, { color: PAL.ink });
-  text(c, sub, cx + 40, y + 19, { color: PAL.brass3 });
+  text(c, sub, cx + 40, y + 19, { color: '#46360f' });
   y += 40;
   // dagens gäst
   button(c, cx + 8, y, cw - 16, 26, dailyDone() ? L(['Daily guest ✓', 'Dagens gäst ✓']) : L(['Daily guest', 'Dagens gäst']), playDaily, { kind: 'crt', icon: 'bell', dot: !dailyDone() });
@@ -140,7 +110,7 @@ export function drawHome(c) {
   items.forEach(([ic, lab, fn, d], i) => {
     const x = cx + 8 + i * iw + Math.floor((iw - 26) / 2);
     iconButton(c, x, y, ic, fn, { size: 26, dot: d });
-    text(c, lab, x + 13, y + 30 + (trapp && i % 2 ? 9 : 0), { align: 'c', color: PAL.sage2 });
+    text(c, lab, x + 13, y + 30 + (trapp && i % 2 ? 9 : 0), { align: 'c', color: '#d5dcc2', outline: '#101716' });
   });
   y += trapp ? 54 : 46;
   // händelsen (Sjöflygeln öppnar, stormnatten) i stället för nästa mål medan den pågår
@@ -156,7 +126,7 @@ export function drawHome(c) {
     panel(c, cx + 8, y, cw - 16, 26, 'brass');
     icon(c, 'star', cx + 12, y + 5, PAL.ink, PAL.brass0);
     para(c, L(EVENT.name) + ' · ' + L(['until {0}', 'till {0}'], EVENT.to.slice(5).replace('-', '/')), cx + 30, y + 4, cw - 44, { color: PAL.ink });
-    text(c, L(['Double wages in the Lake Wing', 'Dubbel lön i Sjöflygeln']), cx + 30, y + 15, { color: PAL.brass3 });
+    text(c, L(['Double wages in the Lake Wing', 'Dubbel lön i Sjöflygeln']), cx + 30, y + 15, { color: '#46360f' });
     hit(cx + 8, y, cw - 16, 26, () => G.show('event'));
   } else if (y + 26 < V.H - V.bot - 14) {
     panel(c, cx + 8, y, cw - 16, 26, 'metal');
@@ -193,7 +163,7 @@ function homeCards() {
   if (nr && S.pay >= nr.cost) out.push((c, x, y, w) => {
     panel(c, x, y, w, 26, 'brass'); icon(c, 'key', x + 4, y + 5, PAL.ink, PAL.brass0);
     text(c, fit(L(['Renovate room {0} · {1}', 'Rusta rum {0} · {1}'], nr.room, nr.cost), w - 30), x + 24, y + 4, { color: PAL.ink });
-    text(c, fit(L(['+{0} rent after every night', '+{0} i hyra efter varje natt'], ROOM_RENT), w - 30), x + 24, y + 15, { color: PAL.brass3 });
+    text(c, fit(L(['+{0} rent after every night', '+{0} i hyra efter varje natt'], ROOM_RENT), w - 30), x + 24, y + 15, { color: '#46360f' });
     dot(c, x + w - 5, y - 2);
     hit(x, y, w, 26, () => G.show('rooms'));
   });
@@ -220,10 +190,9 @@ export function newTag(c, x, y, right = false) { const on = Math.floor(G.t * 2) 
 // ---------- gästboken: nätterna och arkivet ----------
 export function drawBook(c) {
   const cx = V.cx, cw = V.cw;
-  rect(c, 0, 0, V.W, V.H, PAL.d1);
-  for (let x = 3; x < V.W; x += 7) rect(c, x, 0, 1, V.H, PAL.d2);
+  c.drawImage(tapet(V.W, V.H), 0, 0);
   iconButton(c, cx + 6, V.top + 6, 'back', () => G.go('home'));
-  text(c, L(['THE GUESTBOOK', 'GÄSTBOKEN']), V.W / 2, V.top + 12, { align: 'c', color: PAL.pale });
+  text(c, L(['THE GUESTBOOK', 'GÄSTBOKEN']), V.W / 2, V.top + 12, { align: 'c', color: PAL.pale, outline: '#0f1716' });
   const y0 = V.top + 36, h = V.H - V.bot - y0 - 4;
   const cols = 4, cwid = Math.floor((cw - 16) / cols), ch = 44;
   const rowsN = Math.ceil(LAST_NIGHT / cols);
@@ -251,7 +220,7 @@ export function drawBook(c) {
   }
   // arkivet: fem slut och hemliga natten
   let y = y0 + rowsN * ch + 6 - off;
-  text(c, L(['THE ARCHIVE · ENDINGS', 'ARKIVET · SLUTEN']), V.W / 2, y, { align: 'c', color: PAL.brass });
+  text(c, L(['THE ARCHIVE · ENDINGS', 'ARKIVET · SLUTEN']), V.W / 2, y, { align: 'c', color: PAL.brass, outline: '#0f1716' });
   y += 14;
   // fem slut och det dolda sjätte (s3), tre per rad (1.2: bredare rutor så att långa ord på alla 15 språk får plats)
   const ew = Math.floor((cw - 16) / 3), erows = Math.ceil(BOOK_ENDINGS.length / 3), y0e = y;
@@ -268,10 +237,10 @@ export function drawBook(c) {
   y += 32;
   button(c, cx + 8, y, cw - 16, 26, endlessOpen() ? L(['Endless shift · best {0}', 'Oändligt skift · bäst {0}'], S.endless?.best || 0) : L(['Endless shift · after night 7', 'Oändligt skift · efter natt 7']), () => playEndless(), { kind: endlessOpen() ? 'brass' : 'dark', icon: endlessOpen() ? 'moon' : 'lock' });
   y += 32;
-  text(c, L(['Perfect nights: {0} · Calls answered: {1}', 'Felfria nätter: {0} · Besvarade samtal: {1}'], perfectNights(), S.calls), V.W / 2, y, { align: 'c', color: PAL.sage });
+  text(c, L(['Perfect nights: {0} · Calls answered: {1}', 'Felfria nätter: {0} · Besvarade samtal: {1}'], perfectNights(), S.calls), V.W / 2, y, { align: 'c', color: PAL.sage2, outline: '#0f1716' });
   y += 18;
   // Sjöflygeln: nätterna 22–29
-  text(c, L(['THE LAKE WING', 'SJÖFLYGELN']), V.W / 2, y, { align: 'c', color: '#9fd0dc' });
+  text(c, L(['THE LAKE WING', 'SJÖFLYGELN']), V.W / 2, y, { align: 'c', color: '#9fd0dc', outline: '#0f1716' });
   if (!S.seen.lakeVisit) newTag(c, V.W / 2 + textW(L(['THE LAKE WING', 'SJÖFLYGELN'])) / 2 + 4, y - 1);
   y += 14;
   for (let n = LAKE_FIRST; n <= LAKE_LAST; n++) {
@@ -286,7 +255,7 @@ export function drawBook(c) {
   }
   y += 2 * ch + 8;
   // Sjöregistret: 25 varelser
-  text(c, L(['THE LAKE REGISTER · {0}/{1}', 'SJÖREGISTRET · {0}/{1}'], regCount(), REGISTER_ORDER.length), V.W / 2, y, { align: 'c', color: PAL.brass });
+  text(c, L(['THE LAKE REGISTER · {0}/{1}', 'SJÖREGISTRET · {0}/{1}'], regCount(), REGISTER_ORDER.length), V.W / 2, y, { align: 'c', color: PAL.brass, outline: '#0f1716' });
   y += 14;
   const rw = Math.floor((cw - 16) / 5);
   REGISTER_ORDER.forEach((k, i) => {
@@ -295,25 +264,25 @@ export function drawBook(c) {
     panel(c, x, yy, rw - 3, 46, has ? 'paper' : 'metal');
     c.save(); c.beginPath(); c.rect(x + 2, yy + 2, rw - 7, 42); c.clip();
     const g = regGuest(k);
-    blit(c, has ? guestSprite(g, { glow: k === 'glow' }) : silhouette(g, PAL.d3), x + Math.floor((rw - 3) / 2) - 20, yy + 2 - (g.look.hy > 0 ? 2 : -8), 1);
+    blit(c, has ? guestSmall(g, { glow: k === 'glow' }) : silhouette(g, PAL.d3, true), x + Math.floor((rw - 3) / 2) - 20, yy + 2 - (g.look.hy > 0 ? 2 : -8), 1);
     c.restore();
     if (!has) text(c, '?', x + (rw - 3) / 2, yy + 20, { align: 'c', color: PAL.moss2 });
     hit(x, yy, rw - 3, 46, () => G.show('regentry', { k }));
   });
   y += 5 * 50 + 6;
   // hittegodset: 12 saker
-  text(c, L(['LOST & FOUND · {0}/{1}', 'HITTEGODS · {0}/{1}'], lostCount(), LOST_ORDER.length), V.W / 2, y, { align: 'c', color: PAL.brass });
+  text(c, L(['LOST & FOUND · {0}/{1}', 'HITTEGODS · {0}/{1}'], lostCount(), LOST_ORDER.length), V.W / 2, y, { align: 'c', color: PAL.brass, outline: '#0f1716' });
   y += 14;
   const lw = Math.floor((cw - 16) / 6);
   LOST_ORDER.forEach((k, i) => {
     const x = cx + 8 + (i % 6) * lw, yy = y + Math.floor(i / 6) * 40, has = !!S.lost[k];
     panel(c, x, yy, lw - 3, 36, has ? 'paper' : 'metal');
-    if (has) blit(c, lostSprite(k), x + Math.floor((lw - 3) / 2) - 10, yy + 4, 2); else text(c, '?', x + (lw - 3) / 2, yy + 14, { align: 'c', color: PAL.moss2 });
+    if (has) blit(c, lostSmall(k), x + Math.floor((lw - 3) / 2) - 10, yy + 7); else text(c, '?', x + (lw - 3) / 2, yy + 14, { align: 'c', color: PAL.moss2 });
     if (has && ARCHIVE[k] && !S.arch?.[k]) dot(c, x + lw - 6, yy - 2);   // s7: oläst brev
     hit(x, yy, lw - 3, 36, () => (has ? G.show('lostitem', { k }) : say1(L(['Not found yet. Look at dawn.', 'Inte hittad än. Titta i gryningen.']))));
   });
   y += 2 * 40 + 2;
-  text(c, L(['Letters and clippings read: {0}/{1}', 'Lästa brev och urklipp: {0}/{1}'], archRead(), ARCHIVE_ORDER.length), V.W / 2, y, { align: 'c', color: PAL.sage });
+  text(c, L(['Letters and clippings read: {0}/{1}', 'Lästa brev och urklipp: {0}/{1}'], archRead(), ARCHIVE_ORDER.length), V.W / 2, y, { align: 'c', color: PAL.sage2, outline: '#0f1716' });
   y += 14;
   button(c, cx + 8, y, cw - 16, 24, L(['Desk decor', 'Dekor vid disken']), () => G.show('decor'), { kind: 'brass', icon: 'bell' });
   endScroll(c);
@@ -322,10 +291,17 @@ export function drawBook(c) {
 // en representativ gäst för varje varelse i registret (samma varje gång)
 const regCache = {};
 export function regGuest(k) { if (!regCache[k]) regCache[k] = makeGuest(rng(seedOf('reg-' + k)), 22, [k], k, new Set(), 0); return regCache[k]; }
-export function lostSprite(k) {
-  const it = LOST[k];
-  return sprite('lost-' + k, 10, 10, (kk) => rows(kk, it.art, { '#': PAL.ink, o: it.col, d: PAL.brass3, w: PAL.white }));
+// gästen framför receptionens tapet, i mässingsram; huvudet hamnar alltid en bit under ramens överkant
+function portratt(c, g, x, y, w, h, dold = false, st = {}) {
+  x = Math.round(x);
+  rect(c, x, y, w, h, '#241c14'); rect(c, x + 1, y + 1, w - 2, h - 2, '#8c6e2e'); rect(c, x + 1, y + 1, w - 2, 1, '#e0c668'); rect(c, x + 2, y + 2, w - 4, h - 4, '#241c14');
+  c.save(); c.beginPath(); c.rect(x + 3, y + 3, w - 6, h - 6); c.clip();
+  c.drawImage(vagg(216, 222, ['#1d2826', '#2c3b36'], false), 60, 34, w, h, x, y, w, h); glow(c, x + w / 2, y + h * 0.4, w * 0.6, '#ffdf9a', 1.4);
+  const gy = y + 8 - Math.max(0, headTop(g) * 2);
+  blit(c, dold ? silhouette(g, '#101817') : guestSprite(g, st), x + Math.round(w / 2) - 40, gy);
+  c.restore();
 }
+const lostSmall = (k) => sprite('sakliten' + k, 21, 21, (kk) => kk.drawImage(half(sak(k)), 0, 0));
 
 // ---------- rutorna ----------
 export const M = {};
@@ -399,7 +375,7 @@ M.dawn = (c, d) => {
   for (let k = 0; k < 3; k++) {
     const on = k < d.stars && age >= starT(k), pop = on ? Math.max(0, 1 - (age - starT(k)) * 5) : 0;
     if (on && d.sp <= k) { d.sp = k + 1; play('mynt', 0.6); }
-    text(c, on ? '★' : '☆', r.x + r.w / 2 - 22 + k * 16, y - Math.round(pop * 3), { color: on ? PAL.brass2 : PAL.sage, scale: 2 });
+    text(c, '★', r.x + r.w / 2 - 22 + k * 16, y - Math.round(pop * 3), { color: on ? '#b88a24' : '#bcc4a4', scale: 2 });
   }
   y += 22;
   const ok = d.results.filter((x) => x.ok).length;
@@ -410,17 +386,17 @@ M.dawn = (c, d) => {
     const gx = r.x + i * sw + Math.floor((sw - 14) / 2);
     if (age < flipT(i)) { rect(c, gx - 1, y - 1, 16, 18, PAL.d2); rect(c, gx + 2, y + 2, 10, 12, PAL.d3); return; }
     rect(c, gx - 1, y - 1, 16, 18, x.ok ? PAL.crt2 : PAL.red);
-    blit(c, photoSprite(x.g), gx, y, 1);
+    blit(c, photoSmall(x.g), gx, y);
     text(c, x.g.rule ? '✗' : '✓', gx + 7, y + 18, { align: 'c', color: x.g.rule ? PAL.red : PAL.moss });
   });
   y += 30;
   const lon = Math.max(0, d.pay) + (d.bonus || 0) + (d.hyra || 0) + (d.storm || 0), f = Math.max(0, Math.min(1, (age - payT) / 0.8)), nu = Math.round(lon * f);
-  text(c, L(['Wages tonight: {0}   ·   Saved: {1}', 'Lön i natt: {0}   ·   Sparat: {1}'], nu, S.pay - lon + nu), r.x + r.w / 2, y, { align: 'c', color: PAL.brass3 }); y += 14;
+  text(c, L(['Wages tonight: {0}   ·   Saved: {1}', 'Lön i natt: {0}   ·   Sparat: {1}'], nu, S.pay - lon + nu), r.x + r.w / 2, y, { align: 'c', color: '#46360f' }); y += 14;
   if (d.storm) { text(c, L(['Storm Night: double wages +{0}', 'Stormnatten: dubbel lön +{0}'], d.storm), r.x + r.w / 2, y - 2, { align: 'c', color: PAL.red }); y += 12; }
   if (d.hyra) { text(c, L(['Rent from {0} renovated rooms: +{1}', 'Hyra från {0} rustade rum: +{1}'], roomsDone(), d.hyra), r.x + r.w / 2, y - 2, { align: 'c', color: PAL.moss }); y += 12; }
   if (d.bonus) { text(c, L(['Lake Wing Opening: +{0} wages', 'Sjöflygeln öppnar: +{0} i lön'], d.bonus), r.x + r.w / 2, y - 2, { align: 'c', color: PAL.red }); y += 12; }
   if (d.found) {
-    panel(c, r.x, y - 2, r.w, 24, 'brass'); blit(c, lostSprite(d.found), r.x + 3, y, 2);
+    panel(c, r.x, y - 2, r.w, 24, 'brass'); blit(c, lostSmall(d.found), r.x + 2, y);
     text(c, L(['Found: {0}', 'Hittat: {0}'], L(LOST[d.found].name)), r.x + 26, y + 6, { color: PAL.ink });
     hit(r.x, y - 2, r.w, 24, () => G.show('lostitem', { k: d.found }));
     y += 26;
@@ -443,7 +419,7 @@ M.endless = (c, d) => {
   text(c, String(d.score), r.x + r.w / 2, y, { align: 'c', color: PAL.ink, scale: 2 }); y += 20;
   text(c, L(['guests right before the third mistake', 'rätt gäster före tredje felet']), r.x + r.w / 2, y, { align: 'c', color: PAL.moss }); y += 14;
   text(c, d.record ? L(['New best!', 'Nytt rekord!']) : L(['Best: {0}', 'Bäst: {0}'], S.endless?.best || 0), r.x + r.w / 2, y, { align: 'c', color: d.record ? PAL.red : PAL.brass3 }); y += 12;
-  if (d.pay) text(c, L(['Wages: +{0}', 'Lön: +{0}'], d.pay), r.x + r.w / 2, y, { align: 'c', color: PAL.brass3 });
+  if (d.pay) text(c, L(['Wages: +{0}', 'Lön: +{0}'], d.pay), r.x + r.w / 2, y, { align: 'c', color: '#46360f' });
   const by = r.y + r.h - 26;
   button(c, r.x, by, Math.floor(r.w / 2) - 2, 24, L(['Lobby', 'Lobbyn']), () => { G.close(); goHome(); }, { kind: 'dark' });
   button(c, r.x + Math.floor(r.w / 2) + 2, by, Math.ceil(r.w / 2) - 2, 24, L(['Again', 'Igen']), () => { G.close(); playEndless(); }, { kind: 'brass', icon: 'moon' });
@@ -541,9 +517,8 @@ M.rooms = (c) => {
   const dw = Math.floor((r.w - 8) / 8);
   for (let i = 0; i < 8; i++) {
     const dx = r.x + 4 + i * dw + Math.floor((dw - 12) / 2), fix = roomDone(i + 1), six = i === 5;
-    rect(c, dx, y + 12, 12, 24, PAL.ink); rect(c, dx + 1, y + 13, 10, 23, six ? PAL.red2 : fix ? '#3d5a4f' : PAL.d1);
-    if (fix && !six) { rect(c, dx + 1, y + 13, 10, 1, PAL.brass2); rect(c, dx + 8, y + 24, 2, 2, PAL.brass0); }
-    if (nr && nr.room === i + 1) { const on = Math.floor(G.t * 3) % 2; rect(c, dx - 1, y + 37, 14, 2, on ? PAL.brass0 : PAL.brass2); }
+    c.drawImage(rumsdorr(six ? 2 : fix ? 1 : 0), dx - 3, y + 11);
+    if (nr && nr.room === i + 1) { const on = Math.floor(G.t * 3) % 2; rect(c, dx - 3, y + 37, 18, 2, on ? '#fff2b4' : '#8c6e2e'); }
     text(c, String(i + 1), dx + 6, y + 3, { align: 'c', color: six ? PAL.red0 : fix ? PAL.brass0 : PAL.sage });
   }
   y += 44;
@@ -601,8 +576,7 @@ M.reward = (c, d) => {
 M.daily = (c, d) => {
   const r = modal(c, 222, 230, L(['Daily guest', 'Dagens gäst']), null, 'paper');
   const human = !d.g.rule;
-  rect(c, r.x + r.w / 2 - 29, r.y + 1, 58, 50, PAL.ink);
-  c.save(); c.beginPath(); c.rect(r.x + r.w / 2 - 28, r.y + 2, 56, 48); c.clip(); blit(c, guestSprite(d.g, {}), r.x + r.w / 2 - 40, r.y - 10, 2); c.restore();
+  portratt(c, d.g, r.x + r.w / 2 - 29, r.y + 1, 58, 52);
   let y = r.y + 56;
   text(c, d.ok ? L(['Right!', 'Rätt!']) : L(['Wrong …', 'Fel …']), r.x + r.w / 2, y, { align: 'c', color: d.ok ? PAL.moss : PAL.red, scale: 2 }); y += 22;
   y += para(c, human ? L(['{0} was a real guest.', '{0} var en riktig gäst.'], d.g.name) : L(['{0} was not human. The rule: {1}', '{0} var inte människa. Regeln: {1}'], d.g.name, L(RULES[d.g.rule].short)), r.x, y, r.w, { color: PAL.ink, align: 'c' }) * LINE + 4;
@@ -651,7 +625,7 @@ M.reply = (c) => {
 M.ending = (c, d) => {
   const e = ENDINGS[d.k], r = modal(c, 226, 220, L(e.name), null, 'paper');
   para(c, L(e.text), r.x, r.y + 4, r.w, { color: PAL.ink });
-  text(c, L(['Endings found: {0} / 5', 'Funna slut: {0} / 5'], ENDING_ORDER.filter((k) => S.endings[k]).length) + (S.endings.line ? ' + ★' : ''), r.x + r.w / 2, r.y + r.h - 40, { align: 'c', color: PAL.brass3 });
+  text(c, L(['Endings found: {0} / 5', 'Funna slut: {0} / 5'], ENDING_ORDER.filter((k) => S.endings[k]).length) + (S.endings.line ? ' + ★' : ''), r.x + r.w / 2, r.y + r.h - 40, { align: 'c', color: '#46360f' });
   button(c, r.x, r.y + r.h - 26, r.w, 24, L(['The End', 'Slut']), () => {
     G.close();
     if (!d.again) { G.onEnding?.(d); if (!owns('secret') && Object.keys(S.endings).length === 1) G.show('shop', { mark: 'secret', from: 'slut', pitch: L(['The archive has one more page: the owner\'s own night, 1961.', 'Arkivet har en sida till: ägarens egen natt, 1961.']) }); goHome(); }
@@ -726,8 +700,7 @@ M.sendguest = (c, d) => {
   const r = modal(c, 230, 270, L(['Send a guest', 'Skicka en gäst']), () => G.close(), 'paper');
   para(c, L(['To {0}. Will they let your guest in?', 'Till {0}. Släpper vännen in din gäst?'], d.namn), r.x, r.y + 2, r.w, { color: PAL.ink, align: 'c' });
   let y = r.y + 26;
-  rect(c, r.x + r.w / 2 - 37, y, 74, 84, PAL.ink); rect(c, r.x + r.w / 2 - 36, y + 1, 72, 82, PAL.d1);
-  c.save(); c.beginPath(); c.rect(r.x + r.w / 2 - 36, y + 1, 72, 82); c.clip(); blit(c, guestSprite(g, {}), r.x + r.w / 2 - 40, y - 4, 2); c.restore();
+  portratt(c, g, r.x + r.w / 2 - 41, y, 82, 84);
   text(c, g.name, r.x + r.w / 2, y + 88, { align: 'c', color: PAL.ink });
   y += 102;
   button(c, r.x + 20, y, r.w - 40, 22, L(['New look', 'Nytt utseende']), () => { sg.seed = (Math.random() * 2 ** 31) >>> 0; }, { kind: 'dark' });
@@ -753,8 +726,7 @@ M.sendguest = (c, d) => {
 M.friendres = (c, d) => {
   const r = modal(c, 222, 214, L(["Friend's guest", 'Väns gäst']), null, 'paper');
   const human = !d.g.rule;
-  rect(c, r.x + r.w / 2 - 29, r.y + 1, 58, 50, PAL.ink);
-  c.save(); c.beginPath(); c.rect(r.x + r.w / 2 - 28, r.y + 2, 56, 48); c.clip(); blit(c, guestSprite(d.g, {}), r.x + r.w / 2 - 40, r.y - 10, 2); c.restore();
+  portratt(c, d.g, r.x + r.w / 2 - 29, r.y + 1, 58, 52);
   let y = r.y + 56;
   text(c, d.ok ? L(['Right!', 'Rätt!']) : L(['Wrong …', 'Fel …']), r.x + r.w / 2, y, { align: 'c', color: d.ok ? PAL.moss : PAL.red, scale: 2 }); y += 22;
   y += para(c, human ? L(['{0} sent a real guest.', '{0} skickade en riktig gäst.'], d.namn) : L(['{0} sent something that was not human. The rule: {1}', '{0} skickade något som inte var människa. Regeln: {1}'], d.namn, L(RULES[d.g.rule].short)), r.x, y, r.w, { color: PAL.ink, align: 'c' }) * LINE + 4;
@@ -768,7 +740,9 @@ const toggle = (c, x, y, w, label, on, fn, ic) => {
   panel(c, x, y, w, 22, 'paper');
   icon(c, ic, x + 3, y + 3, PAL.ink, PAL.pale2);
   text(c, label, x + 22, y + 7, { color: PAL.ink });
-  rect(c, x + w - 30, y + 6, 24, 10, PAL.ink); rect(c, x + w - 29, y + 7, 22, 8, on ? PAL.crt2 : PAL.d3); rect(c, on ? x + w - 17 : x + w - 29, y + 7, 10, 8, on ? PAL.crt0 : PAL.sage);
+  const tx = x + w - 32, kx = on ? tx + 14 : tx;
+  rect(c, tx + 1, y + 5, 25, 12, '#241c14'); rect(c, tx, y + 6, 27, 10, '#241c14'); rect(c, tx + 1, y + 6, 25, 10, on ? '#4f8a58' : '#5f5a4c'); rect(c, tx + 1, y + 6, 25, 2, on ? '#33623f' : '#454136');
+  rect(c, kx, y + 4, 13, 14, '#241c14'); rect(c, kx + 1, y + 5, 11, 12, '#d8b850'); rect(c, kx + 1, y + 5, 11, 1, '#fff2b4'); rect(c, kx + 1, y + 16, 11, 1, '#8c6e2e'); for (const q of [4, 6, 8]) rect(c, kx + q, y + 8, 1, 6, '#8c6e2e');
 };
 // språkvalet: 15 språk i två spalter; byter direkt och går tillbaka till inställningarna
 M.lang = (c) => {
@@ -786,7 +760,7 @@ M.settings = (c) => {
   toggle(c, r.x, y, r.w, L(['Sound', 'Ljud']), soundOn(), () => setSfx(!soundOn()), 'sound'); y += 25;
   toggle(c, r.x, y, r.w, L(['Ambience', 'Miljöljud']), envOn(), () => setEnv(!envOn()), 'waves'); y += 25;
   toggle(c, r.x, y, r.w, L(['Reminders', 'Påminnelser']), notisOn(), () => setNotis(!notisOn()), 'bell'); y += 25;
-  button(c, r.x, y, r.w, 22, `${L(['Language', 'Språk'])}: ${langName()}`, () => { G.modal = 'lang'; }, { kind: 'dark', icon: 'info' }); y += 27;
+  button(c, r.x, y, r.w, 22, `${L(['Language', 'Språk'])}: ${langName()}`, () => { G.modal = 'lang'; }, { kind: 'dark', icon: 'globe' }); y += 27;
   const b = (label, ic, fn, kind = 'dark') => { button(c, r.x, y, r.w, 22, label, fn, { kind, icon: ic }); y += 25; };
   b(L(['Show the guide', 'Visa guiden']), 'info', () => { G.close(); quitNight(); startNight(1, { guide: true }); }, 'brass');
   if (gcAvailable()) b('Game Center', 'trophy', async () => { if ((await gcShow()) === 'login') say1(L(['Sign in to Game Center in the iPhone Settings.', 'Logga in i Game Center under Inställningar på iPhonen.'])); }, 'crt');
@@ -858,7 +832,7 @@ M.notis = (c) => {
 // ---------- 1.1: Sjöflygeln, registret, hittegodset, dekoren, uppdragen, händelsen, nyheterna ----------
 M.lakeopen = (c, d) => {
   const r = modal(c, 222, 158, L(['The Lake Wing', 'Sjöflygeln']), G.close, 'paper');
-  rect(c, r.x, r.y, r.w, 40, '#1c3036'); rect(c, r.x, r.y + 28, r.w, 12, '#9fc4cc');
+  c.drawImage(issjo(r.w, 40), r.x, r.y);
   for (let i = 0; i < 18; i++) rect(c, r.x + ((i * 37 + Math.floor(G.t * 5) * 3) % r.w), r.y + ((i * 13 + G.t * 9) % 28), 1, 1, PAL.white);
   newTag(c, r.x + 4, r.y + 4);
   let y = r.y + 46;
@@ -889,10 +863,7 @@ M.missions = (c) => {
 M.regentry = (c, d) => {
   const k = d.k, has = !!S.reg[k], g = regGuest(k);
   const r = modal(c, 214, 190, has ? L(REGISTER[k]) : '???', G.close, 'paper');
-  rect(c, r.x + r.w / 2 - 41, r.y, 82, 82, PAL.ink);
-  c.save(); c.beginPath(); c.rect(r.x + r.w / 2 - 40, r.y + 1, 80, 80); c.clip();
-  blit(c, has ? guestSprite(g, { glow: k === 'glow' }) : silhouette(g, PAL.d3), r.x + r.w / 2 - 40, r.y + 1 - (g.look.hy > 0 ? 6 : -14), 2);
-  c.restore();
+  portratt(c, g, r.x + r.w / 2 - 41, r.y, 82, 82, !has, { glow: k === 'glow' });
   let y = r.y + 88;
   if (has) { y += para(c, L(['Broke the rule: {0}', 'Bröt mot regeln: {0}'], L(RULES[k].short)), r.x, y, r.w, { color: PAL.red, align: 'c' }) * LINE + 3; para(c, L(['Unmasked {0} times.', 'Avslöjad {0} gånger.'], S.reg[k]), r.x, y, r.w, { color: PAL.moss, align: 'c' }); }
   else para(c, L(['Not unmasked yet. Say No Vacancy to one that breaks: {0}', 'Inte avslöjad än. Säg Fullt till en som bryter mot: {0}'], L(RULES[k].short)), r.x, y, r.w, { color: PAL.moss, align: 'c' });
@@ -900,7 +871,7 @@ M.regentry = (c, d) => {
 M.lostitem = (c, d) => {
   const it = LOST[d.k], doc = ARCHIVE[d.k], r = modal(c, 200, 150 + (doc ? 26 : 0), L(it.name), G.close, 'paper');
   glow(c, r.x + r.w / 2, r.y + 22, 24, PAL.brass, 1.2);
-  blit(c, lostSprite(d.k), r.x + r.w / 2 - 20, r.y + 2, 4);
+  blit(c, sak(d.k), r.x + r.w / 2 - 21, r.y + 1);
   para(c, L(it.what), r.x, r.y + 50, r.w, { color: PAL.ink, align: 'c' });
   if (d.complete) para(c, L(['Lost & Found complete! The Lake bell and +{0} wages are yours.', 'Hittegodset är komplett! Sjöklockan och +{0} i lön är dina.'], LOST_REWARD), r.x, r.y + 72, r.w, { color: PAL.red, align: 'c' });
   else text(c, L(['Lost & Found: {0}/{1}', 'Hittegods: {0}/{1}'], lostCount(), LOST_ORDER.length), r.x + r.w / 2, r.y + 78, { align: 'c', color: PAL.moss });
@@ -927,8 +898,8 @@ M.decor = (c) => {
   for (const k of DECOR_ORDER) {
     const dd = DECOR[k], own = hasDecor(k), on = S.decor[dd.kind] === k || (!DECOR[S.decor[dd.kind]] && dd.cost === 0 && S.decor[dd.kind] == null);
     panel(c, r.x, y, r.w, 27, on ? 'brass' : 'paper');
-    if (dd.kind === 'bell') { rect(c, r.x + 5, y + 8, 12, 9, dd.c[0]); rect(c, r.x + 7, y + 9, 4, 2, dd.c[1]); rect(c, r.x + 4, y + 17, 14, 2, dd.c[2]); }
-    else { rect(c, r.x + 4, y + 6, 14, 15, dd.c[0]); for (let xx = r.x + 6; xx < r.x + 18; xx += 4) rect(c, xx, y + 6, 1, 15, dd.c[1]); }
+    if (dd.kind === 'bell') blit(c, klocka(dd.c), r.x + 2, y + 6);
+    else { rect(c, r.x + 3, y + 4, 18, 19, '#241c14'); c.drawImage(vagg(V.cw, 172, dd.c, false), Math.floor(V.cw / 2) % 16 + 32, 34, 16, 17, r.x + 4, y + 5, 16, 17); }
     text(c, L(dd.name), r.x + 24, y + 10, { color: PAL.ink });
     const lab = on ? L(['In use', 'Används']) : own ? L(['Use', 'Använd']) : dd.prize ? L(['Prize', 'Pris']) : dd.iap ? productName(dd.iap).split(' ')[0] : String(dd.cost);
     button(c, r.x + r.w - 66, y + 3, 62, 22, lab, () => {
@@ -953,7 +924,7 @@ M.storm = (c) => {
 };
 M.event = (c) => {
   const r = modal(c, 222, 140, L(EVENT.name), G.close, 'paper');
-  rect(c, r.x, r.y, r.w, 30, '#1c3036'); rect(c, r.x, r.y + 22, r.w, 8, '#9fc4cc');
+  c.drawImage(issjo(r.w, 30), r.x, r.y);
   for (let i = 0; i < 14; i++) rect(c, r.x + ((i * 41 + Math.floor(G.t * 4) * 3) % r.w), r.y + ((i * 11 + G.t * 8) % 20), 1, 1, PAL.white);
   let y = r.y + 36;
   y += para(c, L(EVENT.text), r.x, y, r.w, { color: PAL.ink }) * LINE + 4;
@@ -962,4 +933,4 @@ M.event = (c) => {
   button(c, r.x, r.y + r.h - 26, hw, 24, eventGiftReady() ? L(['Gift +40', 'Gåva +40']) : L(['Gift ✓', 'Gåva ✓']), () => { const p = takeEventGift(); if (p) { play('gava'); say1(L(['+{0} wages', '+{0} lön'], p), 'good'); } }, { kind: eventGiftReady() ? 'red' : 'dark', disabled: !eventGiftReady(), icon: 'gift' });
   button(c, r.x + hw + 4, r.y + r.h - 26, hw, 24, L(['Lake Wing', 'Sjöflygeln']), () => { G.close(); playLake(); }, { kind: 'brass', icon: 'moon' });
 };
-export { N, radio, RULE_NIGHT, textW, wrap, rain, sprite, rows, GW };
+export { N, radio, RULE_NIGHT, textW, wrap, rain, sprite, GW };
