@@ -1,6 +1,6 @@
 {
-  "version": "1.3.6",
-  "title": "Skicka en gäst till en vän",
-  "zip": "app-paket/hollowmere-1.3.6.zip",
-  "sha256": "52ad4d4103441a4fb3006e07ca6004e416d246859630400b8cc561001e99c5b1"
+  "version": "1.3.7",
+  "title": "Ny balans: rummen räcker längre och ingen missad dag kostar något",
+  "zip": "app-paket/hollowmere-1.3.7.zip",
+  "sha256": "f2a1f207b24a02faf868ca8a1b00af8f658b7e3d80ddd7e1e1549d753546138f"
 }
