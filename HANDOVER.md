@@ -1,5 +1,12 @@
 # Överlämning Hollowmere – avslutande: alla 32 delar klara, PPO-testet går (2026-12-19)
 
+## Omritningen (2026-12-23) – läs först
+
+- All grafik är omritad och ute som självuppdatering **1.3.8**. Före och efter: https://kingensdator.taildec823.ts.net/rapport/hollowmere-motel-night-desk-omritning/
+- **App Store visar fortfarande den gamla grafiken** i ikonen, butiksbilderna, PPO-bilderna, händelserna och Game Center. PPO-testet (8981e2b5) går till **senast 18 mars 2027** och avbryts av en ny version, så inget har skickats in.
+- **När testet är slut eller stoppat** (resultatet går att läsa tidigast 8 jan 2027, helst efter 4–6 veckor): skicka in **1.4** direkt, med ny ikon, nya butiksbilder (`tools/storebilder.mjs`) på alla språk, händelsebilder och Game Center-bilder i den nya grafiken.
+- Verktyg: `tools/omritning.mjs efter [filter]` (76 vyer, `DEL=0/4` … `3/4` för att dela upp), `tools/omritning-sida.py` (tornsidan), `tools/fart.mjs` (ms per bildruta), `tools/matt-bilder.mjs` (SE, Pro Max, iPad). Kör aldrig om `fore`: då skrivs originalbilderna över.
+
 ## Läget nu
 
 | | Läge |
@@ -7,7 +14,7 @@
 | App Store | **1.3** (bygge 5) och paketköpet `motel` ($9.99) godkända och ute 18 dec (inskick 86390226) |
 | PPO-test (p4) | Experiment 8981e2b5-fd8e-48ea-a1fb-43e1a9d9d36e «Skarmbilder: avslojandena forst (dec 2026)», variant «Avslojandena forst» (d1cd25e4), 6 bilder en-US + sv, 50 % trafik. Inskick 06d48668-ca15-4b02-82a6-316f24786ede, godkänt och **igång sedan 18 dec**, slut senast 18 mar 2027 |
 | App Store-händelse | «Stormnatten 2027» (6849164475, SPECIAL_EVENT). Publiceras 23 jan och pågår 6–20 feb. Inskick a7105f5a, **godkänd**. 15 språk, 174 länder utan Kina |
-| Självuppdatering | **1.3.6** ute (Pages, sha256 52ad4d41…) |
+| Självuppdatering | **1.3.8** ute (omritningen; 1.3.7 var balansen) |
 | Servern | hollowmere.8bitcat.io, version b1927f7b. Servertestet 65/65 |
 | Rapporten | https://kingensdator.taildec823.ts.net/rapport/hollowmere-motel-night-desk/ – 32/32 (p6 hoppad, p4 klar 19 dec) |
 | Byggkön och grafikkortet | Inget jobb i kön, ingen vakt eller loop och inget bakgrundsskal i sessionen |
