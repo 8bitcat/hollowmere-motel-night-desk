@@ -49,13 +49,13 @@ Made by 8bitcat.
 
 **What's New**
 ```
-THE ENDLESS SHIFT
-After night 7 the desk never closes: guests until your third mistake, a new order every evening and a Game Center leaderboard.
-- Every creature gives itself away in its own way: the drowned guest melts into a puddle, lantern eyes glow in the dark
-- The Whole Motel: all five extras in one purchase, a third cheaper
-- Try the UV lamp free on night 3
-- A clearer guide, a note after every decision and bigger buttons
-- The phone, the knocking and the dawn are easier to see
+NEW GRAPHICS IN THE WHOLE MOTEL
+Every guest, every room and the whole front desk have been redrawn in richer pixel art, with a new app icon.
+- The hallway camera: remember the doors and find what changed
+- Answer room 6 when it calls – it remembers what you said, and there is a hidden ending
+- Renovate rooms 1–8 with your wages
+- Read letters and clippings about the dam in the archive
+- Send a guest to a friend: would they let them in?
 ```
 
 **Keywords**
@@ -86,7 +86,7 @@ https://8bitcat.github.io/hollowmere-motel-night-desk/
 
 3) Purpose and audience: a mild horror rules-and-inspection puzzle for teens and adults. Atmosphere comes from fog, darkness, knocking and strange guests revealed as pale lake creatures. No blood, no gore, no violence against the player, no chat, no user generated content, no gambling.
 
-4) In-app purchases (Shop button on the start screen, and padlocked nights in the guestbook), all non-consumable: The Full Guestbook (nights 8–20, five endings), The Lake Wing (Lake Wing nights 2–8), The Porter's Toolbox (UV lamp 3 times a night, a second camera, one breather a night), Keepsake Cabinet (two desk decorations, more Lost & Found finds), The Secret Night (bonus night 21 after any ending). Nights 1–7, Lake Wing night 1 and the daily guest are free forever. Equipment and decor for wages use in-game wages only. Restore purchases: shop and settings. The Whole Motel (new in 1.3) unlocks all five at once and is listed only for players who own none of them.
+4) In-app purchases (Shop button on the start screen, and padlocked nights in the guestbook), all non-consumable: The Full Guestbook (nights 8–20, five endings), The Lake Wing (Lake Wing nights 2–8), The Porter's Toolbox (UV lamp 3 times a night, a second camera, one breather a night), Keepsake Cabinet (two desk decorations, more Lost & Found finds), The Secret Night (bonus night 21 after any ending). Nights 1–7, Lake Wing night 1 and the daily guest are free forever. Equipment and decor for wages use in-game wages only. Restore purchases: shop and settings. The Whole Motel unlocks all five at once and is listed only for players who own none of them.
 
 5) Friends: no accounts. Each install gets a random six-digit code and a nickname picked from a built-in list; players cannot type names or messages. A friend's code shows whether they survived today's night. Data is stored on my own server hollowmere.8bitcat.io and removed on request from the settings ("Reset my friend code") or after long inactivity.
 
@@ -94,9 +94,9 @@ https://8bitcat.github.io/hollowmere-motel-night-desk/
 
 7) Data: I do not track. No ATT, IDFA or ad/analytics SDK. Anonymous usage statistics (a random install id, app version and a few game events) go to my own server stats.8bitcat.io; declared in App Privacy. Game updates (HTML/JS content only) are checked at https://8bitcat.github.io/hollowmere-motel-night-desk/version.json. Apple's rating prompt may appear after a flawless night, at the earliest after 3 days of play.
 
-8) Regional differences: none. 15 languages, set by the device (Settings → Language). Not offered in China mainland. Third-party content: none; all art, characters, names, music and code are original (8bitcat).
+8) Regional differences: none. 15 languages, set by the device (Settings → Language). Not offered in China mainland. Art, characters, names, music and code are original (8bitcat); two ambience recordings are licensed royalty-free (Sonniss).
 
-9) New in 1.1: a Lake Wing button on the start screen (opens after night 7; Lake Wing night 1 is free, nights 2–8 need the purchase The Lake Wing). Six new rules, each explained on a card. The guestbook adds the Lake Register, Lost & Found and Desk decor (bought with in-game wages; Gold bell and Red velvet come with the purchase Keepsake Cabinet). Today's tasks button on the start screen. Game Center: silent sign-in, never blocks play; button in Settings. In-game event: double wages in the Lake Wing until 17 Jan.
+9) Lake Wing (start screen, after night 7): night 1 is free, nights 2-8 need the purchase. The guestbook holds the Lake Register, Lost & Found and Desk decor. Game Center: silent sign-in, never blocks play. Endless Shift (guestbook, after night 7): guests until the third mistake.
 
-8) New in 1.3: Endless Shift (after night 7; button in THE GUESTBOOK under The Secret Night): guests until the third mistake, the score goes to the Game Center leaderboard "Endless Shift".
+10) New in 1.4: all graphics and the icon are redrawn. Hallway camera, answers to room 6, room renovation for wages, an archive of letters, and Send a guest: pick a look and a rule from lists (no text) and a friend judges the guest. Storm Night, a seasonal night, opens 6-20 Feb.
 ```

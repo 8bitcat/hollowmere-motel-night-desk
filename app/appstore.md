@@ -49,13 +49,13 @@ Gjort av 8bitcat.
 
 **What's New**
 ```
-OÄNDLIGT NATTSKIFT
-Efter natt 7 stänger disken aldrig: gäster tills ditt tredje fel, ny ordning varje kväll och en topplista i Game Center.
-- Varje varelse avslöjas på sitt eget sätt: den drunknade smälter till en pöl, lyktögonen lyser i mörkret
-- Hela motellet: alla fem tillägg i ett köp, en tredjedel billigare
-- Prova UV-lampan gratis natt 3
-- Tydligare guide, en lapp efter varje beslut och större knappar
-- Telefonen, knackningarna och gryningen syns bättre
+NY GRAFIK I HELA MOTELLET
+Alla gäster, alla rum och hela receptionen är omritade i rikare pixelgrafik, och appen har en ny ikon.
+- Korridorkameran: minns dörrarna och hitta det som ändrats
+- Svara när rum 6 ringer – det minns vad du sagt, och det finns ett dolt slut
+- Rusta rum 1–8 för lönen
+- Läs brev och urklipp om dammen i arkivet
+- Skicka en gäst till en vän: skulle din vän släppa in gästen?
 ```
 
 **Keywords**
