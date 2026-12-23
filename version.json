@@ -1,6 +1,6 @@
 {
-  "version": "1.3.7",
-  "title": "Ny balans: rummen räcker längre och ingen missad dag kostar något",
-  "zip": "app-paket/hollowmere-1.3.7.zip",
-  "sha256": "f2a1f207b24a02faf868ca8a1b00af8f658b7e3d80ddd7e1e1549d753546138f"
+  "version": "1.3.8",
+  "title": "Ny grafik i hela motellet",
+  "zip": "app-paket/hollowmere-1.3.8.zip",
+  "sha256": "e1374e82def1f3cfb0b3c818358ab41765b956c8deda6c0fc88670c00123548d"
 }
