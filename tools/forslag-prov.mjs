@@ -389,7 +389,7 @@ if (med('rum')) {
   const kort = await ev(pg, () => (window.__hm.hits || []).length);
   kolla(kort > 0, `lobbyn ritas med rummens kort (${kort} ytor)`);
   await visa(pg, 'rooms'); await bild(pg, 's5-rummen-fore');
-  const r = await ev(pg, async () => { const st = await import('/js/state.js'); const a = st.buyRoom(), b = st.buyRoom(), c = st.buyRoom(); return { rum: [a, b, c].map((x) => x && x.room), pay: st.S.pay, rent: st.rent(), nasta: st.nextRoom().room }; });
+  const r = await ev(pg, async () => { const st = await import('/js/state.js'); const torr = () => { delete st.S.rumFran; }; const a = st.buyRoom(); torr(); const b = st.buyRoom(); torr(); const c = st.buyRoom(); torr(); return { rum: [a, b, c].map((x) => x && x.room), pay: st.S.pay, rent: st.rent(), nasta: st.nextRoom().room }; });
   kolla(r.rum.join() === '1,2,3' && r.pay === 400 - 60 - 80 - 100 && r.rent === 9 && r.nasta === 4, `tre rum köps i ordning: ${JSON.stringify(r)}`);
   const inte = await ev(pg, async () => { const st = await import('/js/state.js'); const p = st.S.pay; st.S.pay = 100; const x = st.buyRoom(); const kvar = st.S.pay; st.S.pay = p; return { x, kvar }; });
   kolla(inte.x === null && inte.kvar === 100, `rum 4 (130) går inte att köpa för 100: ${JSON.stringify(inte)}`);
@@ -400,7 +400,7 @@ if (med('rum')) {
   kolla(f.efter - f.fore === 20 + 9 && f.m === 'dawn', `gryningen ger lön + hyra: ${JSON.stringify(f)}`);
   await vent(pg, 2500); await bild(pg, 's5-gryningen');
   // alla rum
-  const alla = await ev(pg, async () => { const st = await import('/js/state.js'); st.S.pay = 5000; while (st.buyRoom()); return { n: st.roomsDone(), rent: st.rent(), st: window.__st8.filter((h) => /renovera/.test(h)) }; });
+  const alla = await ev(pg, async () => { const st = await import('/js/state.js'); st.S.pay = 5000; while (st.buyRoom()) delete st.S.rumFran; return { n: st.roomsDone(), rent: st.rent(), st: window.__st8.filter((h) => /renovera/.test(h)) }; });
   kolla(alla.n === 8 && alla.rent === 24, `alla åtta rum: ${JSON.stringify(alla)}`);
   await visa(pg, 'rooms'); await bild(pg, 's5-rummen-alla');
   await stang(pg); await vent(pg, 300); await bild(pg, 's5-lobbyn-alla');
@@ -585,6 +585,34 @@ if (med('nytt')) {
     await ev(pg, async (l) => (await import('/js/i18n.js')).setLang(l, false), l);
     await visa(pg, 'whatsnew'); await bild(pg, `nytt-1.3-${l}`);
   }
+  const o = await ovf(pg); kolla(!o.length, `ingen text utanför: ${o.join(' | ')}`);
+  await pg.context().close();
+}
+
+// ---------- balansen (22–23 dec): färgen torkar, bonusen som aldrig försvinner, ett fynd om dagen, ett erbjudande per pass ----------
+if (med('balans')) {
+  const pg = await sida({ ...LANG_SAVE, pay: 900, daily: { '2026-12-10': { ok: true }, '2026-12-11': { ok: true }, '2026-12-14': { ok: true } }, streak: { n: 1, last: '2026-12-14', best: 2, freeze: '' }, gift: { i: 3, last: '2026-12-17' } }, '&dag=2026-12-18&testnotis=1', { own: {} });
+  await stang(pg);
+  const st = (f, a) => ev(pg, f, a);
+  const r1 = await st(async () => { const s = await import('/js/state.js'); const a = s.buyRoom(), p = s.S.pay, b = s.buyRoom(); return { a: a?.room, b, p, efter: s.S.pay, fran: s.roomFrom(), hyra: s.rent() }; });
+  kolla(r1.a === 1 && r1.b === null && r1.p === 840 && r1.efter === 840 && r1.fran === '2026-12-19' && r1.hyra === 3, `rum 1 rustas direkt, rum 2 väntar till i morgon och inget dras: ${JSON.stringify(r1)}`);
+  await visa(pg, 'rooms'); await bild(pg, 'balans-rummen-torkar');
+  { const h = (await hits(pg)).filter((x) => x.w === 58).at(-1); await tap(pg, ...mitt(h)); await bild(pg, 'balans-rummen-tryck'); const q = await st(async () => { const s = await import('/js/state.js'); return [s.roomsDone(), s.S.pay]; }); kolla(q[0] === 1 && q[1] === 840, `trycket på knappen köper inget medan färgen torkar: ${q}`); }
+  await stang(pg); await vent(pg, 300); await bild(pg, 'balans-lobbyn');
+  const vantan = await st(async () => { const s = await import('/js/state.js'), d = await import('/js/data.js'); return [d.ROOM_WAIT.length === d.ROOMS.length, d.ROOM_WAIT.reduce((a, b) => a + b, 0), s.addDays('2026-12-30', 3)]; });
+  kolla(vantan[0] && vantan[1] === 20, `sista rummet tidigast dag 21: ${vantan}`);
+  await visa(pg, 'gift'); await bild(pg, 'balans-gavan');
+  const g = await st(async () => (await import('/js/state.js')).takeGift());
+  kolla(g.pay === Math.round(25 * 1.3) && g.bonus === 30, `bonusen räknar tre mötta gäster fast sviten är bruten: ${JSON.stringify(g)}`);
+  const l = await st(async () => { const s = await import('/js/state.js'); s.S.seen.firstLost = 1; const a = s.findLost(4, () => 0), b = s.findLost(4, () => 0); s.kop.own.keepsake = true; const c = s.findLost(4, () => 0); delete s.kop.own.keepsake; return [!!a, b, !!c]; });
+  kolla(l[0] && l[1] === null && l[2], `ett fynd om dagen, ingen gräns med Minnesskåpet: ${JSON.stringify(l)}`);
+  const n = await st(async () => (await import('/js/notify.js'))._notis.plan().map((x) => x.id)); kolla(!n.includes(402), `ingen notis varnar för sviten: ${n}`);
+  await stang(pg); const e = await st(() => { const G = window.__hm.G; G.nyttPass(); const a = G.erbjud({ mark: 'toolbox' }), b = G.erbjud({ mark: 'guestbook' }); const ko = G.queue.length; G.queue.length = 0; G.close(); G.nyttPass(); const c = G.erbjud({ mark: 'guestbook' }); G.close(); return [a, b, ko, c]; });
+  kolla(e[0] && !e[1] && e[2] === 0 && e[3], `ett erbjudande per pass: ${e}`);
+  await st(() => window.__hm.playNight(8)); await vent(pg, 200); kolla(await st(() => window.__hm.G.modal) === 'shop', 'ett eget tryck på natt 8 öppnar alltid butiken');
+  await stang(pg);
+  const b8 = await st(async () => { const h = []; const o = window.stats8.h; window.stats8.h = (x) => h.push(x); localStorage.removeItem('balans8'); window.balans8.niva(28); window.balans8.valutaSlut(); window.balans8.ingetAttKopa(); window.balans8.valutaSlut(); window.stats8.h = o; return h; });
+  kolla(b8.length === 3 && b8.every((x) => /:m\d+$/.test(x)), `balans8 skickar varje händelse en gång: ${b8}`);
   const o = await ovf(pg); kolla(!o.length, `ingen text utanför: ${o.join(' | ')}`);
   await pg.context().close();
 }

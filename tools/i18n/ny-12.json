@@ -1,0 +1,87 @@
+{
+ "_ta_bort": [
+  "{0} days in a row: +{1}% wages on gifts. A missed day only resets the bonus.",
+  "1 day in a row: +{1}% wages on gifts. A missed day only resets the bonus.",
+  "Play every day for a bonus. A missed day never takes what you have.",
+  "Including a {0}% streak bonus.",
+  "Your {0}-day streak ends tonight. Today's guest is enough."
+ ],
+ "cs": {
+  "Daily guests met: {0}. +{1}% wages on gifts, and the bonus never goes away.": "Potkaní hosté dne: {0}. +{1} % mzdy z dárků a bonus nikdy nezmizí.",
+  "Meet the daily guest for a bonus on the gifts. A missed day takes nothing.": "Potkej hosta dne a získej bonus k dárkům. Zmeškaný den nic nevezme.",
+  "Including a {0}% bonus.": "Včetně {0} % bonusu.",
+  "The paint is drying. The next room can be started on {0}.": "Barva schne. Další pokoj lze začít opravovat {0}."
+ },
+ "da": {
+  "Daily guests met: {0}. +{1}% wages on gifts, and the bonus never goes away.": "Dagens gæster mødt: {0}. +{1} % løn på gaver, og bonussen forsvinder aldrig.",
+  "Meet the daily guest for a bonus on the gifts. A missed day takes nothing.": "Mød dagens gæst for en bonus på gaverne. En mistet dag tager intet.",
+  "Including a {0}% bonus.": "Inklusive {0} % bonus.",
+  "The paint is drying. The next room can be started on {0}.": "Malingen tørrer. Næste værelse kan sættes i stand den {0}."
+ },
+ "de": {
+  "Daily guests met: {0}. +{1}% wages on gifts, and the bonus never goes away.": "Getroffene Tagesgäste: {0}. +{1} % Lohn auf Geschenke, und der Bonus verfällt nie.",
+  "Meet the daily guest for a bonus on the gifts. A missed day takes nothing.": "Triff den Tagesgast für einen Bonus auf Geschenke. Ein verpasster Tag nimmt nichts weg.",
+  "Including a {0}% bonus.": "Inklusive {0} % Bonus.",
+  "The paint is drying. The next room can be started on {0}.": "Die Farbe trocknet. Das nächste Zimmer kann ab {0} renoviert werden."
+ },
+ "es": {
+  "Daily guests met: {0}. +{1}% wages on gifts, and the bonus never goes away.": "Huéspedes diarios recibidos: {0}. +{1} % de paga en regalos, y el bonus nunca se pierde.",
+  "Meet the daily guest for a bonus on the gifts. A missed day takes nothing.": "Recibe al huésped diario para un bonus en los regalos. Un día perdido no quita nada.",
+  "Including a {0}% bonus.": "Incluye un bonus del {0} %.",
+  "The paint is drying. The next room can be started on {0}.": "La pintura se está secando. La próxima habitación se puede reformar el {0}."
+ },
+ "fi": {
+  "Daily guests met: {0}. +{1}% wages on gifts, and the bonus never goes away.": "Tavatut päivän vieraat: {0}. +{1} % palkkaa lahjoihin, eikä bonus katoa koskaan.",
+  "Meet the daily guest for a bonus on the gifts. A missed day takes nothing.": "Tapaa päivän vieras, niin saat bonuksen lahjoihin. Väliin jäänyt päivä ei vie mitään.",
+  "Including a {0}% bonus.": "Sisältää {0} % bonuksen.",
+  "The paint is drying. The next room can be started on {0}.": "Maali kuivuu. Seuraavan huoneen voi remontoida {0}."
+ },
+ "fr": {
+  "Daily guests met: {0}. +{1}% wages on gifts, and the bonus never goes away.": "Clients du jour reçus : {0}. +{1} % de paie sur les cadeaux, et le bonus ne disparaît jamais.",
+  "Meet the daily guest for a bonus on the gifts. A missed day takes nothing.": "Reçois le client du jour pour un bonus sur les cadeaux. Un jour manqué n'enlève rien.",
+  "Including a {0}% bonus.": "Dont {0} % de bonus.",
+  "The paint is drying. The next room can be started on {0}.": "La peinture sèche. La prochaine chambre pourra être rénovée le {0}."
+ },
+ "id": {
+  "Daily guests met: {0}. +{1}% wages on gifts, and the bonus never goes away.": "Tamu harian yang ditemui: {0}. +{1}% upah pada hadiah, dan bonusnya tak pernah hilang.",
+  "Meet the daily guest for a bonus on the gifts. A missed day takes nothing.": "Temui tamu harian untuk bonus hadiah. Hari yang terlewat tak mengambil apa pun.",
+  "Including a {0}% bonus.": "Termasuk bonus {0}%.",
+  "The paint is drying. The next room can be started on {0}.": "Catnya sedang mengering. Kamar berikutnya bisa direnovasi pada {0}."
+ },
+ "it": {
+  "Daily guests met: {0}. +{1}% wages on gifts, and the bonus never goes away.": "Ospiti del giorno incontrati: {0}. +{1}% di paga sui regali, e il bonus non sparisce mai.",
+  "Meet the daily guest for a bonus on the gifts. A missed day takes nothing.": "Incontra l'ospite di oggi per un bonus sui regali. Un giorno saltato non toglie nulla.",
+  "Including a {0}% bonus.": "Compreso un bonus del {0}%.",
+  "The paint is drying. The next room can be started on {0}.": "La vernice si asciuga. La prossima camera si può rinnovare il {0}."
+ },
+ "nb": {
+  "Daily guests met: {0}. +{1}% wages on gifts, and the bonus never goes away.": "Dagens gjester møtt: {0}. +{1} % lønn på gavene, og bonusen forsvinner aldri.",
+  "Meet the daily guest for a bonus on the gifts. A missed day takes nothing.": "Møt dagens gjest for en bonus på gavene. En tapt dag tar ingenting.",
+  "Including a {0}% bonus.": "Inkludert {0} % bonus.",
+  "The paint is drying. The next room can be started on {0}.": "Malingen tørker. Neste rom kan pusses opp {0}."
+ },
+ "nl": {
+  "Daily guests met: {0}. +{1}% wages on gifts, and the bonus never goes away.": "Gasten van de dag ontmoet: {0}. +{1}% loon op cadeaus, en de bonus verdwijnt nooit.",
+  "Meet the daily guest for a bonus on the gifts. A missed day takes nothing.": "Ontmoet de gast van vandaag voor een bonus op cadeaus. Een gemiste dag kost niets.",
+  "Including a {0}% bonus.": "Inclusief {0}% bonus.",
+  "The paint is drying. The next room can be started on {0}.": "De verf droogt. De volgende kamer kan op {0} worden opgeknapt."
+ },
+ "pl": {
+  "Daily guests met: {0}. +{1}% wages on gifts, and the bonus never goes away.": "Poznani goście dnia: {0}. +{1}% pensji w prezentach, a premia nigdy nie znika.",
+  "Meet the daily guest for a bonus on the gifts. A missed day takes nothing.": "Poznaj gościa dnia, by dostać premię do prezentów. Opuszczony dzień nic nie zabiera.",
+  "Including a {0}% bonus.": "W tym premia {0}%.",
+  "The paint is drying. The next room can be started on {0}.": "Farba schnie. Następny pokój można odnowić {0}."
+ },
+ "pt": {
+  "Daily guests met: {0}. +{1}% wages on gifts, and the bonus never goes away.": "Hóspedes do dia recebidos: {0}. +{1}% de pagamento nos presentes, e o bônus nunca some.",
+  "Meet the daily guest for a bonus on the gifts. A missed day takes nothing.": "Receba o hóspede do dia por um bônus nos presentes. Faltar um dia não tira nada.",
+  "Including a {0}% bonus.": "Inclui bônus de {0}%.",
+  "The paint is drying. The next room can be started on {0}.": "A tinta está secando. O próximo quarto pode ser reformado em {0}."
+ },
+ "tr": {
+  "Daily guests met: {0}. +{1}% wages on gifts, and the bonus never goes away.": "Karşılanan günlük misafir: {0}. Hediyelerde +%{1} maaş ve bonus hiç kaybolmaz.",
+  "Meet the daily guest for a bonus on the gifts. A missed day takes nothing.": "Hediye bonusu için günlük misafirle tanış. Kaçırılan gün hiçbir şey götürmez.",
+  "Including a {0}% bonus.": "%{0} bonus dahil.",
+  "The paint is drying. The next room can be started on {0}.": "Boya kuruyor. Sıradaki oda {0} tarihinde yenilenebilir."
+ }
+}

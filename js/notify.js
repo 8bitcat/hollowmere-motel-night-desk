@@ -1,6 +1,6 @@
 // Notiserna (grundreglerna: lokala påminnelser + push från vår egen server hollowmere.8bitcat.io).
 // - Lokalt, schemalagt när appen går i bakgrunden: «klockan i receptionen ringer» nästa dag vid den tid man brukar spela
-//   (texterna roterar), en räddning för sviten på kvällen, och en sista efter 3 och 7 dagar. Högst 2 per dag,
+//   (texterna roterar), och en sista efter 3 och 7 dagar. Ingen varning om sviten. Högst 1 per dag,
 //   aldrig 21–08, och ingenting efter 14 dagar utan appen.
 // - Frågan ställs efter första klarade natten: först spelets egen ruta (screens.js «notis»), sedan Apples.
 // - Pushkoden går till servern via vanner.reg({ token }) – servern skickar «din vän klarade natt 9».
@@ -40,9 +40,8 @@ const at = (daysAhead, h, m = 0) => { const d = new Date(); d.setDate(d.getDate(
 
 // alla notiser som borde ligga i kö just nu: [{ id, prio, t, body }]
 export function plan(now = Date.now()) {
-  const out = [], solved = !!S.daily[today()], sn = streakNow(), h = Math.min(20, Math.max(9, N.hour | 0));
+  const out = [], h = Math.min(20, Math.max(9, N.hour | 0));
   const dayNo = Math.floor(now / DAY);
-  if (sn >= 2) out.push({ id: IDS.streak, prio: 0, t: at(solved ? 1 : 0, 20, 15), body: L(['Your {0}-day streak ends tonight. Today\'s guest is enough.', 'Din svit på {0} dagar går ut i kväll. Dagens gäst räcker.'], sn) });
   out.push({ id: IDS.knock, prio: 1, t: at(1, h, 5), body: L(KNOCKS[(dayNo + 1) % KNOCKS.length]) });
   out.push({ id: IDS.back3, prio: 2, t: at(3, h, 5), body: L(KNOCKS[(dayNo + 3) % KNOCKS.length]) });
   out.push({ id: IDS.back7, prio: 2, t: at(7, h, 5), body: lakeOpen() && !S.done[29] ? L(['The Lake Wing is open! New guests are waiting on the ice.', 'Sjöflygeln har öppnat! Nya gäster väntar på isen.']) : L(['Hollowmere has kept your lamp charged. The guests keep coming.', 'Hollowmere har hållit din lampa laddad. Gästerna fortsätter komma.']) });
