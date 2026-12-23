@@ -27,7 +27,7 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
   await pg.route('**/hollowmere.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"kod":"482915","vanner":[]}' }));
   // en spelare en bit in: elva nätter klara, guiden sedd, lön sparad
   await pg.addInitScript(() => {
-    const S = { night: 12, best: {}, done: {}, pay: 230, seen: { guide: 1, notis: 1, wn: '1.1', lakeVisit: 1, missions: 1 }, streak: { n: 4, best: 4, last: '2026-12-13' } };
+    const S = { night: 12, best: {}, done: {}, pay: 230, seen: { guide: 1, notis: 1, wn: '1.3', lakeVisit: 1, missions: 1 }, streak: { n: 4, best: 4, last: '2026-12-13' } };
     for (let i = 1; i <= 11; i++) { S.best[i] = i % 3 ? 3 : 2; S.done[i] = 1; }
     if (!localStorage.getItem('hollowmere.save')) localStorage.setItem('hollowmere.save', JSON.stringify(S));
   });
@@ -79,7 +79,8 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
   // 4. en gäst som inte är människa avslöjas (FULLT)
   await gast(0, 'monster'); await ev(() => window.__hm.prov.decide(false)); await pg.waitForTimeout(700); await bild();
   // 5. knackningarna i korridoren
-  await ev(() => window.__hm.prov.knock()); await pg.waitForTimeout(2050); await bild();
+  await ev(() => window.__hm.prov.knock()); await pg.waitForTimeout(300);
+  await ev(() => { const h = window.__hm, k = h.N.knock; k.seq[0] = 7; k.reps = 1; const g = setInterval(() => { if (h.N.knock !== k) return clearInterval(g); k.t = h.G.t - 0.2; }, 15); }); await bild();   // dörr 7 lyser stilla på bilden
   // 6. rum 6 ringer: telefonen besvaras
   await natt(9); await gast(3);
   await ev(() => { const N = window.__hm.N; N.call = N.gi; N.called = true; window.__hm.prov.phase('phone'); });
