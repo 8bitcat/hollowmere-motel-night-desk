@@ -1,5 +1,5 @@
 // Sparläget (hollowmere.save) och köpen (hollowmere.kop, för sig så att inget i spelet kan ta bort ett köp).
-import { STORM, NICK_A, NICK_B, GEAR, ROOMS, ROOM_RENT, FREE_NIGHTS, LAST_NIGHT, SECRET_NIGHT, LAKE_FIRST, LAKE_LAST, LAKE_FREE, isLake, LOST, LOST_ORDER, LOST_REWARD, DECOR, MISSIONS, MISSION_PAY, MISSION_BONUS, EVENT } from './data.js';
+import { STORM, NICK_A, NICK_B, GEAR, ROOMS, ROOM_RENT, ROOM_WAIT, FREE_NIGHTS, LAST_NIGHT, SECRET_NIGHT, LAKE_FIRST, LAKE_LAST, LAKE_FREE, isLake, LOST, LOST_ORDER, LOST_REWARD, DECOR, MISSIONS, MISSION_PAY, MISSION_BONUS, EVENT } from './data.js';
 
 const KEY = 'hollowmere.save', KOP_KEY = 'hollowmere.kop';
 const fresh = () => ({
@@ -67,7 +67,12 @@ export const roomsDone = () => Math.min(ROOMS.length, S.rooms || 0);
 export const nextRoom = () => ROOMS[roomsDone()] || null;
 export const roomDone = (nr) => ROOMS.slice(0, roomsDone()).some((r) => r.room === nr);
 export const rent = () => roomsDone() * ROOM_RENT;
-export function buyRoom() { const r = nextRoom(); if (!r || S.pay < r.cost) return null; S.pay -= r.cost; S.rooms = roomsDone() + 1; persist(); return r; }
+// färgen torkar: nästa rum kan rustas från och med S.rumFran (inget värde i äldre sparfiler = direkt). Klara rum och hyran påverkas aldrig.
+// Längre fram än fem dagar kan bara bero på att telefonens klocka har ställts om, och då väntar man inte.
+export const roomFrom = () => (S.rumFran && S.rumFran > today() && S.rumFran <= addDays(today(), 5) ? S.rumFran : '');
+export const roomReady = () => { const r = nextRoom(); return !!r && S.pay >= r.cost && !roomFrom(); };
+export function buyRoom() { const r = nextRoom(); if (!roomReady()) return null; S.pay -= r.cost; S.rooms = roomsDone() + 1; if (nextRoom()) S.rumFran = addDays(today(), ROOM_WAIT[roomsDone()] || 1); persist(); return r; }
+export const allBought = () => !nextRoom() && Object.keys(GEAR).every((k) => S.gear[k]) && Object.keys(DECOR).every((k) => !DECOR[k].cost || hasDecor(k));
 
 // ---------- dagens gäst och sviten (förlåtande: ett frysskydd i veckan räddar en missad dag) ----------
 export function streakNow() {
@@ -92,9 +97,11 @@ export const dailyDone = () => !!S.daily[today()];
 // ---------- dagens belöning: sju kort, ett per dag man spelar. En missad dag tar inte bort något ----------
 export const GIFTS = [{ pay: 10 }, { pay: 15 }, { pay: 20 }, { pay: 25 }, { pay: 40, rare: true }, { pay: 30 }, { pay: 80, big: true }];
 export const giftReady = () => S.gift.last !== today();
+// bonusen: 10 % per dagens gäst man har mött, högst 100 %. En missad dag tar aldrig bort något (förr nollades den med sviten).
+export const giftBonus = () => Math.min(1, Object.keys(S.daily).length * 0.1);
 export function takeGift() {
   if (!giftReady()) return null;
-  const g = GIFTS[S.gift.i % 7], bonus = Math.min(1, streakNow() * 0.1);
+  const g = GIFTS[S.gift.i % 7], bonus = giftBonus();
   const got = { pay: Math.round(g.pay * (1 + bonus)), day: (S.gift.i % 7) + 1, bonus: Math.round(bonus * 100) };
   S.pay += got.pay; S.gift.i++; S.gift.last = today();
   persist();
@@ -142,13 +149,14 @@ export const regCount = () => Object.keys(S.reg).length;
 
 // ---------- hittegodset: en chans vid varje gryning ----------
 // chans: 35 % i huset, 60 % i Sjöflygeln, +25 % med Minnesskåpet. Man hittar alltid något man inte har.
+// Högst en sak per dag, så att varje dag kan ge ett nytt brev. Med Minnesskåpet (köpet) finns ingen gräns, precis som förut.
 export function findLost(n, rnd = Math.random) {
   const left = LOST_ORDER.filter((k) => !S.lost[k]);
-  if (!left.length) return null;
+  if (!left.length || (S.lostDag === today() && !owns('keepsake'))) return null;
   const p = (isLake(n) ? 0.6 : 0.35) + (owns('keepsake') ? 0.25 : 0) + (!S.seen.firstLost ? 0.4 : 0);
   if (rnd() > p) return null;
   const k = left[Math.floor(rnd() * left.length)];
-  S.lost[k] = 1; S.seen.firstLost = 1;
+  S.lost[k] = 1; S.seen.firstLost = 1; S.lostDag = today();
   let complete = false;
   if (LOST_ORDER.every((x) => S.lost[x]) && !S.decor.own.bell_lake) { S.decor.own.bell_lake = 1; S.pay += LOST_REWARD; complete = true; }
   persist();

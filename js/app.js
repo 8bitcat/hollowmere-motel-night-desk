@@ -8,11 +8,15 @@ import { play, blip } from './sound.js';
 import { photoSprite } from './guests.js';
 
 export const G = {
-  t: 0, screen: 'home', data: null, modal: null, mdata: null, queue: [],
-  go(screen, data = null) { G.screen = screen; G.data = data; G.talkY = null; G.modal = null; G.onScreen?.(screen); },
+  t: 0, screen: 'home', data: null, modal: null, mdata: null, queue: [], sedan: null,
+  go(screen, data = null) { G.screen = screen; G.data = data; G.talkY = null; G.modal = null; G.sedan = null; G.onScreen?.(screen); },
   // rutor som ska visas efter varandra (belöning, erbjudande …): nästa visas när den förra stängs
   show(modal, data = null) { if (G.modal) G.queue.push([modal, data]); else { G.modal = modal; G.mdata = data; play('oppna'); } },
-  close() { G.modal = null; G.mdata = null; const n = G.queue.shift(); if (n) { G.modal = n[0]; G.mdata = n[1]; play('oppna'); } else play('stang', 0.6); },
+  close() { G.modal = null; G.mdata = null; const n = G.queue.shift(); if (n) { G.modal = n[0]; G.mdata = n[1]; play('oppna'); } else { play('stang', 0.6); const f = G.sedan; if (f) { G.sedan = null; f(); } } },
+  // gå vidare (lobbyn, nästa natt) först när rutorna i kön har visats – förr försvann notisfrågan och Sjöflygeln när man lämnade gryningen
+  efter(f) { if (G.modal) G.sedan = f; else f(); },
+  // öppna en ruta ovanpå den som visas; den gamla kommer tillbaka när den stängs
+  oppna(modal, data = null) { if (G.modal) G.queue.unshift([G.modal, G.mdata]); G.modal = modal; G.mdata = data; play('oppna'); },
   st8(h) { try { window.stats8?.h(h); } catch { /* ingen statistik */ } },
 };
 

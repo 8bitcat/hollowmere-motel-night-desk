@@ -145,3 +145,10 @@ Ordning: listan från tornet, högst effekt per arbetsdag först. Släpps i omg�
 - 2026-12-18 **1.3 godkänd och ute** (inskick 86390226, även paketköpet `motel`). Stormnatten-händelsen (a7105f5a) väntar fortfarande på granskning.
 - 2026-12-18 **p4 PPO-testet inskickat**: experimentet 8981e2b5 «Skarmbilder: avslojandena forst (dec 2026)», varianten «Avslojandena forst» (d1cd25e4) med 6 bilder på en-US och sv, 50 % trafik. Inskick 06d48668, WAITING_FOR_REVIEW. Bilderna är skärmbilder ur spelet, utan löften om något som saknas. Startas med `node app/tools/asc-ppo.mjs starta 1.3` när Apple har godkänt det.
 - 2026-12-19 **p4 klar: PPO-testet går** sedan 18 dec 15:17 PST (Apple: «already running»), slut senast 18 mar 2027. 50 % ser «Avslojandena forst». Rekommenderat val: ikonen med gästen i lampans ljus och undertiteln «Granska gästerna. Följ reglerna.» tas i nästa App Store-version (1.4), efter att testet har gett ett resultat. En alternativ ikon måste ligga i bygget, undertiteln kan inte PPO-testas och en ny version avbryter testet som går. Stormnatten 2027 (6849164475) är godkänd.
+
+## Balansen (balansagenten, 23 dec, grenen balans)
+- 2026-12-23 **Rummen rustas ett i taget:** färgen torkar 1, 2, 3, 3, 4, 3 och 4 dagar mellan rummen (ROOM_WAIT), så att det sista blir klart tidigast dag 21. Priserna och hyran är oförändrade. Den som redan har rum behåller dem och kan rusta nästa direkt.
+- 2026-12-23 **Hittegodset ger högst ett fynd om dagen**, utan gräns för den som har Minnesskåpet. Oändligt nattskift kan nu också ge ett fynd.
+- 2026-12-23 **Gåvobonusen** räknar hur många av dagens gäster man har mött och nollas aldrig. Kvällsnotisen om sviten är borttagen.
+- 2026-12-23 **Högst ett erbjudande per spelpass.** Ett eget tryck på en låst natt öppnar alltid butiken.
+- 2026-12-23 **Fel i 1.3.6 som rättades:** notisfrågan efter natt 1, «Sjöflygeln har öppnat» och erbjudandena försvann när man lämnade gryningen; «Utrustning för lönen» i gryningen öppnade inget; efter butiken vid natt 8 satt man kvar i en tom reception (`node tools/ko-prov.mjs`).

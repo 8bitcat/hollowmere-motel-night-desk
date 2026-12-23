@@ -272,6 +272,8 @@ export const GEAR_ORDER = ['battery', 'coffee', 'glass', 'camera', 'radio'];
 // ---------- s5: rummen rustas upp för lönen, ett i taget. Varje rum ger hyra efter varje klarad natt ----------
 // Rum 6 kommer sist: dörren går att måla, men den är röd igen nästa morgon.
 export const ROOM_RENT = 3;
+// dagar innan nästa rum kan rustas (färgen torkar): index = hur många rum som är klara. De första går fort, det sista rummet dag 21.
+export const ROOM_WAIT = [0, 1, 2, 3, 3, 4, 3, 4];
 export const ROOMS = [
   { room: 1, cost: 60, name: ['New carpet', 'Ny matta'] },
   { room: 2, cost: 80, name: ['Fresh paint', 'Nymålat'] },
