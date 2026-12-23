@@ -137,8 +137,8 @@ async function koll() {
 
 async function info() {
   const app = await appen(), i = await infoAv(app);
-  await call('PATCH', `/v1/apps/${app.id}`, { data: { type: 'apps', id: app.id, attributes: { contentRightsDeclaration: 'DOES_NOT_USE_THIRD_PARTY_CONTENT' } } });
-  console.log('✓ innehållsrättigheter: inget tredjepartsinnehåll');
+  await call('PATCH', `/v1/apps/${app.id}`, { data: { type: 'apps', id: app.id, attributes: { contentRightsDeclaration: 'USES_THIRD_PARTY_CONTENT' } } });
+  console.log('✓ innehållsrättigheter: licensierat innehåll (Sonniss-slingorna)');
   await call('PATCH', `/v1/appInfos/${i.id}`, { data: { type: 'appInfos', id: i.id, relationships: { primaryCategory: rel('appCategories', 'GAMES'), primarySubcategoryOne: rel('appCategories', 'GAMES_PUZZLE'), primarySubcategoryTwo: rel('appCategories', 'GAMES_ADVENTURE') } } });
   console.log('✓ kategori: Games → Puzzle, Adventure');
   const lok = await alla(`/v1/appInfos/${i.id}/appInfoLocalizations`);
