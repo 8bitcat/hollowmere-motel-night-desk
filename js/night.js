@@ -321,6 +321,8 @@ const hx2 = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const mix = (a, b, f) => { const A = hx2(a), B = hx2(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * f).toString(16).padStart(2, '0')).join(''); };
 function drawScene(c, P, g, t) {
   const { cx, cw, sy, SH, deskY, gx, gy } = P;
+  // iPad: väggen fortsätter i skugga utanför spelytan
+  if (V.W > cw + 1) { c.drawImage(vagg(V.W, SH, decorNow('wall').c, !!N.lake), 0, sy); rect(c, 0, sy, V.W, SH, 'rgba(8,12,12,0.6)'); }
   c.save(); c.beginPath(); c.rect(cx, sy, cw, SH); c.clip();
   // a2: mörkret kommer på 0,8 s – lysröret flimrar och slocknar
   const dAge = N.phase === 'dark' ? G.t - N.t0 : 99;
