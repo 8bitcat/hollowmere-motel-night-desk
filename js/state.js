@@ -1,5 +1,5 @@
 // Sparläget (hollowmere.save) och köpen (hollowmere.kop, för sig så att inget i spelet kan ta bort ett köp).
-import { STORM, NICK_A, NICK_B, GEAR, ROOMS, ROOM_RENT, ROOM_WAIT, FREE_NIGHTS, LAST_NIGHT, SECRET_NIGHT, LAKE_FIRST, LAKE_LAST, LAKE_FREE, isLake, LOST, LOST_ORDER, LOST_REWARD, DECOR, MISSIONS, MISSION_PAY, MISSION_BONUS, EVENT } from './data.js';
+import { STORM, NICK_A, NICK_B, GEAR, ROOMS, ROOM_RENT, ROOM_WAIT, INRED_ORDER, INRED_MAX, inredPris, FREE_NIGHTS, LAST_NIGHT, SECRET_NIGHT, LAKE_FIRST, LAKE_LAST, LAKE_FREE, isLake, LOST, LOST_ORDER, LOST_REWARD, DECOR, MISSIONS, MISSION_PAY, MISSION_BONUS, EVENT } from './data.js';
 
 const KEY = 'hollowmere.save', KOP_KEY = 'hollowmere.kop';
 const fresh = () => ({
@@ -66,12 +66,26 @@ export function buyGear(k) { const g = GEAR[k]; if (!g || S.gear[k] || S.pay < g
 export const roomsDone = () => Math.min(ROOMS.length, S.rooms || 0);
 export const nextRoom = () => ROOMS[roomsDone()] || null;
 export const roomDone = (nr) => ROOMS.slice(0, roomsDone()).some((r) => r.room === nr);
-export const rent = () => roomsDone() * ROOM_RENT;
+// inredningen: S.inred[rum][sak] = nivå 1–4. Äldre sparfiler saknar fältet = tomma rum. Hyran: +1 när alla åtta saker finns, +1 när alla är finast.
+export const inredNiva = (rum, k) => S.inred?.[rum]?.[k] || 0;
+const minstNiva = (rum) => Math.min(...INRED_ORDER.map((k) => inredNiva(rum, k)));
+export const inredHyra = (rum) => { const m = minstNiva(rum); return (m >= 1 ? 1 : 0) + (m >= INRED_MAX ? 1 : 0); };
+export const inredAntal = (rum) => INRED_ORDER.reduce((a, k) => a + inredNiva(rum, k), 0);
+// priset på nästa nivå, 0 = finast redan eller rummet är inte rustat
+export const inredKostar = (rum, k) => { const i = ROOMS.findIndex((r) => r.room === rum), n = inredNiva(rum, k); return i < 0 || i >= roomsDone() || n >= INRED_MAX ? 0 : inredPris(i, INRED_ORDER.indexOf(k), n + 1); };
+// det billigaste som går att köpa i ett rum (eller i alla) → { rum, k, pris } eller null
+export function inredNasta(rum = 0) {
+  let b = null;
+  for (const r of ROOMS.slice(0, roomsDone())) if (!rum || r.room === rum) for (const k of INRED_ORDER) { const pris = inredKostar(r.room, k); if (pris && (!b || pris < b.pris)) b = { rum: r.room, k, pris }; }
+  return b;
+}
+export function buyInred(rum, k) { const p = inredKostar(rum, k); if (!p || S.pay < p) return 0; S.pay -= p; ((S.inred ||= {})[rum] ||= {})[k] = inredNiva(rum, k) + 1; persist(); return S.inred[rum][k]; }
+export const rent = () => roomsDone() * ROOM_RENT + ROOMS.slice(0, roomsDone()).reduce((a, r) => a + inredHyra(r.room), 0);
 // färgen torkar: nästa rum kan rustas från och med S.rumFran (inget värde i äldre sparfiler = direkt). Klara rum och hyran påverkas aldrig.
 // Längre fram än fem dagar kan bara bero på att telefonens klocka har ställts om, och då väntar man inte.
 export const roomFrom = () => (S.rumFran && S.rumFran > today() && S.rumFran <= addDays(today(), 5) ? S.rumFran : '');
 export const roomReady = () => { const r = nextRoom(); return !!r && S.pay >= r.cost && !roomFrom(); };
-export function buyRoom() { const r = nextRoom(); if (!roomReady()) return null; S.pay -= r.cost; S.rooms = roomsDone() + 1; if (nextRoom()) S.rumFran = addDays(today(), ROOM_WAIT[roomsDone()] || 1); persist(); return r; }
+export function buyRoom() { const r = nextRoom(); if (!roomReady()) return null; S.pay -= r.cost; S.rooms = roomsDone() + 1; S.rumDag = today(); if (nextRoom()) S.rumFran = addDays(today(), ROOM_WAIT[roomsDone()] || 1); persist(); return r; }
 export const allBought = () => !nextRoom() && Object.keys(GEAR).every((k) => S.gear[k]) && Object.keys(DECOR).every((k) => !DECOR[k].cost || hasDecor(k));
 
 // ---------- dagens gäst och sviten (förlåtande: ett frysskydd i veckan räddar en missad dag) ----------
@@ -149,10 +163,13 @@ export const regCount = () => Object.keys(S.reg).length;
 
 // ---------- hittegodset: en chans vid varje gryning ----------
 // chans: 35 % i huset, 60 % i Sjöflygeln, +25 % med Minnesskåpet. Man hittar alltid något man inte har.
-// Högst en sak per dag, så att varje dag kan ge ett nytt brev. Med Minnesskåpet (köpet) finns ingen gräns, precis som förut.
+// Högst en sak per dag, och ingen samma dag som ett rum rustas eller den första dagen det går att rusta, så att varje dag kan ge något nytt. Saken ligger kvar
+// till en annan dag. Med Minnesskåpet (köpet) finns ingen gräns, precis som förut.
+// första dagen ett rum går att rusta. Väntar man med rummet hittar man saker som vanligt från och med dagen efter.
+function rumRedoIdag() { if (!roomReady()) return false; const n = roomsDone(); if (S.rumRedo?.n !== n) S.rumRedo = { n, dag: today() }; return S.rumRedo.dag === today(); }
 export function findLost(n, rnd = Math.random) {
   const left = LOST_ORDER.filter((k) => !S.lost[k]);
-  if (!left.length || (S.lostDag === today() && !owns('keepsake'))) return null;
+  if (!left.length || (!owns('keepsake') && (S.lostDag === today() || S.rumDag === today() || rumRedoIdag()))) return null;
   const p = (isLake(n) ? 0.6 : 0.35) + (owns('keepsake') ? 0.25 : 0) + (!S.seen.firstLost ? 0.4 : 0);
   if (rnd() > p) return null;
   const k = left[Math.floor(rnd() * left.length)];

@@ -742,12 +742,12 @@ function drawCam(c, P) {
 // Grundregel 1c: pekar ett steg på en knapp går guiden vidare först när spelaren trycker på just den. Bara steg 1
 // (titta på gästen) förklarar och har «Nästa». Rutan läggs där den inte täcker det som förklaras.
 const GUIDE = [
-  { t: () => L(['A guest has rung the bell. Compare them with the ID card: name, photo and dates.', 'En gäst har ringt på klockan. Jämför gästen med legitimationen: namn, foto och datum.']),
+  { t: () => L(['Compare the guest with the ID card.', 'Jämför gästen med legitimationen.']),
     r: (P) => [P.gx + 6, P.gy + 20, GW * 2 - 12, P.deskY - P.gy - 10], keep: (P) => [[P.cx + 4, P.docY + TH + 1, P.cw - 8 - TOOLS_W, P.docH]], box: 'bottom', next: true },
-  { t: () => L(['Tap {0}. Is the guest\'s name in tonight\'s ledger?', 'Tryck på {0}. Står gästens namn i kvällens liggare?'], L(['BOOKINGS', 'BOKNING'])), r: (P) => tabRect(P, 1), box: 'above', act: () => openDoc('book') },
-  { t: () => L(['Tap {0}. Anyone who breaks a rule is not human. A new rule comes every night.', 'Tryck på {0}. Den som bryter mot en regel är inte människa. En ny regel kommer varje natt.'], L(['RULES', 'REGLER'])), r: (P) => tabRect(P, 2), box: 'above',
+  { t: () => L(['Tap {0}. Is the name there?', 'Tryck på {0}. Står namnet där?'], L(['BOOKINGS', 'BOKNING'])), r: (P) => tabRect(P, 1), box: 'above', act: () => openDoc('book') },
+  { t: () => L(['Tap {0}. Rule breakers are not human.', 'Tryck på {0}. Den som bryter mot en regel är inte människa.'], L(['RULES', 'REGLER'])), r: (P) => tabRect(P, 2), box: 'above',
     act: () => { openDoc('rules'); const f = N.daily ? [] : newRules(N.n); if (f.length && !N.guideRules) { N.guideRules = true; G.show('rulecard', { rules: f, n: N.n }); } } },
-  { t: () => L(['Turn on the lamp. It lights the wall behind the guest, so you see the shadow. It drains your light – use it briefly.', 'Tänd lampan. Den lyser upp väggen bakom gästen så att du ser skuggan. Den tar av ljuset, så använd den kort.']),
+  { t: () => L(['Turn on the lamp to see the shadow. It uses up light.', 'Tänd lampan så syns skuggan. Den drar ljus.']),
     r: (P) => toolRect(P, 0), keep: (P) => [[P.cx, P.sy, P.cw, P.SH]], box: 'below', act: () => { if (!N.lampOn) toggleLamp(); } },
   { t: () => L(['Now decide: give a key, or say No Vacancy. Survive until 06:00.', 'Bestäm nu: ge en nyckel eller säg Fullt. Håll ut till kl. 06.']), r: (P) => [P.cx + 4, P.btnY, P.cw - 8, 26], keep: (P) => [[P.cx, P.sy, P.cw, P.SH]], box: 'above',
     act: (P, tp) => { const bw = Math.floor((P.cw - 12) / 2); decide(tp.x >= P.cx + 8 + bw); } },
@@ -779,4 +779,4 @@ function drawGuide(c, P) {
 }
 export { YEAR, isHuman, COAT };
 // för proven (tools/storebilder.mjs, tools/shot.mjs)
-export const _prov = { decide: (g) => decide(g), answer: () => answer(), knock: () => startKnock(), cam: () => startCam(), camTap: (r) => camTap(r), phase: (p) => setPhase(p), force: (rule) => { const g = makeGuest(rng(seedOf('prov' + rule)), N.n, N.rules, rule || null, new Set(), N.gi); g.room = 1; N.ledger.unshift({ name: g.bookName, room: 1, sig: g.bookSig }); N.guests[N.gi] = g; N.bubble = null; return g.name; } };
+export const _prov = { guide: () => GUIDE.map((g) => g.t()), decide: (g) => decide(g), answer: () => answer(), knock: () => startKnock(), cam: () => startCam(), camTap: (r) => camTap(r), phase: (p) => setPhase(p), force: (rule) => { const g = makeGuest(rng(seedOf('prov' + rule)), N.n, N.rules, rule || null, new Set(), N.gi); g.room = 1; N.ledger.unshift({ name: g.bookName, room: 1, sig: g.bookSig }); N.guests[N.gi] = g; N.bubble = null; return g.name; } };

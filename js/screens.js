@@ -6,14 +6,15 @@ import { hit, button, iconButton, modal, scroll, endScroll, dot, scrollTo } from
 import { G, say1 } from './app.js';
 import { L, LANG, LANGS, setLang, langName, dagar } from './i18n.js';
 import { play, music, ambience, setMusic, setSfx, setEnv, musicOn, soundOn, envOn, radio } from './sound.js';
-import { ARCHIVE, ARCHIVE_ORDER, rulesFor, RULES, STORY, ENDINGS, ENDING_ORDER, BOOK_ENDINGS, R6_CHOICES, R6_KIND_NEED, GEAR, GEAR_ORDER, MORE, FREE_NIGHTS, LAST_NIGHT, SECRET_NIGHT, RULE_NIGHT, newRules, LAKE_FIRST, LAKE_LAST, LAKE_FREE, isLake, lakeNo, REGISTER, REGISTER_ORDER, LOST, LOST_ORDER, LOST_REWARD, DECOR, DECOR_ORDER, ROOMS, ROOM_RENT, STORM, MISSIONS, MISSION_PAY, MISSION_BONUS, EVENT, WHATS_NEW } from './data.js';
-import { S, persist, canPlay, lockedByPay, owns, ORDER, shopOrder, PRODUCTS, hasGear, buyGear, roomsDone, nextRoom, roomDone, rent, buyRoom, roomFrom, roomReady, giftBonus, giftReady, takeGift, GIFTS, streakNow, dailyDone, nick, rollNick, perfectNights, lakeOpen, lakeNight, regCount, lostCount, hasDecor, buyDecor, useDecor, missions, claimMission, missionsReady, eventOn, eventGiftReady, takeEventGift, stormOn, stormBonusReady, today } from './state.js';
+import { ARCHIVE, ARCHIVE_ORDER, rulesFor, RULES, STORY, ENDINGS, ENDING_ORDER, BOOK_ENDINGS, R6_CHOICES, R6_KIND_NEED, GEAR, GEAR_ORDER, MORE, FREE_NIGHTS, LAST_NIGHT, SECRET_NIGHT, RULE_NIGHT, newRules, LAKE_FIRST, LAKE_LAST, LAKE_FREE, isLake, lakeNo, REGISTER, REGISTER_ORDER, LOST, LOST_ORDER, LOST_REWARD, DECOR, DECOR_ORDER, ROOMS, ROOM_RENT, INRED, INRED_ORDER, INRED_MAX, STORM, MISSIONS, MISSION_PAY, MISSION_BONUS, EVENT, WHATS_NEW } from './data.js';
+import { S, persist, canPlay, lockedByPay, owns, ORDER, shopOrder, PRODUCTS, hasGear, buyGear, roomsDone, nextRoom, roomDone, rent, buyRoom, roomFrom, roomReady, inredNiva, inredHyra, inredAntal, inredKostar, inredNasta, buyInred, giftBonus, giftReady, takeGift, GIFTS, streakNow, dailyDone, nick, rollNick, perfectNights, lakeOpen, lakeNight, regCount, lostCount, hasDecor, buyDecor, useDecor, missions, claimMission, missionsReady, eventOn, eventGiftReady, takeEventGift, stormOn, stormBonusReady, today } from './state.js';
 import { buy, restore, priceText, canBuy, priceKnown } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { vanner } from './vanner.js';
 import { startNight, N, quitNight, replyCall } from './night.js';
 import { guestSprite, guestSmall, photoSmall, headTop, GW, makeGuest, makeNight, rng, seedOf, silhouette } from './guests.js';
 import { rumsdorr, motellet, brygga, tapet, sak, issjo, klocka, vagg } from './scen.js';
+import { rumsbild, RUTA, RUM_W, RUM_H } from './rum.js';
 import { half } from './kit.js';
 import { gcAvailable, gcShow } from './gamecenter.js';
 import { VERSION, APP_STORE_ID, WEB } from './config.js';
@@ -166,6 +167,13 @@ function homeCards() {
     text(c, fit(L(['+{0} rent after every night', '+{0} i hyra efter varje natt'], ROOM_RENT), w - 30), x + 24, y + 15, { color: '#46360f' });
     dot(c, x + w - 5, y - 2);
     hit(x, y, w, 26, () => G.show('rooms'));
+  });
+  else if (inredNasta() && S.pay >= inredNasta().pris) out.push((c, x, y, w) => {
+    const b = inredNasta(); if (!b) return;
+    panel(c, x, y, w, 26, 'metal'); icon(c, 'key', x + 4, y + 5, PAL.brass0, PAL.brass3);
+    text(c, L(['Furnish the rooms', 'Inred rummen']), x + 24, y + 4, { color: PAL.brass0 });
+    text(c, fit(`${L(['Room {0}', 'Rum {0}'], b.rum)}: ${L(INRED[b.k])} · ${b.pris}`, w - 30), x + 24, y + 15, { color: PAL.sage2 });
+    hit(x, y, w, 26, () => G.show('room', { rum: b.rum }));
   });
   if (endlessOpen()) out.push((c, x, y, w) => {
     panel(c, x, y, w, 26, 'metal'); icon(c, 'moon', x + 4, y + 5, PAL.brass0, PAL.brass3);
@@ -515,7 +523,7 @@ M.rooms = (c) => {
   const nr = nextRoom(), iw = Math.min(232, V.cw - 8) - 14, fran = nr && roomFrom();
   const torkar = fran ? L(['The paint is drying. The next room can be started on {0}.', 'Färgen torkar. Nästa rum kan rustas {0}.'], LANG === 'en' ? fran.slice(5).replace('-', '/') : `${+fran.slice(8)}/${+fran.slice(5, 7)}`) : '';
   const namH = nr ? wrap(L(nr.name), iw - 76).length * LINE : 0, nameH = namH + (fran ? wrap(torkar, iw - 12).length * LINE + 2 : 0);
-  const r = modal(c, 232, 40 + 44 + 16 + (nr ? Math.max(40, 18 + nameH + 6) : 30), L(['The rooms', 'Rummen']), G.close, 'metal');
+  const r = modal(c, 232, 40 + 44 + 16 + (nr ? Math.max(40, 18 + nameH + 6) : 30) + (roomsDone() ? 28 : 0), L(['The rooms', 'Rummen']), G.close, 'metal');
   icon(c, 'key', r.x, r.y - 2, PAL.brass, PAL.brass2); text(c, L(['Wages saved: {0}', 'Sparad lön: {0}'], S.pay), r.x + 18, r.y + 2, { color: PAL.brass0 });
   let y = r.y + 16;
   // de åtta dörrarna
@@ -526,6 +534,7 @@ M.rooms = (c) => {
     c.drawImage(rumsdorr(six ? 2 : fix ? 1 : 0), dx - 3, y + 11);
     if (nr && nr.room === i + 1) { const on = Math.floor(G.t * 3) % 2; rect(c, dx - 3, y + 37, 18, 2, on ? '#fff2b4' : '#8c6e2e'); }
     text(c, String(i + 1), dx + 6, y + 3, { align: 'c', color: six ? PAL.red0 : fix ? PAL.brass0 : PAL.sage });
+    if (fix) hit(r.x + 4 + i * dw, y, dw, 40, () => G.oppna('room', { rum: i + 1 }));   // en rustad dörr öppnar rummet
   }
   y += 44;
   text(c, L(['{0} of {1} rooms · rent {2} after every night', '{0} av {1} rum · hyra {2} efter varje natt'], roomsDone(), ROOMS.length, rent()), r.x + r.w / 2, y + 2, { align: 'c', color: PAL.sage2 });
@@ -547,6 +556,50 @@ M.rooms = (c) => {
     panel(c, r.x, y, r.w, 30, 'brass');
     para(c, L(['All eight rooms are done. The sign has stopped flickering.', 'Alla åtta rum är klara. Skylten har slutat blinka.']), r.x + 6, y + 4, r.w - 12, { color: PAL.ink });
   }
+  if (roomsDone()) {
+    const b = inredNasta(), kan = !!b && S.pay >= b.pris;
+    button(c, r.x, r.y + r.h - 24, r.w, 24, L(['Furnish the rooms', 'Inred rummen']), () => G.oppna('room', { rum: b ? b.rum : ROOMS[0].room }), { kind: kan ? 'brass' : 'paper', icon: 'key', dot: kan && !roomReady() });
+  }
+};
+
+// inredningen (24 dec): ett rustat rum i taget, åtta saker i fyra nivåer. Allt syns i rummet så fort det är köpt
+let nyKopt = null;   // { rum, k, t }: saken lyser till en stund
+M.room = (c, d) => {
+  const klara = ROOMS.slice(0, roomsDone()).map((x) => x.room), rum = klara.includes(d?.rum) ? d.rum : klara[0];
+  if (!rum) { G.close(); return; }
+  const ch = 37, r = modal(c, 232, 24 + 14 + RUM_H + 6 + 26 + 4 * (ch + 3), L(['Room {0}', 'Rum {0}'], rum), G.close, 'metal');
+  icon(c, 'key', r.x, r.y - 2, PAL.brass, PAL.brass2); text(c, L(['Wages saved: {0}', 'Sparad lön: {0}'], S.pay), r.x + 18, r.y + 2, { color: PAL.brass0 });
+  let y = r.y + 14;
+  const iw = Math.min(r.w, RUM_W), ix = r.x + ((r.w - iw) >> 1);
+  rect(c, ix - 1, y - 1, iw + 2, RUM_H + 2, PAL.ink);
+  c.drawImage(rumsbild(rum, S.inred?.[rum] || {}), (RUM_W - iw) >> 1, 0, iw, RUM_H, ix, y, iw, RUM_H);
+  const ox = ix - ((RUM_W - iw) >> 1);
+  if (inredNiva(rum, 'lamp')) glow(c, ox + 122, y + 32, 26, '#ffd880', 0.7 + inredNiva(rum, 'lamp') * 0.15);
+  if (nyKopt && nyKopt.rum === rum && G.t - nyKopt.t < 0.9) { const [a, b, w, h] = RUTA[nyKopt.k], f = Math.floor((G.t - nyKopt.t) * 10); for (let i = 0; i < 7; i++) { const sx = ox + a + (i * 37 + f * 5) % w, sy = y + b + (i * 23 + f * 3) % h; if ((i + f) % 3) { rect(c, sx - 1, sy, 3, 1, '#fff2b4'); rect(c, sx, sy - 1, 1, 3, '#fff2b4'); } } }
+  y += RUM_H + 5;
+  // bläddra mellan rummen och hur långt rummet har kommit
+  const i = klara.indexOf(rum), byt = (n) => { G.mdata = { rum: klara[(i + n + klara.length) % klara.length] }; play('sida', 0.5); };
+  if (klara.length > 1) { button(c, r.x, y, 28, 24, '«', () => byt(-1), { kind: 'dark' }); button(c, r.x + r.w - 28, y, 28, 24, '»', () => byt(1), { kind: 'dark' }); }
+  text(c, L(['{0} of {1} done', '{0} av {1} klart'], inredAntal(rum), INRED_ORDER.length * INRED_MAX), r.x + r.w / 2, y + 3, { align: 'c', color: PAL.brass0 });
+  const hy = inredHyra(rum);
+  text(c, hy >= 2 ? L(['Rent +2 every night', 'Hyra +2 varje natt']) : hy ? L(['All at the top: +1 rent', 'Allt finast: +1 i hyra']) : L(['One of each: +1 rent', 'En av varje: +1 i hyra']), r.x + r.w / 2, y + 14, { align: 'c', color: hy >= 2 ? PAL.crt1 : PAL.sage2 });
+  y += 28;
+  const cw = Math.floor((r.w - 4) / 2);
+  INRED_ORDER.forEach((k, j) => {
+    const x = r.x + (j % 2) * (cw + 4), yy = y + (j >> 1) * (ch + 3), n = inredNiva(rum, k), p = inredKostar(rum, k), rad = S.pay >= p;
+    panel(c, x, yy, cw, ch, !p ? 'crt' : 'paper');
+    text(c, fit(L(INRED[k]), cw - 10), x + 6, yy + 6, { color: p ? PAL.ink : PAL.crt0 });
+    for (let q = 0; q < INRED_MAX; q++) { rect(c, x + 6 + q * 9, yy + 22, 7, 7, PAL.ink); rect(c, x + 7 + q * 9, yy + 23, 5, 5, q < n ? '#e0c668' : '#8a8a72'); if (q < n) { rect(c, x + 7 + q * 9, yy + 23, 5, 1, '#fbeeb2'); rect(c, x + 7 + q * 9, yy + 27, 5, 1, '#8c6e2e'); } }
+    if (!p) { text(c, '✓', x + cw - 14, yy + 22, { color: PAL.crt0 }); return; }
+    const kop1 = () => {
+      const nu = buyInred(rum, k);
+      if (!nu) { window.balans8?.valutaSlut(); say1(L(['Not enough wages yet.', 'Inte tillräckligt med lön än.'])); return; }
+      nyKopt = { rum, k, t: G.t }; play('mynt'); G.st8('inred_' + nu);
+      if (inredAntal(rum) === INRED_ORDER.length * INRED_MAX) { say1(L(['Room {0} is the finest it can be.', 'Rum {0} är så fint det kan bli.'], rum), 'good'); G.st8('inred_rum_klart'); }
+    };
+    hit(x, yy, cw, ch, kop1);   // hela rutan går att trycka på
+    button(c, x + cw - 58, yy + 17, 54, 18, String(p), kop1, { kind: rad ? 'brass' : 'dark', icon: 'key' });
+  });
 };
 
 // dagens belöning: sju kort, ett per dag man spelar

@@ -14,7 +14,7 @@ const srv = await startServer(PORT);
 const br = await chromium.launch();
 const done = Object.fromEntries(Array.from({ length: 29 }, (_, i) => [i + 1, 1]));
 const best = Object.fromEntries(Array.from({ length: 29 }, (_, i) => [i + 1, 3 - (i % 2)]));
-const save = { v: 1, night: 21, lake: 27, done, best, pay: 640, endings: { stay: 1, leave: 1 }, seen: { guide: 1, forstaBeslut: 1, forstaAvslojad: 1, wn: '1.1' } };
+const save = { v: 1, night: 21, lake: 27, done, best, pay: 640, rooms: 8, inred: { 1: { bed: 1 } }, endings: { stay: 1, leave: 1 }, seen: { guide: 1, forstaBeslut: 1, forstaAvslojad: 1, wn: '1.1' } };
 const rapport = {};
 for (const lang of SPRAK) {
   const pg = await br.newPage({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 2 });
@@ -36,7 +36,7 @@ for (const lang of SPRAK) {
   await close(); await frame(); await shot('start');
   const D = await ev(async () => { const d = await import('/js/data.js'); return { rules: Object.keys(d.RULES), endings: Object.keys(d.ENDINGS), reg: Object.keys(d.REGISTER), lost: Object.keys(d.LOST) }; });
   // alla rutor
-  for (const [m, d] of [['settings'], ['lang'], ['more'], ['notis'], ['friends'], ['gift'], ['gear'], ['pause'], ['missions'], ['event'], ['decor'],
+  for (const [m, d] of [['settings'], ['lang'], ['more'], ['notis'], ['friends'], ['gift'], ['gear'], ['pause'], ['missions'], ['event'], ['decor'], ['rooms'], ['room', { rum: 1 }],
     ['whatsnew'], ['lakeopen', {}], ['dailydone'], ['dark', { n: 9, clock: '04:12' }], ['nightinfo', { n: 12 }], ['nightinfo', { n: 24 }],
     ['shop', {}], ['shop', { mark: 'lakewing' }], ['reward', { icon: 'key', title: 'X', body: 'Y' }], ['choice']]) {
     await show(m, d);

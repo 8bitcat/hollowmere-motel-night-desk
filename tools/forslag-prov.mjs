@@ -604,8 +604,8 @@ if (med('balans')) {
   await visa(pg, 'gift'); await bild(pg, 'balans-gavan');
   const g = await st(async () => (await import('/js/state.js')).takeGift());
   kolla(g.pay === Math.round(25 * 1.3) && g.bonus === 30, `bonusen räknar tre mötta gäster fast sviten är bruten: ${JSON.stringify(g)}`);
-  const l = await st(async () => { const s = await import('/js/state.js'); s.S.seen.firstLost = 1; const a = s.findLost(4, () => 0), b = s.findLost(4, () => 0); s.kop.own.keepsake = true; const c = s.findLost(4, () => 0); delete s.kop.own.keepsake; return [!!a, b, !!c]; });
-  kolla(l[0] && l[1] === null && l[2], `ett fynd om dagen, ingen gräns med Minnesskåpet: ${JSON.stringify(l)}`);
+  const l = await st(async () => { const s = await import('/js/state.js'); s.S.seen.firstLost = 1; const rum = s.findLost(4, () => 0); s.S.rumDag = ''; const a = !rum && s.findLost(4, () => 0), b = s.findLost(4, () => 0); s.kop.own.keepsake = true; const c = s.findLost(4, () => 0); delete s.kop.own.keepsake; return [!!a, b, !!c]; });
+  kolla(l[0] && l[1] === null && l[2], `inget fynd dagen ett rum rustas, sedan ett om dagen, ingen gräns med Minnesskåpet: ${JSON.stringify(l)}`);
   const n = await st(async () => (await import('/js/notify.js'))._notis.plan().map((x) => x.id)); kolla(!n.includes(402), `ingen notis varnar för sviten: ${n}`);
   await stang(pg); const e = await st(() => { const G = window.__hm.G; G.nyttPass(); const a = G.erbjud({ mark: 'toolbox' }), b = G.erbjud({ mark: 'guestbook' }); const ko = G.queue.length; G.queue.length = 0; G.close(); G.nyttPass(); const c = G.erbjud({ mark: 'guestbook' }); G.close(); return [a, b, ko, c]; });
   kolla(e[0] && !e[1] && e[2] === 0 && e[3], `ett erbjudande per pass: ${e}`);

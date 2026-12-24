@@ -285,6 +285,16 @@ export const ROOMS = [
   { room: 6, cost: 300, name: ['Room 6. The door will not keep the paint.', 'Rum 6. Dörren vill inte behålla färgen.'] },
 ];
 
+// ---------- inredningen (balansen 24 dec): åtta saker i varje rustat rum, fyra nivåer var ----------
+// Priset följer ordningen rummen rustas i. Nivå 1–4 kostar 0,75–1,25 gånger rummets pris: en till knappt två nätters lön.
+export const INRED = {
+  bed: ['Bed', 'Säng'], curtain: ['Curtains', 'Gardiner'], lamp: ['Floor lamp', 'Golvlampa'], rug: ['Rug', 'Matta'],
+  painting: ['Painting', 'Tavla'], radio: ['Bedside radio', 'Rumsradio'], plant: ['Potted plant', 'Krukväxt'], chair: ['Armchair', 'Fåtölj'],
+};
+export const INRED_ORDER = ['bed', 'curtain', 'lamp', 'rug', 'painting', 'radio', 'plant', 'chair'], INRED_MAX = 4;
+const INRED_RUM = [30, 75, 100, 105, 110, 110, 115, 120], INRED_NIVA = [0.75, 0.95, 1.1, 1.25];
+export const inredPris = (rumI, sakI, niva) => Math.round(INRED_RUM[rumI] * INRED_NIVA[niva - 1] * (0.9 + sakI * 0.03) / 5) * 5;
+
 // smeknamn till kompislistan (ingen textinmatning)
 export const NICK_A = ['Night', 'Quiet', 'Brass', 'Foggy', 'Lucky', 'Pale', 'Sleepy', 'Brave', 'Rainy', 'Late'];
 export const NICK_B = ['Porter', 'Owl', 'Keeper', 'Lamp', 'Bellhop', 'Guest', 'Clerk', 'Moth', 'Lantern', 'Key'];
